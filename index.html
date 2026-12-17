@@ -1,17 +1,18 @@
 <!--
   =============================================================================
   FILE: index.html
-  PROJECT: KOVA STUDIO — Creative Technologist & Visual Studio Flagship Website
+  PROJECT: Ranit Karmakar — Graphic Designer, Video Producer & AI Visual Designer
   DESCRIPTION:
-    Semantic HTML5 document structured around a deliberate 4-stage user journey:
-    01. Orient (Floating Nav + Full-Viewport Kinetic Hero)
+    Semantic HTML5 flagship portfolio structured around a 4-stage journey:
+    01. Orient (Floating Nav + Bold Kinetic Hero + Live IST Clock)
     02. Immediate Proof (16:9 Interactive Showreel Container)
-    03. Deep Inspection (Responsive Asymmetric 4-Project Bento Grid + Case Modal)
-    04. Trust & Conversion (Practice Bridge + Editorial Footer with Social Links)
+    03. Deep Inspection (Filterable Asymmetric Bento Grid + Case Study Modal)
+    04. Services & Inquiry (Core Services Accordion + Working Project Brief Form)
   DEPENDENCIES:
     - Google Fonts: Syne (Display), DM Sans (Geometric Sans), IBM Plex Mono (Meta)
-    - styles.css: Modular zero-framework CSS with custom properties
-    - main.js: Lightweight vanilla JS for DESIGN.md pointer & scroll choreography
+    - styles.css: Zero-framework dark Swiss-grid CSS with custom properties
+    - data/content.js: Editable single source of truth for projects & copy
+    - main.js: Dynamic rendering, filtering, IST clock, brief form & DESIGN.md motion
   =============================================================================
 -->
 <!DOCTYPE html>
@@ -21,10 +22,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta
     name="description"
-    content="KOVA STUDIO — Independent Creative Technologist & Visual Studio engineering interactive web architectures, real-time WebGL visual worlds, and kinetic brand platforms."
+    content="Ranit Karmakar — Graphic Designer, Video Producer, and AI-Assisted Visual Designer based in Kolkata, India, working worldwide."
   />
   <meta name="theme-color" content="#0B0B0D" />
-  <title>KOVA STUDIO — Creative Technologist &amp; Visual Studio</title>
+  <title>Ranit Karmakar — Graphic Design, Video Production &amp; AI Visuals</title>
 
   <!-- Google Fonts: Expressive Display (Syne) + Geometric Sans (DM Sans) + Technical Mono (IBM Plex Mono) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -35,6 +36,7 @@
   />
 
   <link rel="stylesheet" href="styles.css" />
+  <script src="data/content.js" defer></script>
   <script src="main.js" defer></script>
 </head>
 <body>
@@ -46,17 +48,18 @@
        ========================================================================= -->
   <header class="site-header" id="site-header">
     <nav class="site-nav" aria-label="Primary navigation">
-      <!-- Brand Wordmark with Kinetic Expand Morph -->
-      <a href="#top" class="brand-mark" aria-label="KOVA STUDIO home">
+      <!-- Brand Wordmark: RK Monogram + Kinetic Expand (RANIT KARMAKAR) -->
+      <a href="#top" class="brand-mark" aria-label="Ranit Karmakar home">
         <span class="brand-mark__monogram" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
             <rect x="2" y="2" width="20" height="20" rx="2" stroke="currentColor" stroke-width="1.5" />
-            <path d="M8 7V17M8 12L15.5 7M11 10L16 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" />
+            <path d="M6.5 17V7H10.2C11.7 7 12.5 7.8 12.5 9.2C12.5 10.6 11.7 11.4 10.2 11.4H6.5M9.8 11.4L12.6 17" stroke="currentColor" stroke-width="1.45" stroke-linecap="square" />
+            <path d="M14.8 7V17M14.8 12L18.4 7M16.2 10.5L18.6 17" stroke="currentColor" stroke-width="1.45" stroke-linecap="square" />
           </svg>
         </span>
         <span class="brand-mark__word">
-          <span class="brand-mark__primary">KOVA</span>
-          <span class="brand-mark__expanded" aria-hidden="true">&nbsp;STUDIO</span>
+          <span class="brand-mark__primary">RANIT</span>
+          <span class="brand-mark__expanded" aria-hidden="true">&nbsp;KARMAKAR</span>
         </span>
       </a>
 
@@ -74,21 +77,21 @@
         </li>
         <li>
           <a href="#practice" class="nav-link">
-            <span class="nav-link__text">Practice</span>
+            <span class="nav-link__text">Services</span>
           </a>
         </li>
         <li>
           <a href="#contact" class="nav-link">
-            <span class="nav-link__text">Contact</span>
+            <span class="nav-link__text">Brief</span>
           </a>
         </li>
       </ul>
 
       <!-- Right Utility Cluster: Live Status + 4-Dot Geometric Menu Trigger -->
       <div class="site-nav__actions">
-        <a href="#contact" class="status-pill" aria-label="Available for Q2 commissions, jump to contact">
+        <a href="#contact" class="status-pill" aria-label="Open for projects worldwide, jump to project brief form">
           <span class="status-pill__dot" aria-hidden="true"></span>
-          <span class="status-pill__label">Q2 Open</span>
+          <span class="status-pill__label">Available</span>
         </a>
 
         <!-- Signature DESIGN.md 4-Dot Menu Trigger & Staggered Dropdown -->
@@ -122,10 +125,10 @@
               <span class="menu-dropdown__inner" style="--stagger: 2;">03 — Selected Work</span>
             </a>
             <a href="#practice" class="menu-dropdown__item">
-              <span class="menu-dropdown__inner" style="--stagger: 3;">04 — Practice</span>
+              <span class="menu-dropdown__inner" style="--stagger: 3;">04 — Services</span>
             </a>
             <a href="#contact" class="menu-dropdown__item">
-              <span class="menu-dropdown__inner" style="--stagger: 4;">05 — Initiate Project</span>
+              <span class="menu-dropdown__inner" style="--stagger: 4;">05 — Project Brief</span>
             </a>
           </div>
         </div>
@@ -136,7 +139,7 @@
   <!-- Mobile Full-Viewport Navigation Drawer (<= 991px) -->
   <div class="mobile-drawer" id="mobile-drawer" hidden aria-hidden="true">
     <div class="mobile-drawer__inner container">
-      <p class="mono-label">Navigation Index</p>
+      <p class="mono-label">Ranit Karmakar — Index</p>
       <nav class="mobile-drawer__nav" aria-label="Mobile navigation">
         <a href="#top" class="mobile-drawer__link" data-drawer-link>
           <span class="mono-index">01</span>
@@ -152,16 +155,16 @@
         </a>
         <a href="#practice" class="mobile-drawer__link" data-drawer-link>
           <span class="mono-index">04</span>
-          <span>Practice</span>
+          <span>Services</span>
         </a>
         <a href="#contact" class="mobile-drawer__link" data-drawer-link>
           <span class="mono-index">05</span>
-          <span>Contact</span>
+          <span>Project Brief</span>
         </a>
       </nav>
       <div class="mobile-drawer__footer">
-        <a href="mailto:hello@kovastudio.dev" class="text-link">hello@kovastudio.dev</a>
-        <span class="mono-label">40.7128° N, 74.0060° W</span>
+        <a href="mailto:ranitkarmakar69@gmail.com" class="text-link">ranitkarmakar69@gmail.com</a>
+        <span class="mono-label">KOLKATA, INDIA — WORLDWIDE</span>
       </div>
     </div>
   </div>
@@ -178,24 +181,24 @@
       <canvas id="hero-field" class="hero__canvas" aria-hidden="true"></canvas>
 
       <div class="container hero__container">
-        <!-- Studio Telemetry Strip -->
+        <!-- Studio Telemetry Strip (Kolkata, India + Live IST Clock) -->
         <div class="hero__telemetry">
-          <span class="mono-label">01 // Creative Technologist &amp; Visual Studio</span>
+          <span class="mono-label">01 // Graphic Design • Video Production • AI Visuals</span>
           <div class="hero__telemetry-right">
-            <span class="mono-label">NYC — Worldwide</span>
+            <span class="mono-label">Kolkata, India — Worldwide</span>
             <span class="telemetry-sep" aria-hidden="true">/</span>
-            <time class="mono-label" id="studio-clock" datetime="2026-12-17">EST 00:00:00</time>
+            <time class="mono-label" id="studio-clock" datetime="2026-12-17">IST 00:00:00</time>
           </div>
         </div>
 
-        <!-- Kinetic-Ready Expressive Display Headline -->
-        <h1 id="hero-heading" class="hero__headline">
+        <!-- Bold Kinetic-Ready Display Brand & Positioning Lockup -->
+        <h1 id="hero-heading" class="hero__headline hero__headline--brand">
           <span class="kinetic-line">
-            <span class="kinetic-line__inner" data-kinetic-line>Systems crafted</span>
+            <span class="kinetic-line__inner hero__name-line" data-kinetic-line>Ranit Karmakar</span>
           </span>
           <span class="kinetic-line">
-            <span class="kinetic-line__inner" data-kinetic-line>
-              for kinetic impact<span class="accent-dot" aria-hidden="true">.</span>
+            <span class="kinetic-line__inner hero__sub-line" data-kinetic-line>
+              Design, video &amp; AI craft<span class="accent-dot" aria-hidden="true">.</span>
             </span>
           </span>
         </h1>
@@ -205,10 +208,10 @@
         <!-- Lower Asymmetric 12-Column Hero Stage: Positioning + CTAs | 16:9 Showreel -->
         <div class="hero__stage grid-12">
           <div class="hero__intro">
-            <p class="hero__statement">
-              Independent creative technology studio partnering with ambitious teams to engineer
-              <strong>interactive web systems</strong>, real-time WebGL visual worlds, and
-              precision-crafted brand platforms.
+            <p class="hero__statement" id="hero-statement">
+              <strong>Graphic Designer, Video Producer, and AI-Assisted Visual Designer</strong>
+              based in Kolkata, working worldwide—crafting sharp brand identities, kinetic video
+              edits, and hybrid AI visual campaigns.
             </p>
 
             <!-- Primary & Secondary Pill CTAs (DESIGN.md Arrow Stretch Mechanics) -->
@@ -224,7 +227,7 @@
               </a>
 
               <a href="#contact" class="pill-btn pill-btn--secondary">
-                <span class="pill-btn__label">Start a Project</span>
+                <span class="pill-btn__label">Start a Project Brief</span>
                 <span class="pill-btn__arrow" aria-hidden="true">
                   <svg viewBox="0 0 24 12" width="20" height="10" fill="none">
                     <path class="arrow-stem" d="M1 6H20" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
@@ -234,36 +237,35 @@
               </a>
             </div>
 
-            <!-- Quiet Studio Proof Telemetry -->
-            <dl class="hero__metrics" aria-label="Studio highlights">
+            <!-- Quiet Positioning Highlights (Populated from data/content.js) -->
+            <dl class="hero__metrics" id="hero-metrics" aria-label="Portfolio highlights">
               <div class="metric-item">
-                <dt class="mono-label">Shipped Systems</dt>
-                <dd class="metric-item__value">40+</dd>
+                <dt class="mono-label">Core Disciplines</dt>
+                <dd class="metric-item__value">03</dd>
               </div>
               <div class="metric-item">
-                <dt class="mono-label">Motion Target</dt>
-                <dd class="metric-item__value">60 FPS</dd>
+                <dt class="mono-label">Base &amp; Timezone</dt>
+                <dd class="metric-item__value">IST</dd>
               </div>
               <div class="metric-item">
-                <dt class="mono-label">Industry Awards</dt>
-                <dd class="metric-item__value">14</dd>
+                <dt class="mono-label">Availability</dt>
+                <dd class="metric-item__value">Worldwide</dd>
               </div>
             </dl>
           </div>
 
-          <!-- Placeholder 16:9 Showreel Container with Live Procedural Preview & Floating Cursor Pill -->
+          <!-- 16:9 Showreel Container with Live Procedural Preview & Floating Cursor Pill -->
           <figure class="showreel" id="showreel">
             <button
               type="button"
               class="showreel__frame"
               id="open-showreel"
               data-card-cursor
-              aria-label="Play 2026 Studio Showreel, duration 1 minute 42 seconds"
+              aria-label="Play 2026 visual and motion showreel, duration 1 minute 30 seconds"
             >
-              <!-- Procedural Real-Time Showreel Canvas Poster -->
               <canvas id="showreel-canvas" class="showreel__canvas" aria-hidden="true"></canvas>
 
-              <!-- Architectural Corner Registration Ticks -->
+              <!-- Architectural Registration Corner Ticks -->
               <span class="corner-tick corner-tick--tl" aria-hidden="true"></span>
               <span class="corner-tick corner-tick--tr" aria-hidden="true"></span>
               <span class="corner-tick corner-tick--bl" aria-hidden="true"></span>
@@ -271,14 +273,14 @@
 
               <!-- Top Showreel HUD -->
               <div class="showreel__hud showreel__hud--top">
-                <span class="mono-label mono-label--light">
+                <span class="mono-label mono-label--light" id="showreel-top-label">
                   <span class="rec-dot" aria-hidden="true"></span>
-                  REEL 2026 // ARCHIVE
+                  REEL 2026 // DESIGN, VIDEO &amp; AI
                 </span>
-                <span class="mono-label">16:9 • 01:42</span>
+                <span class="mono-label" id="showreel-duration-label">16:9 • 01:30</span>
               </div>
 
-              <!-- Center Subtle Play Emblem (Always accessible on touch & keyboard) -->
+              <!-- Center Subtle Play Emblem -->
               <span class="showreel__play-badge" aria-hidden="true">
                 <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor">
                   <path d="M4 2.5L13.5 8L4 13.5V2.5Z" />
@@ -288,7 +290,7 @@
 
               <!-- Bottom Showreel HUD -->
               <div class="showreel__hud showreel__hud--bottom">
-                <span class="mono-label">WEBGL / SHADERS / EDITORIAL UI</span>
+                <span class="mono-label" id="showreel-bottom-label">IDENTITY / MOTION CUTS / AI ART DIRECTION</span>
                 <span class="mono-label">CLICK TO EXPAND</span>
               </div>
 
@@ -301,7 +303,7 @@
               </span>
             </button>
             <figcaption class="visually-hidden">
-              Interactive 16:9 showreel preview featuring selected real-time WebGL and editorial interface projects.
+              Interactive 16:9 showreel preview featuring graphic design, video production, and AI-assisted visual design highlights.
             </figcaption>
           </figure>
         </div>
@@ -309,248 +311,79 @@
     </section>
 
     <!-- =======================================================================
-         STICKY EDITORIAL SECTION MARKER (Adapted from DESIGN.md §1.5)
+         EDITORIAL SECTION MARKER (Adapted from DESIGN.md §1.5)
          ======================================================================= -->
     <div class="section-marker" aria-hidden="true">
       <div class="container section-marker__inner">
         <span class="section-marker__word">02 / SELECTED WORK</span>
         <span class="section-marker__line"></span>
-        <span class="section-marker__word section-marker__word--mid">FOUR FEATURED SYSTEMS</span>
+        <span class="section-marker__word section-marker__word--mid">GRAPHIC DESIGN • VIDEO • AI VISUALS</span>
         <span class="section-marker__line section-marker__line--mid"></span>
-        <span class="section-marker__word">2024 — 2026</span>
+        <span class="section-marker__word">2025 — 2026</span>
       </div>
     </div>
 
     <!-- =======================================================================
-         STAGE 03: RESPONSIVE ASYMMETRIC BENTO GRID (4 FEATURED PROJECTS)
+         STAGE 03: FILTERABLE ASYMMETRIC BENTO GRID (Data-Driven via data/content.js)
          ======================================================================= -->
     <section id="work" class="work-section" aria-labelledby="work-heading">
       <div class="container">
         <header class="section-header grid-12">
           <div class="section-header__lead">
-            <p class="mono-label">02 // Featured Archive</p>
+            <p class="mono-label">02 // Selected Portfolio</p>
             <h2 id="work-heading" class="section-title">
-              Selected platforms &amp; visual instruments.
+              Brand systems, kinetic cuts &amp; AI visual worlds.
             </h2>
           </div>
           <div class="section-header__meta">
             <p class="section-summary">
-              Four recent engagements combining sculptural typography, real-time rendering, and
-              resilient front-end engineering. Select any card to inspect the technical case study.
+              Filter by discipline to explore graphic design systems, video production cuts, and
+              AI-assisted visual campaigns. Select any project to inspect the full case study.
             </p>
           </div>
         </header>
 
-        <!-- 12-Column Asymmetric Bento Grid: Row 1 (7 / 5) + Row 2 (5 / 7) -->
-        <div class="bento-grid grid-12">
-          <!-- PROJECT 01: Flagship Wide (Cols 1-7) -->
-          <article class="bento-card bento-card--wide" data-project-id="aether" data-reveal-card>
-            <div class="bento-card__header">
-              <div class="bento-card__meta-row">
-                <span class="mono-label">01 // WebGL &amp; Spatial Audio</span>
-                <span class="mono-label">2026</span>
-              </div>
-              <h3 class="bento-card__title">
-                <button type="button" class="bento-card__title-btn" data-open-project="aether">
-                  Aether Spatial Engine
-                </button>
-              </h3>
-              <p class="bento-card__excerpt">
-                Browser-native audio-reactive instrument built with custom GLSL fluid fields and sub-16ms frame pacing.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              class="bento-card__media-trigger"
-              data-card-cursor
-              data-open-project="aether"
-              aria-label="Inspect case study for Aether Spatial Engine"
-            >
-              <div class="bento-card__media" data-reveal-media>
-                <canvas class="project-canvas" data-visual="aether" aria-hidden="true"></canvas>
-                <span class="media-tag mono-label">GLSL • WEB AUDIO • 60FPS</span>
-              </div>
-              <span class="cursor-pill" data-cursor-pill aria-hidden="true">
-                <span>View Case</span>
-                <svg viewBox="0 0 14 10" width="14" height="10" fill="none">
-                  <path d="M1 5H13M13 5L9 1M13 5L9 9" stroke="currentColor" stroke-width="1.25" />
-                </svg>
-              </span>
+        <!-- Category Filter Tabs -->
+        <div class="work-controls">
+          <div class="filter-tabs" id="work-filter-tabs" role="tablist" aria-label="Filter projects by category">
+            <button type="button" class="filter-tab is-active" role="tab" aria-selected="true" data-filter="all">
+              All <span class="filter-tab__count">06</span>
             </button>
-
-            <footer class="bento-card__footer">
-              <ul class="tag-list" aria-label="Disciplines">
-                <li>Creative Direction</li>
-                <li>Shader Architecture</li>
-                <li>Interactive Audio</li>
-              </ul>
-              <button type="button" class="bento-card__cta mono-label" data-open-project="aether">
-                Inspect ↗
-              </button>
-            </footer>
-          </article>
-
-          <!-- PROJECT 02: Compact Contrast (Cols 8-12) -->
-          <article class="bento-card bento-card--compact" data-project-id="monolith" data-reveal-card>
-            <div class="bento-card__header">
-              <div class="bento-card__meta-row">
-                <span class="mono-label">02 // Design System OS</span>
-                <span class="mono-label">2025</span>
-              </div>
-              <h3 class="bento-card__title">
-                <button type="button" class="bento-card__title-btn" data-open-project="monolith">
-                  Monolith Token Architecture
-                </button>
-              </h3>
-              <p class="bento-card__excerpt">
-                Zero-framework multi-brand token foundation unifying 64 accessible components across web and native tools.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              class="bento-card__media-trigger"
-              data-card-cursor
-              data-open-project="monolith"
-              aria-label="Inspect case study for Monolith Token Architecture"
-            >
-              <div class="bento-card__media" data-reveal-media>
-                <canvas class="project-canvas" data-visual="monolith" aria-hidden="true"></canvas>
-                <span class="media-tag mono-label">CSS TOKENS • A11Y • FLUID GRID</span>
-              </div>
-              <span class="cursor-pill" data-cursor-pill aria-hidden="true">
-                <span>View Case</span>
-                <svg viewBox="0 0 14 10" width="14" height="10" fill="none">
-                  <path d="M1 5H13M13 5L9 1M13 5L9 9" stroke="currentColor" stroke-width="1.25" />
-                </svg>
-              </span>
+            <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="graphic-design">
+              Graphic Design <span class="filter-tab__count">02</span>
             </button>
-
-            <footer class="bento-card__footer">
-              <ul class="tag-list" aria-label="Disciplines">
-                <li>Design Systems</li>
-                <li>Frontend Architecture</li>
-              </ul>
-              <button type="button" class="bento-card__cta mono-label" data-open-project="monolith">
-                Inspect ↗
-              </button>
-            </footer>
-          </article>
-
-          <!-- PROJECT 03: Compact Left (Cols 1-5) -->
-          <article class="bento-card bento-card--compact" data-project-id="solaris" data-reveal-card>
-            <div class="bento-card__header">
-              <div class="bento-card__meta-row">
-                <span class="mono-label">03 // Editorial Exhibition</span>
-                <span class="mono-label">2025</span>
-              </div>
-              <h3 class="bento-card__title">
-                <button type="button" class="bento-card__title-btn" data-open-project="solaris">
-                  Solaris Type Monograph
-                </button>
-              </h3>
-              <p class="bento-card__excerpt">
-                Kinetic digital exhibition pairing Swiss editorial grids with pointer-reactive variable typography.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              class="bento-card__media-trigger"
-              data-card-cursor
-              data-open-project="solaris"
-              aria-label="Inspect case study for Solaris Type Monograph"
-            >
-              <div class="bento-card__media" data-reveal-media>
-                <canvas class="project-canvas" data-visual="solaris" aria-hidden="true"></canvas>
-                <span class="media-tag mono-label">VARIABLE TYPE • KINETIC GRID</span>
-              </div>
-              <span class="cursor-pill" data-cursor-pill aria-hidden="true">
-                <span>View Case</span>
-                <svg viewBox="0 0 14 10" width="14" height="10" fill="none">
-                  <path d="M1 5H13M13 5L9 1M13 5L9 9" stroke="currentColor" stroke-width="1.25" />
-                </svg>
-              </span>
+            <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="video-production">
+              Video Production <span class="filter-tab__count">02</span>
             </button>
-
-            <footer class="bento-card__footer">
-              <ul class="tag-list" aria-label="Disciplines">
-                <li>Art Direction</li>
-                <li>Kinetic Typography</li>
-              </ul>
-              <button type="button" class="bento-card__cta mono-label" data-open-project="solaris">
-                Inspect ↗
-              </button>
-            </footer>
-          </article>
-
-          <!-- PROJECT 04: Flagship Wide Right (Cols 6-12) -->
-          <article class="bento-card bento-card--wide" data-project-id="kinetic" data-reveal-card>
-            <div class="bento-card__header">
-              <div class="bento-card__meta-row">
-                <span class="mono-label">04 // Interactive Brand World</span>
-                <span class="mono-label">2026</span>
-              </div>
-              <h3 class="bento-card__title">
-                <button type="button" class="bento-card__title-btn" data-open-project="kinetic">
-                  Kinetic Field Flagship
-                </button>
-              </h3>
-              <p class="bento-card__excerpt">
-                Physics-driven launch platform featuring pointer-repelled geometry, editorial storytelling, and 99 Lighthouse performance.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              class="bento-card__media-trigger"
-              data-card-cursor
-              data-open-project="kinetic"
-              aria-label="Inspect case study for Kinetic Field Flagship"
-            >
-              <div class="bento-card__media" data-reveal-media>
-                <canvas class="project-canvas" data-visual="kinetic" aria-hidden="true"></canvas>
-                <span class="media-tag mono-label">VECTOR PHYSICS • PERFORMANCE</span>
-              </div>
-              <span class="cursor-pill" data-cursor-pill aria-hidden="true">
-                <span>View Case</span>
-                <svg viewBox="0 0 14 10" width="14" height="10" fill="none">
-                  <path d="M1 5H13M13 5L9 1M13 5L9 9" stroke="currentColor" stroke-width="1.25" />
-                </svg>
-              </span>
+            <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="ai-visuals">
+              AI Visuals <span class="filter-tab__count">02</span>
             </button>
-
-            <footer class="bento-card__footer">
-              <ul class="tag-list" aria-label="Disciplines">
-                <li>Visual Direction</li>
-                <li>Motion Engineering</li>
-                <li>Brand Web</li>
-              </ul>
-              <button type="button" class="bento-card__cta mono-label" data-open-project="kinetic">
-                Inspect ↗
-              </button>
-            </footer>
-          </article>
+          </div>
+          <p class="mono-label work-controls__status" id="work-count-status" aria-live="polite">
+            Showing 06 projects
+          </p>
         </div>
+
+        <!-- 12-Column Asymmetric Bento Grid (Populated dynamically from data/content.js) -->
+        <div class="bento-grid grid-12" id="bento-grid" role="tabpanel" aria-label="Filtered portfolio projects"></div>
       </div>
     </section>
 
     <!-- =======================================================================
-         STAGE 04A: PRACTICE & CAPABILITIES BRIDGE
+         STAGE 04A: CORE SERVICES & PRACTICE BRIDGE
          Features DESIGN.md §3.2 Hairline Accordion & §4.3 Proximity Repulsion
          ======================================================================= -->
     <section id="practice" class="practice-section" aria-labelledby="practice-heading">
       <div class="container">
         <div class="grid-12 practice-layout">
           <div class="practice-lead">
-            <p class="mono-label">03 // Studio Practice</p>
+            <p class="mono-label">03 // Core Services</p>
             <h2 id="practice-heading" class="section-title">
-              Where visual direction meets production code.
+              Graphic craft, motion rhythm &amp; hybrid AI direction.
             </h2>
             <p class="section-summary">
-              No handoff friction between concept and browser. Every interaction is prototyped directly
-              in live code with strict attention to typography, accessibility, and frame-rate craft.
+              Working directly with founders, creators, and studios worldwide from Kolkata—combining
+              editorial graphic design, precision video editing, and controlled AI visual workflows.
             </p>
 
             <!-- Interactive Proximity Glyph Repulsion Field (DESIGN.md §4.3) -->
@@ -592,150 +425,188 @@
             </div>
           </div>
 
-          <!-- Hairline Capability Accordion (DESIGN.md §3.2) -->
-          <div class="capability-list" role="region" aria-label="Core studio capabilities">
-            <div class="accordion-item is-open">
-              <button
-                type="button"
-                class="accordion-item__trigger"
-                aria-expanded="true"
-                aria-controls="cap-panel-1"
-              >
-                <span class="mono-index">01</span>
-                <span class="accordion-item__title">Creative Direction &amp; Visual Systems</span>
-                <span class="accordion-item__plus" aria-hidden="true"></span>
-              </button>
-              <div class="accordion-item__panel" id="cap-panel-1">
-                <p>
-                  Editorial art direction, bespoke typographic hierarchies, and systematic visual
-                  languages built for product launches, design-led startups, and cultural institutions.
-                </p>
-              </div>
-            </div>
-
-            <div class="accordion-item">
-              <button
-                type="button"
-                class="accordion-item__trigger"
-                aria-expanded="false"
-                aria-controls="cap-panel-2"
-              >
-                <span class="mono-index">02</span>
-                <span class="accordion-item__title">Interactive WebGL &amp; Motion Engineering</span>
-                <span class="accordion-item__plus" aria-hidden="true"></span>
-              </button>
-              <div class="accordion-item__panel" id="cap-panel-2" hidden>
-                <p>
-                  Bespoke GLSL shaders, procedural canvas visuals, physics-driven pointer interactions,
-                  and scroll-choreographed storytelling engineered to sustain 60 FPS across modern hardware.
-                </p>
-              </div>
-            </div>
-
-            <div class="accordion-item">
-              <button
-                type="button"
-                class="accordion-item__trigger"
-                aria-expanded="false"
-                aria-controls="cap-panel-3"
-              >
-                <span class="mono-index">03</span>
-                <span class="accordion-item__title">Design Systems &amp; Semantic Front-End</span>
-                <span class="accordion-item__plus" aria-hidden="true"></span>
-              </button>
-              <div class="accordion-item__panel" id="cap-panel-3" hidden>
-                <p>
-                  Framework-agnostic CSS token architectures, fluid responsive grids, and WCAG AA
-                  compliant semantic component libraries that scale cleanly with internal product teams.
-                </p>
-              </div>
-            </div>
-          </div>
+          <!-- Hairline Capability Accordion (Populated from data/content.js) -->
+          <div class="capability-list" id="services-accordion" role="region" aria-label="Core services"></div>
         </div>
       </div>
     </section>
   </main>
 
   <!-- =========================================================================
-       STAGE 04B: CLEAN EDITORIAL FOOTER WITH SOCIAL LINKS
+       STAGE 04B: EDITORIAL CONTACT / PROJECT BRIEF FORM & FOOTER
        ========================================================================= -->
   <footer id="contact" class="site-footer" aria-labelledby="footer-heading">
     <div class="container">
       <div class="site-footer__top grid-12">
-        <div class="site-footer__cta">
-          <p class="mono-label">04 // Initiate a Project</p>
-          <h2 id="footer-heading" class="footer-headline">
-            Have a system or visual world in mind?
-          </h2>
-          <p class="footer-subcopy">
-            Currently booking select commissions for Q2–Q3 2026. Reach out directly with your brief,
-            timeline, and ambition.
-          </p>
+        <!-- Left Column: Direct Contact Info + Social Channels -->
+        <div class="site-footer__info">
+          <div class="site-footer__cta">
+            <p class="mono-label">04 // Start a Project</p>
+            <h2 id="footer-heading" class="footer-headline">
+              Let's shape your next visual campaign.
+            </h2>
+            <p class="footer-subcopy">
+              Based in Kolkata, India (IST) and collaborating with brands, creators, and teams
+              worldwide. Share a brief or copy my email directly.
+            </p>
 
-          <div class="footer-contact-row">
-            <button
-              type="button"
-              class="email-copy-btn text-link"
-              id="copy-email-btn"
-              data-email="hello@kovastudio.dev"
-              aria-label="Copy email address hello@kovastudio.dev to clipboard"
-            >
-              <span>hello@kovastudio.dev</span>
-            </button>
-            <span class="copy-feedback mono-label" id="copy-feedback" role="status" aria-live="polite">
-              Click to copy
-            </span>
+            <div class="footer-contact-row">
+              <button
+                type="button"
+                class="email-copy-btn text-link"
+                id="copy-email-btn"
+                data-email="ranitkarmakar69@gmail.com"
+                aria-label="Copy email address ranitkarmakar69@gmail.com to clipboard"
+              >
+                <span>ranitkarmakar69@gmail.com</span>
+              </button>
+              <span class="copy-feedback mono-label" id="copy-feedback" role="status" aria-live="polite">
+                Click to copy
+              </span>
+            </div>
+          </div>
+
+          <div class="site-footer__socials">
+            <p class="mono-label">Social &amp; Channels</p>
+            <ul class="social-list" id="social-links-list"></ul>
           </div>
         </div>
 
-        <div class="site-footer__socials">
-          <p class="mono-label">Social &amp; Channels</p>
-          <ul class="social-list">
-            <li>
-              <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="social-link">
-                <span class="text-link">GitHub</span>
-                <span class="mono-label" aria-hidden="true">↗</span>
+        <!-- Right Column: Working Project Brief Form -->
+        <div class="brief-card">
+          <div class="brief-card__header">
+            <span class="mono-label">PROJECT BRIEF // DIRECT INQUIRY</span>
+            <span class="mono-label mono-label--accent">RESPONSE WITHIN 24H</span>
+          </div>
+
+          <form id="project-brief-form" class="brief-form" novalidate>
+            <div class="brief-form__row">
+              <div class="form-field">
+                <label class="form-label mono-label" for="brief-name">Your Name *</label>
+                <input
+                  class="form-input"
+                  id="brief-name"
+                  name="name"
+                  type="text"
+                  autocomplete="name"
+                  placeholder="Alex Mercer"
+                  required
+                />
+              </div>
+
+              <div class="form-field">
+                <label class="form-label mono-label" for="brief-email">Email Address *</label>
+                <input
+                  class="form-input"
+                  id="brief-email"
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  placeholder="alex@brand.com"
+                  required
+                />
+              </div>
+            </div>
+
+            <fieldset class="form-fieldset">
+              <legend class="form-label mono-label">Service Scope *</legend>
+              <div class="scope-pills" id="brief-scope-options">
+                <label class="scope-pill">
+                  <input type="checkbox" name="services" value="Graphic Design" checked />
+                  <span>Graphic Design</span>
+                </label>
+                <label class="scope-pill">
+                  <input type="checkbox" name="services" value="Video Production" />
+                  <span>Video Production</span>
+                </label>
+                <label class="scope-pill">
+                  <input type="checkbox" name="services" value="AI-Assisted Visual Design" />
+                  <span>AI-Assisted Visual Design</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="brief-form__row">
+              <div class="form-field">
+                <label class="form-label mono-label" for="brief-budget">Budget Range</label>
+                <select class="form-input form-select" id="brief-budget" name="budget">
+                  <option value="Under $500 / ₹40k">Under $500 / ₹40k</option>
+                  <option value="$500 – $1,500" selected>$500 – $1,500</option>
+                  <option value="$1,500 – $3,000">$1,500 – $3,000</option>
+                  <option value="$3,000+ / Retainer">$3,000+ / Retainer</option>
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label mono-label" for="brief-timeline">Target Timeline</label>
+                <input
+                  class="form-input"
+                  id="brief-timeline"
+                  name="timeline"
+                  type="text"
+                  placeholder="e.g. 2–3 weeks / Next month"
+                />
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label mono-label" for="brief-message">Project Details *</label>
+              <textarea
+                class="form-input form-textarea"
+                id="brief-message"
+                name="message"
+                rows="4"
+                placeholder="Tell me about your brand, deliverables (posters, reels, AI campaign visuals), references, and goals..."
+                required
+              ></textarea>
+            </div>
+
+            <p class="form-error mono-label" id="brief-error" role="alert" hidden></p>
+
+            <div class="brief-form__actions">
+              <button type="submit" class="pill-btn pill-btn--primary" id="brief-submit-btn">
+                <span class="pill-btn__label">Send Project Brief</span>
+                <span class="pill-btn__arrow" aria-hidden="true">
+                  <svg viewBox="0 0 24 12" width="20" height="10" fill="none">
+                    <path class="arrow-stem" d="M1 6H20" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+                    <path class="arrow-head" d="M16 1.5L21 6L16 10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+                  </svg>
+                </span>
+              </button>
+              <span class="mono-label brief-form__note">Generates a structured brief ready to email or copy.</span>
+            </div>
+          </form>
+
+          <!-- Brief Confirmation Panel (Shown after valid submission) -->
+          <div class="brief-confirmation" id="brief-confirmation" hidden aria-live="polite">
+            <span class="mono-label mono-label--accent">BRIEF PREPARED // READY TO DISPATCH</span>
+            <h3 class="brief-confirmation__title" id="brief-confirm-title">Thanks—your brief is formatted.</h3>
+            <p class="brief-confirmation__copy" id="brief-confirm-copy">
+              Send it directly via your email client or copy the structured brief below.
+            </p>
+            <pre class="brief-preview" id="brief-preview-text"></pre>
+            <div class="brief-confirmation__actions">
+              <a href="#" class="pill-btn pill-btn--primary" id="brief-mailto-link">
+                <span class="pill-btn__label">Open in Email Client</span>
               </a>
-            </li>
-            <li>
-              <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="social-link">
-                <span class="text-link">X / Twitter</span>
-                <span class="mono-label" aria-hidden="true">↗</span>
-              </a>
-            </li>
-            <li>
-              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="social-link">
-                <span class="text-link">LinkedIn</span>
-                <span class="mono-label" aria-hidden="true">↗</span>
-              </a>
-            </li>
-            <li>
-              <a href="https://read.cv" target="_blank" rel="noopener noreferrer" class="social-link">
-                <span class="text-link">Read.cv</span>
-                <span class="mono-label" aria-hidden="true">↗</span>
-              </a>
-            </li>
-            <li>
-              <a href="https://are.na" target="_blank" rel="noopener noreferrer" class="social-link">
-                <span class="text-link">Are.na</span>
-                <span class="mono-label" aria-hidden="true">↗</span>
-              </a>
-            </li>
-            <li>
-              <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="social-link">
-                <span class="text-link">Instagram</span>
-                <span class="mono-label" aria-hidden="true">↗</span>
-              </a>
-            </li>
-          </ul>
+              <button type="button" class="pill-btn pill-btn--secondary" id="brief-copy-summary">
+                <span class="pill-btn__label">Copy Brief</span>
+              </button>
+              <button type="button" class="text-link mono-label brief-reset-btn" id="brief-reset-btn">
+                Edit / New Brief
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
       <hr class="hairline" />
 
       <div class="site-footer__bottom">
-        <p class="mono-label">&copy; 2026 KOVA STUDIO. All rights reserved.</p>
-        <p class="mono-label">Semantic HTML5 • Zero CSS Frameworks • 40.7128° N, 74.0060° W</p>
+        <p class="mono-label">&copy; 2026 Ranit Karmakar — Kolkata, India (22.5726° N, 88.3639° E)</p>
+        <p class="mono-label site-footer__credit" id="footer-credit">
+          Part of my Agentic AI &amp; web development journey with Claude and Antigravity.
+        </p>
         <a href="#top" class="back-to-top mono-label">Back to Top ↑</a>
       </div>
     </div>
@@ -755,8 +626,8 @@
     <div class="modal-dialog modal-dialog--wide">
       <header class="modal-dialog__header">
         <div>
-          <span class="mono-label">REEL 2026 // REAL-TIME MOTION SEQUENCE</span>
-          <h2 id="showreel-modal-title" class="modal-dialog__title">KOVA STUDIO — Showreel 2026</h2>
+          <span class="mono-label">REEL 2026 // DESIGN, VIDEO &amp; AI VISUALS</span>
+          <h2 id="showreel-modal-title" class="modal-dialog__title">Ranit Karmakar — Visual &amp; Motion Reel 2026</h2>
         </div>
         <button type="button" class="modal-close" data-close-modal aria-label="Close showreel modal">
           <span class="mono-label">ESC</span>
@@ -773,7 +644,7 @@
           <div class="reel-player__progress-track" aria-hidden="true">
             <div class="reel-player__progress-bar" id="reel-progress-bar"></div>
           </div>
-          <span class="mono-label" id="reel-chapter-label">01 // AETHER</span>
+          <span class="mono-label" id="reel-chapter-label">01 // GRAPHIC DESIGN &amp; IDENTITY</span>
         </div>
       </div>
     </div>
@@ -811,7 +682,7 @@
             <p id="project-modal-challenge"></p>
           </div>
           <div class="project-modal__block">
-            <h3 class="mono-label">Technical Architecture</h3>
+            <h3 class="mono-label">Creative &amp; Production Approach</h3>
             <p id="project-modal-architecture"></p>
           </div>
         </div>
@@ -820,7 +691,7 @@
 
         <div class="project-modal__footer">
           <a href="#contact" class="pill-btn pill-btn--primary" data-close-modal>
-            <span class="pill-btn__label">Commission Similar Work</span>
+            <span class="pill-btn__label">Request Similar Project</span>
             <span class="pill-btn__arrow" aria-hidden="true">
               <svg viewBox="0 0 24 12" width="20" height="10" fill="none">
                 <path class="arrow-stem" d="M1 6H20" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />

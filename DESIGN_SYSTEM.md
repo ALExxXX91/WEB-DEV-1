@@ -1,7 +1,7 @@
 # DESIGN_SYSTEM.md — Editorial Dark-Mode Design Specification
 
-> **Identity:** **KOVA STUDIO** — Independent Creative Technologist & Visual Studio
-> **Visual Thesis:** Architectural dark-mode editorial restraint fused with kinetic precision from `DESIGN.md` — letting typography, hairline geometry, procedural live visuals, and physics-driven pointer mechanics carry authority without gradients or glow clutter.
+> **Identity:** **Ranit Karmakar** — Graphic Designer, Video Producer & AI-Assisted Visual Designer (Kolkata, India — Working Worldwide)
+> **Visual Thesis:** Architectural dark-mode Swiss-grid editorial restraint fused with kinetic precision from `DESIGN.md` — letting typography, hairline geometry, procedural/real visual framing, and physics-driven pointer mechanics carry authority without gradients or glow clutter.
 
 ---
 

@@ -1,7 +1,7 @@
 # AGENTS.md — Engineering & Design Rules
 
-> **Scope:** Governs all architectural, markup, styling, animation, and documentation decisions for the **KOVA STUDIO** (Creative Technologist & Visual Studio) flagship website.
-> **Note on PRD:** `PRD.md` was not present in the workspace when this file was initialized; once added, reconcile studio identity, project copy, and functional requirements against `PRD.md` without violating the core engineering rules below.
+> **Scope:** Governs all architectural, markup, styling, animation, and documentation decisions for the **Ranit Karmakar** (Graphic Designer, Video Producer & AI-Assisted Visual Designer) flagship portfolio website.
+> **Content Architecture:** All editable portfolio copy, projects, services, and contact links live in `data/content.js` so case studies and media assets can be swapped without touching core layout code.
 
 ---
 

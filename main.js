@@ -1,26 +1,36 @@
 /* ============================================================================
  * FILE: main.js
- * PROJECT: KOVA STUDIO — Creative Technologist & Visual Studio
+ * PROJECT: Ranit Karmakar — Graphic Designer, Video Producer & AI Visual Designer
  * DESCRIPTION:
- *   Zero-dependency vanilla JS choreography module implementing the pointer,
- *   scroll, procedural canvas, and interactive UI systems from DESIGN.md and
- *   DESIGN_SYSTEM.md while honoring prefers-reduced-motion and offscreen
- *   performance budgets.
+ *   Zero-dependency vanilla JS powering data-driven portfolio rendering from
+ *   data/content.js, category filter tabs, live Kolkata IST clock, working
+ *   Project Brief form, procedural Swiss-grid canvases, and DESIGN.md pointer
+ *   & scroll choreography.
  *
  * SYSTEMS:
- *   01. Progressive Enhancement & Studio Clock
+ *   01. Content Hydration & Live IST Clock (Asia/Kolkata)
  *   02. Scroll-Aware Navigation & Mobile Drawer
- *   03. Floating Cursor-Replacement Pill (Exponential rAF Lerp, alpha = 0.09)
- *   04. Scroll Clip-Path Reveals (IntersectionObserver)
- *   05. Hero Interactive Ink/Velocity Field Canvas
- *   06. Procedural 16:9 Showreel & 4 Bento Project Canvases
- *   07. Proximity Glyph Repulsion Field (DESIGN.md §4.3 Physics)
- *   08. Hairline Capability Accordion
- *   09. Interactive Showreel & Case Study Modals + Email Copy
+ *   03. Dynamic Category Filter Tabs & Asymmetric Bento Renderer
+ *   04. Floating Cursor-Replacement Pill (Exponential rAF Lerp, alpha = 0.09)
+ *   05. Scroll Clip-Path Reveals (IntersectionObserver)
+ *   06. Hero Interactive Velocity / Contour Field Canvas
+ *   07. Procedural Showreel & Category-Tailored Project Canvases
+ *   08. Proximity Glyph Repulsion Field & Dynamic Services Accordion
+ *   09. Interactive Showreel & Case Study Modals
+ *   10. Working Contact / Project Brief Form & Email Copy
  * ============================================================================ */
 
 (() => {
   'use strict';
+
+  const CONTENT = window.PORTFOLIO_CONTENT || {
+    profile: {},
+    showreel: { chapters: [] },
+    categories: [],
+    projects: [],
+    services: [],
+    contact: { socials: [] },
+  };
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -28,7 +38,7 @@
   document.documentElement.classList.add('js-enabled');
 
   /* ==========================================================================
-   * 01. PROGRESSIVE ENTRANCE & LIVE STUDIO CLOCK
+   * 01. PROGRESSIVE ENTRANCE, PROFILE HYDRATION & LIVE IST CLOCK
    * ========================================================================== */
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
@@ -36,23 +46,106 @@
     });
   });
 
+  function hydrateStaticProfile() {
+    const { profile, showreel, contact } = CONTENT;
+
+    const statementEl = document.getElementById('hero-statement');
+    if (statementEl && profile.heroStatement) {
+      statementEl.innerHTML = profile.heroStatement;
+    }
+
+    const metricsEl = document.getElementById('hero-metrics');
+    if (metricsEl && Array.isArray(profile.highlights) && profile.highlights.length) {
+      metricsEl.innerHTML = profile.highlights
+        .map(
+          (item) => `
+            <div class="metric-item">
+              <dt class="mono-label">${escapeHtml(item.label)}</dt>
+              <dd class="metric-item__value">${escapeHtml(item.value)}</dd>
+            </div>
+          `
+        )
+        .join('');
+    }
+
+    const topReelLabel = document.getElementById('showreel-top-label');
+    if (topReelLabel && showreel.topLabel) {
+      topReelLabel.innerHTML = `<span class="rec-dot" aria-hidden="true"></span>${escapeHtml(showreel.topLabel)}`;
+    }
+    const durReelLabel = document.getElementById('showreel-duration-label');
+    if (durReelLabel && showreel.durationLabel) durReelLabel.textContent = showreel.durationLabel;
+
+    const botReelLabel = document.getElementById('showreel-bottom-label');
+    if (botReelLabel && showreel.bottomLabel) botReelLabel.textContent = showreel.bottomLabel;
+
+    const modalReelTitle = document.getElementById('showreel-modal-title');
+    if (modalReelTitle && showreel.modalTitle) modalReelTitle.textContent = showreel.modalTitle;
+
+    const copyBtn = document.getElementById('copy-email-btn');
+    if (copyBtn && profile.email) {
+      copyBtn.dataset.email = profile.email;
+      copyBtn.setAttribute('aria-label', `Copy email address ${profile.email} to clipboard`);
+      const span = copyBtn.querySelector('span');
+      if (span) span.textContent = profile.email;
+    }
+
+    const footerCreditEl = document.getElementById('footer-credit');
+    if (footerCreditEl && profile.footerCredit) {
+      footerCreditEl.textContent = profile.footerCredit;
+    }
+
+    const socialList = document.getElementById('social-links-list');
+    if (socialList && Array.isArray(contact.socials)) {
+      socialList.innerHTML = contact.socials
+        .map(
+          (s) => `
+            <li>
+              <a href="${escapeAttr(s.href)}" target="_blank" rel="noopener noreferrer" class="social-link">
+                <span class="text-link">${escapeHtml(s.label)}</span>
+                <span class="mono-label" aria-hidden="true">↗</span>
+              </a>
+            </li>
+          `
+        )
+        .join('');
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function escapeAttr(str) {
+    return escapeHtml(str);
+  }
+
   function initStudioClock() {
     const clockEl = document.getElementById('studio-clock');
     if (!clockEl) return;
 
+    const tz = CONTENT.profile.timezone || 'Asia/Kolkata';
+    const label = CONTENT.profile.timezoneLabel || 'IST';
+
     const update = () => {
       const now = new Date();
       try {
-        const formatted = new Intl.DateTimeFormat('en-US', {
-          timeZone: 'America/New_York',
+        const formatted = new Intl.DateTimeFormat('en-IN', {
+          timeZone: tz,
           hour12: false,
           hour: '2-digit',
           minute: '2-digit',
           second: '2-digit',
         }).format(now);
-        clockEl.textContent = `NYC ${formatted}`;
+        clockEl.textContent = `${label} ${formatted}`;
       } catch {
-        clockEl.textContent = `UTC ${now.toISOString().slice(11, 19)}`;
+        // Fallback manual UTC+05:30 offset for IST
+        const istDate = new Date(now.getTime() + 330 * 60000);
+        clockEl.textContent = `${label} ${istDate.toISOString().slice(11, 19)}`;
       }
       clockEl.dateTime = now.toISOString();
     };
@@ -70,7 +163,6 @@
     const drawer = document.getElementById('mobile-drawer');
     const drawerLinks = document.querySelectorAll('[data-drawer-link]');
 
-    // DESIGN.md §1.2: 10vh scroll threshold
     const onScroll = () => {
       if (!header) return;
       const threshold = window.innerHeight * 0.1;
@@ -99,7 +191,6 @@
     };
 
     trigger.addEventListener('click', () => {
-      // Desktop uses hover dropdown; mobile/tablet opens full-viewport drawer
       if (window.innerWidth >= 992) return;
       const isOpen = trigger.getAttribute('aria-expanded') === 'true';
       setDrawerState(!isOpen);
@@ -126,15 +217,18 @@
   /* ==========================================================================
    * 03. CARD & SHOWREEL FLOATING CURSOR PILL (DESIGN.md §4.2 Lerp Physics)
    * ========================================================================== */
-  function initCursorPills() {
+  function bindCursorPills(root = document) {
     if (!isFinePointer || prefersReducedMotion) return;
 
     const LERP_ALPHA = 0.09;
     const STOP_EPSILON = 0.05;
 
-    document.querySelectorAll('[data-card-cursor]').forEach((surface) => {
+    root.querySelectorAll('[data-card-cursor]').forEach((surface) => {
+      if (surface.dataset.cursorBound === 'true') return;
       const pill = surface.querySelector('[data-cursor-pill]');
       if (!pill) return;
+
+      surface.dataset.cursorBound = 'true';
 
       let cx = 0;
       let cy = 0;
@@ -192,52 +286,71 @@
 
   /* ==========================================================================
    * 04. SCROLL CLIP-PATH REVEALS (DESIGN.md §3)
-   * Observe unclipped parent [data-reveal-card] so clip-path never blocks hits
-   * or IntersectionObserver callbacks.
    * ========================================================================== */
-  function initScrollReveals() {
+  let revealObserver = null;
+
+  function observeRevealCards(immediateVisible = false) {
     const cards = Array.from(document.querySelectorAll('[data-reveal-card]'));
     if (!cards.length) return;
 
-    const revealCard = (card) => {
-      card.classList.add('is-revealed');
-    };
+    if (revealObserver) {
+      revealObserver.disconnect();
+      revealObserver = null;
+    }
+
+    const revealCard = (card) => card.classList.add('is-revealed');
 
     if (prefersReducedMotion || !('IntersectionObserver' in window)) {
       cards.forEach(revealCard);
       return;
     }
 
-    const observer = new IntersectionObserver(
+    revealObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             revealCard(entry.target);
-            observer.unobserve(entry.target);
+            revealObserver.unobserve(entry.target);
           }
         });
       },
       { threshold: 0.06, rootMargin: '0px 0px -4% 0px' }
     );
 
-    cards.forEach((card) => observer.observe(card));
+    cards.forEach((card) => revealObserver.observe(card));
 
-    // Secondary scroll sweep ensures cards jumped to via anchor links always reveal
-    const checkInView = () => {
+    const sweep = () => {
       const vh = window.innerHeight || 900;
       cards.forEach((card) => {
         if (card.classList.contains('is-revealed')) return;
         const rect = card.getBoundingClientRect();
-        if (rect.top < vh * 0.96 && rect.bottom > 0) {
+        if (rect.top < vh * 0.98 && rect.bottom > 0) {
           revealCard(card);
-          observer.unobserve(card);
+          if (revealObserver) revealObserver.unobserve(card);
         }
       });
     };
 
-    window.addEventListener('scroll', checkInView, { passive: true });
-    requestAnimationFrame(checkInView);
+    if (immediateVisible) {
+      requestAnimationFrame(() => requestAnimationFrame(sweep));
+    } else {
+      requestAnimationFrame(sweep);
+    }
   }
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      const vh = window.innerHeight || 900;
+      document.querySelectorAll('[data-reveal-card]:not(.is-revealed)').forEach((card) => {
+        const rect = card.getBoundingClientRect();
+        if (rect.top < vh * 0.96 && rect.bottom > 0) {
+          card.classList.add('is-revealed');
+        }
+      });
+    },
+    { passive: true }
+  );
 
   /* ==========================================================================
    * 05. HERO INTERACTIVE VELOCITY / CONTOUR FIELD CANVAS (DESIGN.md §4.1)
@@ -253,17 +366,6 @@
     let height = 0;
     let isVisible = true;
     let rafId = null;
-
-    const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const rect = canvas.getBoundingClientRect();
-      width = rect.width;
-      height = rect.height;
-      canvas.width = Math.max(1, Math.floor(width * dpr));
-      canvas.height = Math.max(1, Math.floor(height * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawStaticGrid();
-    };
 
     const drawStaticGrid = () => {
       ctx.clearRect(0, 0, width, height);
@@ -282,13 +384,23 @@
       }
       ctx.stroke();
 
-      // Subtle architectural crosshairs at intersections
       ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
       for (let x = step; x < width; x += step * 2) {
         for (let y = step; y < height; y += step * 2) {
           ctx.fillRect(x - 1, y - 1, 2, 2);
         }
       }
+    };
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      width = rect.width;
+      height = rect.height;
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawStaticGrid();
     };
 
     const render = () => {
@@ -299,14 +411,13 @@
 
       drawStaticGrid();
 
-      // Fluid-inspired dissipating contour rings (no blurry glow — crisp ink thresholds)
       for (let i = trails.length - 1; i >= 0; i--) {
         const p = trails[i];
         p.x += p.vx;
         p.y += p.vy;
-        p.vx *= 0.962; // velocityDissipation from DESIGN.md
+        p.vx *= 0.962;
         p.vy *= 0.962;
-        p.life *= 0.965; // organic healing back to canvas
+        p.life *= 0.965;
         p.radius += 0.95;
 
         if (p.life < 0.03) {
@@ -384,16 +495,15 @@
   }
 
   /* ==========================================================================
-   * 06. PROCEDURAL VISUALS (Showreel 16:9 + 4 Bento Project Artworks)
+   * 06. PROCEDURAL SWISS-GRID VISUALS (Showreel + 6 Discipline Artworks)
    * ========================================================================== */
   function drawVisualScene(ctx, w, h, kind, t) {
     ctx.clearRect(0, 0, w, h);
 
-    // Base charcoal stage
     ctx.fillStyle = '#0D0D11';
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle hairline architectural grid
+    // Base 12x6 hairline architectural grid
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
     ctx.lineWidth = 1;
     const cols = 12;
@@ -412,17 +522,17 @@
     ctx.stroke();
 
     if (kind === 'showreel') {
-      // Parametric sculptural wireframe wave + editorial scanline reticle
-      const lines = 18;
+      // Multi-discipline kinetic waveform + editorial crop reticle
+      const lines = 16;
       for (let l = 0; l < lines; l++) {
         const ratio = l / (lines - 1);
-        const yBase = h * (0.2 + ratio * 0.6);
+        const yBase = h * (0.22 + ratio * 0.56);
         ctx.beginPath();
         for (let x = 0; x <= w; x += 10) {
           const nx = x / w;
           const wave =
-            Math.sin(nx * 6.5 + t * 1.15 + l * 0.35) * 18 +
-            Math.cos(nx * 3.2 - t * 0.7 + l * 0.2) * 12;
+            Math.sin(nx * 6.2 + t * 1.15 + l * 0.35) * 18 +
+            Math.cos(nx * 3.1 - t * 0.7 + l * 0.2) * 11;
           const y = yBase + wave * Math.sin(nx * Math.PI);
           if (x === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
@@ -430,15 +540,14 @@
         ctx.strokeStyle =
           l === Math.floor(lines / 2)
             ? '#D4FF3F'
-            : `rgba(244, 244, 246, ${(0.12 + ratio * 0.22).toFixed(2)})`;
+            : `rgba(244, 244, 246, ${(0.11 + ratio * 0.22).toFixed(2)})`;
         ctx.lineWidth = l === Math.floor(lines / 2) ? 1.5 : 1;
         ctx.stroke();
       }
 
-      // Orbiting telemetry reticle
       const rx = w * (0.5 + Math.cos(t * 0.55) * 0.22);
       const ry = h * (0.5 + Math.sin(t * 0.75) * 0.14);
-      ctx.strokeStyle = 'rgba(212, 255, 63, 0.7)';
+      ctx.strokeStyle = 'rgba(212, 255, 63, 0.72)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.arc(rx, ry, 24, 0, Math.PI * 2);
@@ -448,21 +557,100 @@
       return;
     }
 
-    if (kind === 'aether') {
-      // Project 01: Spatial Audio Harmonic Rings
-      const cx = w * 0.52;
+    if (kind === 'graphic-identity') {
+      // Swiss Modular Poster Grid & Brand Proportion System
+      const padX = w * 0.1;
+      const padY = h * 0.13;
+      const bw = (w - padX * 2) / 4;
+      const bh = (h - padY * 2) / 3;
+
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 4; c++) {
+          const x = padX + c * bw;
+          const y = padY + r * bh;
+          const phase = Math.sin(t * 0.85 + c * 0.75 + r * 1.15);
+          const inset = 5 + (phase * 0.5 + 0.5) * 5;
+          const isAccent = (r === 1 && c === 2) || (r === 0 && c === 0);
+
+          ctx.strokeStyle = isAccent ? '#D4FF3F' : 'rgba(244, 244, 246, 0.28)';
+          ctx.lineWidth = isAccent ? 1.5 : 1;
+          ctx.strokeRect(x + inset, y + inset, bw - inset * 2, bh - inset * 2);
+
+          if (r === 1 && c === 2) {
+            ctx.fillStyle = 'rgba(212, 255, 63, 0.14)';
+            ctx.fillRect(x + inset, y + inset, bw - inset * 2, bh - inset * 2);
+          }
+        }
+      }
+
+      ctx.fillStyle = '#F4F4F6';
+      ctx.font = `700 ${Math.max(16, Math.floor(Math.min(w, h) * 0.12))}px Syne, sans-serif`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Aa', padX + 16, padY + bh * 0.52);
+      return;
+    }
+
+    if (kind === 'video-reel') {
+      // Commercial Video Editing Timeline, Audio Bars & Moving Playhead
+      const bars = 38;
+      const marginX = w * 0.1;
+      const spanW = w - marginX * 2;
+      const stepX = spanW / bars;
+      const midY = h * 0.5;
+
+      // Timeline track guide
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+      ctx.beginPath();
+      ctx.moveTo(marginX, midY);
+      ctx.lineTo(w - marginX, midY);
+      ctx.stroke();
+
+      const playheadRatio = (t * 0.18) % 1;
+      const playheadX = marginX + playheadRatio * spanW;
+
+      for (let i = 0; i < bars; i++) {
+        const x = marginX + i * stepX + stepX * 0.5;
+        const amp =
+          (Math.abs(Math.sin(i * 0.42 + t * 2.1)) * 0.65 +
+            Math.abs(Math.cos(i * 0.9 - t * 1.4)) * 0.35) *
+          (h * 0.26);
+        const nearHead = Math.abs(x - playheadX) < stepX * 2.2;
+        ctx.strokeStyle = nearHead ? '#D4FF3F' : 'rgba(244, 244, 246, 0.36)';
+        ctx.lineWidth = nearHead ? 2 : 1.2;
+        ctx.beginPath();
+        ctx.moveTo(x, midY - amp);
+        ctx.lineTo(x, midY + amp);
+        ctx.stroke();
+      }
+
+      // Vertical playhead marker
+      ctx.strokeStyle = '#D4FF3F';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(playheadX, h * 0.16);
+      ctx.lineTo(playheadX, h * 0.84);
+      ctx.stroke();
+      ctx.fillStyle = '#D4FF3F';
+      ctx.fillRect(playheadX - 4, h * 0.15, 8, 5);
+      return;
+    }
+
+    if (kind === 'ai-campaign') {
+      // Latent-Space Harmonic Contour Topography
+      const cx = w * 0.5;
       const cy = h * 0.5;
       const maxR = Math.min(w, h) * 0.42;
 
       for (let i = 0; i < 14; i++) {
-        const r = maxR * (0.18 + (i / 13) * 0.85);
+        const r = maxR * (0.18 + (i / 13) * 0.84);
         ctx.beginPath();
         for (let a = 0; a <= Math.PI * 2 + 0.1; a += 0.08) {
           const wobble =
-            Math.sin(a * 4 + t * 1.3 + i * 0.5) * (4 + i * 0.7) +
-            Math.cos(a * 7 - t * 0.8) * 3;
+            Math.sin(a * 4 + t * 1.2 + i * 0.5) * (4 + i * 0.65) +
+            Math.cos(a * 7 - t * 0.75) * 3;
           const px = cx + Math.cos(a) * (r + wobble);
-          const py = cy + Math.sin(a) * (r * 0.72 + wobble * 0.6);
+          const py = cy + Math.sin(a) * (r * 0.74 + wobble * 0.6);
           if (a === 0) ctx.moveTo(px, py);
           else ctx.lineTo(px, py);
         }
@@ -477,99 +665,120 @@
       return;
     }
 
-    if (kind === 'monolith') {
-      // Project 02: Precision Architectural Token Blocks & Grid Axes
-      const pad = w * 0.12;
-      const bw = (w - pad * 2) / 4;
-      const bh = (h - pad * 2) / 3;
+    if (kind === 'graphic-thumbnails') {
+      // Rule-of-Thirds Thumbnail Framing & Focal Hierarchy Crosshairs
+      const fx = w * 0.14;
+      const fy = h * 0.16;
+      const fw = w * 0.72;
+      const fh = h * 0.68;
 
-      for (let r = 0; r < 3; r++) {
-        for (let c = 0; c < 4; c++) {
-          const x = pad + c * bw;
-          const y = pad + r * bh;
-          const phase = Math.sin(t * 0.9 + c * 0.8 + r * 1.1);
-          const inset = 6 + (phase * 0.5 + 0.5) * 6;
-          const isAccent = r === 1 && c === 2;
+      ctx.strokeStyle = 'rgba(244, 244, 246, 0.34)';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(fx, fy, fw, fh);
 
-          ctx.strokeStyle = isAccent ? '#D4FF3F' : 'rgba(244, 244, 246, 0.28)';
-          ctx.lineWidth = isAccent ? 1.5 : 1;
-          ctx.strokeRect(x + inset, y + inset, bw - inset * 2, bh - inset * 2);
+      // Thirds lines
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+      ctx.beginPath();
+      ctx.moveTo(fx + fw / 3, fy);
+      ctx.lineTo(fx + fw / 3, fy + fh);
+      ctx.moveTo(fx + (fw * 2) / 3, fy);
+      ctx.lineTo(fx + (fw * 2) / 3, fy + fh);
+      ctx.moveTo(fx, fy + fh / 3);
+      ctx.lineTo(fx + fw, fy + fh / 3);
+      ctx.moveTo(fx, fy + (fh * 2) / 3);
+      ctx.lineTo(fx + fw, fy + (fh * 2) / 3);
+      ctx.stroke();
 
-          if (isAccent) {
-            ctx.fillStyle = 'rgba(212, 255, 63, 0.12)';
-            ctx.fillRect(x + inset, y + inset, bw - inset * 2, bh - inset * 2);
-          }
-        }
-      }
+      // Focal target pulse
+      const px = fx + (fw * 2) / 3 + Math.cos(t * 0.8) * 10;
+      const py = fy + fh / 3 + Math.sin(t * 0.9) * 8;
+      ctx.strokeStyle = '#D4FF3F';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(px, py, 24 + Math.sin(t * 1.8) * 4, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Headline block bars on left third
+      ctx.fillStyle = 'rgba(244, 244, 246, 0.75)';
+      ctx.fillRect(fx + 22, fy + fh * 0.38, fw * 0.34, 8);
+      ctx.fillStyle = 'rgba(244, 244, 246, 0.36)';
+      ctx.fillRect(fx + 22, fy + fh * 0.38 + 18, fw * 0.26, 6);
+      ctx.fillStyle = '#D4FF3F';
+      ctx.fillRect(fx + 22, fy + fh * 0.38 + 34, fw * 0.14, 4);
       return;
     }
 
-    if (kind === 'solaris') {
-      // Project 03: Kinetic Swiss Typography & Editorial Columns
+    if (kind === 'video-film') {
+      // Widescreen Cinema Frame Guides & Radial Shutter Gauge
       const cx = w * 0.5;
       const cy = h * 0.5;
       ctx.save();
       ctx.translate(cx, cy);
 
-      // Concentric Swiss typographic orbit
-      ctx.strokeStyle = 'rgba(244, 244, 246, 0.22)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(0, 0, Math.min(w, h) * 0.34, 0, Math.PI * 2);
-      ctx.stroke();
+      // Letterbox safe area
+      const lw = w * 0.78;
+      const lh = h * 0.56;
+      ctx.strokeStyle = 'rgba(244, 244, 246, 0.25)';
+      ctx.strokeRect(-lw / 2, -lh / 2, lw, lh);
 
-      // Rotating editorial bars
       const count = 24;
       for (let i = 0; i < count; i++) {
-        const angle = (i / count) * Math.PI * 2 + t * 0.18;
-        const inner = Math.min(w, h) * 0.16;
-        const outer = Math.min(w, h) * (0.28 + Math.sin(t * 1.4 + i * 0.5) * 0.08);
+        const angle = (i / count) * Math.PI * 2 + t * 0.24;
+        const inner = Math.min(w, h) * 0.14;
+        const outer = Math.min(w, h) * (0.24 + Math.sin(t * 1.5 + i * 0.5) * 0.06);
         ctx.beginPath();
         ctx.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner);
         ctx.lineTo(Math.cos(angle) * outer, Math.sin(angle) * outer);
-        ctx.strokeStyle = i % 8 === 0 ? '#D4FF3F' : 'rgba(244, 244, 246, 0.45)';
-        ctx.lineWidth = i % 8 === 0 ? 1.8 : 1;
+        ctx.strokeStyle = i % 6 === 0 ? '#D4FF3F' : 'rgba(244, 244, 246, 0.42)';
+        ctx.lineWidth = i % 6 === 0 ? 1.8 : 1;
         ctx.stroke();
       }
 
       ctx.fillStyle = '#F4F4F6';
-      ctx.font = `700 ${Math.max(18, Math.floor(Math.min(w, h) * 0.13))}px Syne, sans-serif`;
+      ctx.font = `500 12px "IBM Plex Mono", monospace`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('Aa', 0, 2);
+      ctx.fillText('24 FPS', 0, 1);
       ctx.restore();
       return;
     }
 
-    if (kind === 'kinetic') {
-      // Project 04: Vector Field Flow Lattice
-      const colsGrid = 18;
-      const rowsGrid = 10;
-      const gapX = w / (colsGrid + 1);
-      const gapY = h / (rowsGrid + 1);
+    // Default / 'ai-editorial': Directional Vector Flow Lattice
+    const colsGrid = 16;
+    const rowsGrid = 9;
+    const gapX = w / (colsGrid + 1);
+    const gapY = h / (rowsGrid + 1);
 
-      for (let r = 1; r <= rowsGrid; r++) {
-        for (let c = 1; c <= colsGrid; c++) {
-          const x = c * gapX;
-          const y = r * gapY;
-          const angle =
-            Math.sin(c * 0.32 + t * 0.9) * Math.cos(r * 0.35 - t * 0.7) * Math.PI;
-          const len = Math.min(gapX, gapY) * 0.42;
-          const isHighlight = Math.abs(Math.sin(angle)) > 0.88;
+    for (let r = 1; r <= rowsGrid; r++) {
+      for (let c = 1; c <= colsGrid; c++) {
+        const x = c * gapX;
+        const y = r * gapY;
+        const angle =
+          Math.sin(c * 0.34 + t * 0.9) * Math.cos(r * 0.36 - t * 0.7) * Math.PI;
+        const len = Math.min(gapX, gapY) * 0.42;
+        const isHighlight = Math.abs(Math.sin(angle)) > 0.88;
 
-          ctx.beginPath();
-          ctx.moveTo(x - Math.cos(angle) * len, y - Math.sin(angle) * len);
-          ctx.lineTo(x + Math.cos(angle) * len, y + Math.sin(angle) * len);
-          ctx.strokeStyle = isHighlight ? '#D4FF3F' : 'rgba(244, 244, 246, 0.34)';
-          ctx.lineWidth = isHighlight ? 1.5 : 1;
-          ctx.stroke();
-        }
+        ctx.beginPath();
+        ctx.moveTo(x - Math.cos(angle) * len, y - Math.sin(angle) * len);
+        ctx.lineTo(x + Math.cos(angle) * len, y + Math.sin(angle) * len);
+        ctx.strokeStyle = isHighlight ? '#D4FF3F' : 'rgba(244, 244, 246, 0.34)';
+        ctx.lineWidth = isHighlight ? 1.5 : 1;
+        ctx.stroke();
       }
     }
   }
 
-  function initProceduralCanvases() {
-    const items = [];
+  let canvasEntries = [];
+  let canvasObserver = null;
+  let canvasLoopStarted = false;
+
+  function refreshProceduralCanvases() {
+    if (canvasObserver) {
+      canvasObserver.disconnect();
+      canvasObserver = null;
+    }
+
+    canvasEntries = [];
 
     const register = (canvas, kind) => {
       if (!canvas) return;
@@ -599,25 +808,25 @@
       };
 
       entry.resize = resize;
-      items.push(entry);
+      canvasEntries.push(entry);
     };
 
     register(document.getElementById('showreel-canvas'), 'showreel');
     document.querySelectorAll('.project-canvas').forEach((canvas) => {
-      register(canvas, canvas.dataset.visual || 'kinetic');
+      register(canvas, canvas.dataset.visual || 'ai-editorial');
     });
 
-    items.forEach((item) => item.resize());
-    window.addEventListener('resize', () => items.forEach((i) => i.resize()));
-    window.addEventListener('load', () => items.forEach((i) => i.resize()));
+    canvasEntries.forEach((item) => item.resize());
 
     if (prefersReducedMotion) return;
 
     if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver(
+      canvasObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
-            const match = items.find((i) => i.canvas === entry.target || i.canvas.parentElement === entry.target);
+            const match = canvasEntries.find(
+              (i) => i.canvas === entry.target || i.canvas.parentElement === entry.target
+            );
             if (match) {
               match.visible = entry.isIntersecting;
               if (match.visible && match.width === 0) match.resize();
@@ -626,30 +835,179 @@
         },
         { threshold: 0.02 }
       );
-      items.forEach((item) => io.observe(item.canvas.parentElement || item.canvas));
+      canvasEntries.forEach((item) => canvasObserver.observe(item.canvas.parentElement || item.canvas));
     } else {
-      items.forEach((item) => {
+      canvasEntries.forEach((item) => {
         item.visible = true;
       });
     }
 
-    const startTime = performance.now();
-    const loop = (now) => {
-      const t = (now - startTime) * 0.001;
-      if (!document.hidden) {
-        items.forEach((item) => {
-          if (item.visible && item.width > 0) {
-            drawVisualScene(item.ctx, item.width, item.height, item.kind, t);
-          }
-        });
-      }
+    if (!canvasLoopStarted) {
+      canvasLoopStarted = true;
+      const startTime = performance.now();
+      const loop = (now) => {
+        const t = (now - startTime) * 0.001;
+        if (!document.hidden) {
+          canvasEntries.forEach((item) => {
+            if (item.visible && item.width > 0) {
+              drawVisualScene(item.ctx, item.width, item.height, item.kind, t);
+            }
+          });
+        }
+        requestAnimationFrame(loop);
+      };
       requestAnimationFrame(loop);
-    };
-    requestAnimationFrame(loop);
+    }
+  }
+
+  window.addEventListener('resize', () => canvasEntries.forEach((i) => i.resize()));
+  window.addEventListener('load', () => canvasEntries.forEach((i) => i.resize()));
+
+  /* ==========================================================================
+   * 07. CATEGORY FILTER TABS & DYNAMIC BENTO GRID RENDERER
+   * ========================================================================== */
+  let activeCategory = 'all';
+
+  function renderFilterTabs() {
+    const tabList = document.getElementById('work-filter-tabs');
+    if (!tabList || !Array.isArray(CONTENT.categories)) return;
+
+    const getCount = (catId) =>
+      catId === 'all'
+        ? CONTENT.projects.length
+        : CONTENT.projects.filter((p) => p.category === catId).length;
+
+    tabList.innerHTML = CONTENT.categories
+      .map((cat) => {
+        const isActive = cat.id === activeCategory;
+        const count = String(getCount(cat.id)).padStart(2, '0');
+        return `
+          <button
+            type="button"
+            class="filter-tab${isActive ? ' is-active' : ''}"
+            role="tab"
+            aria-selected="${isActive ? 'true' : 'false'}"
+            data-filter="${escapeAttr(cat.id)}"
+          >
+            <span>${escapeHtml(cat.label)}</span>
+            <span class="filter-tab__count">${count}</span>
+          </button>
+        `;
+      })
+      .join('');
+
+    const tabs = Array.from(tabList.querySelectorAll('.filter-tab'));
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => {
+        const nextCat = tab.dataset.filter || 'all';
+        if (nextCat === activeCategory) return;
+        activeCategory = nextCat;
+        tabs.forEach((t) => {
+          const active = t === tab;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', String(active));
+        });
+        renderProjectsGrid(true);
+      });
+
+      tab.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const dir = e.key === 'ArrowRight' ? 1 : -1;
+          const target = tabs[(idx + dir + tabs.length) % tabs.length];
+          target.focus();
+          target.click();
+        }
+      });
+    });
+  }
+
+  function renderProjectsGrid(isFilterSwitch = false) {
+    const grid = document.getElementById('bento-grid');
+    const statusEl = document.getElementById('work-count-status');
+    if (!grid) return;
+
+    const filtered =
+      activeCategory === 'all'
+        ? CONTENT.projects
+        : CONTENT.projects.filter((p) => p.category === activeCategory);
+
+    if (statusEl) {
+      const catObj = CONTENT.categories.find((c) => c.id === activeCategory);
+      const countStr = String(filtered.length).padStart(2, '0');
+      const suffix = filtered.length === 1 ? 'project' : 'projects';
+      statusEl.textContent =
+        activeCategory === 'all'
+          ? `Showing ${countStr} ${suffix}`
+          : `Showing ${countStr} ${catObj ? catObj.label : ''} ${suffix}`;
+    }
+
+    grid.innerHTML = filtered
+      .map((project, idx) => {
+        // Assign asymmetric card media proportion matching repeating 7/5 & 5/7 cadence
+        const pos = idx % 4;
+        const sizeClass = pos === 0 || pos === 3 ? 'bento-card--wide' : 'bento-card--compact';
+
+        const mediaInner = project.mediaImage
+          ? `<img class="project-image" src="${escapeAttr(project.mediaImage)}" alt="${escapeAttr(project.title)}" loading="lazy" />`
+          : `<canvas class="project-canvas" data-visual="${escapeAttr(project.visualKind || 'ai-editorial')}" aria-hidden="true"></canvas>`;
+
+        const tagsHtml = (project.tags || [])
+          .map((tag) => `<li>${escapeHtml(tag)}</li>`)
+          .join('');
+
+        return `
+          <article class="bento-card ${sizeClass}" data-project-id="${escapeAttr(project.id)}" data-reveal-card>
+            <div class="bento-card__header">
+              <div class="bento-card__meta-row">
+                <span class="mono-label">${escapeHtml(project.index)} // ${escapeHtml(project.categoryLabel)}</span>
+                <span class="mono-label">${escapeHtml(project.year)}</span>
+              </div>
+              <h3 class="bento-card__title">
+                <button type="button" class="bento-card__title-btn" data-open-project="${escapeAttr(project.id)}">
+                  ${escapeHtml(project.title)}
+                </button>
+              </h3>
+              <p class="bento-card__excerpt">${escapeHtml(project.excerpt)}</p>
+            </div>
+
+            <button
+              type="button"
+              class="bento-card__media-trigger"
+              data-card-cursor
+              data-open-project="${escapeAttr(project.id)}"
+              aria-label="Inspect case study for ${escapeAttr(project.title)}"
+            >
+              <div class="bento-card__media" data-reveal-media>
+                ${mediaInner}
+                <span class="media-tag mono-label">${escapeHtml(project.mediaTag)}</span>
+              </div>
+              <span class="cursor-pill" data-cursor-pill aria-hidden="true">
+                <span>View Case</span>
+                <svg viewBox="0 0 14 10" width="14" height="10" fill="none">
+                  <path d="M1 5H13M13 5L9 1M13 5L9 9" stroke="currentColor" stroke-width="1.25" />
+                </svg>
+              </span>
+            </button>
+
+            <footer class="bento-card__footer">
+              <ul class="tag-list" aria-label="Deliverables">${tagsHtml}</ul>
+              <button type="button" class="bento-card__cta mono-label" data-open-project="${escapeAttr(project.id)}">
+                Inspect ↗
+              </button>
+            </footer>
+          </article>
+        `;
+      })
+      .join('');
+
+    bindCursorPills(grid);
+    refreshProceduralCanvases();
+    observeRevealCards(isFilterSwitch);
   }
 
   /* ==========================================================================
-   * 07. PROXIMITY GLYPH REPULSION PHYSICS (DESIGN.md §4.3)
+   * 08. PROXIMITY GLYPH REPULSION & DYNAMIC SERVICES ACCORDION
    * ========================================================================== */
   function initRepulsionField() {
     if (!isFinePointer || prefersReducedMotion) return;
@@ -695,11 +1053,36 @@
     });
   }
 
-  /* ==========================================================================
-   * 08. HAIRLINE CAPABILITY ACCORDION (DESIGN.md §3.2)
-   * ========================================================================== */
-  function initAccordion() {
-    const items = document.querySelectorAll('.accordion-item');
+  function renderAndInitServicesAccordion() {
+    const container = document.getElementById('services-accordion');
+    if (!container || !Array.isArray(CONTENT.services)) return;
+
+    container.innerHTML = CONTENT.services
+      .map((srv, idx) => {
+        const isOpen = idx === 0;
+        const panelId = `service-panel-${idx + 1}`;
+        return `
+          <div class="accordion-item${isOpen ? ' is-open' : ''}">
+            <button
+              type="button"
+              class="accordion-item__trigger"
+              aria-expanded="${isOpen ? 'true' : 'false'}"
+              aria-controls="${panelId}"
+            >
+              <span class="mono-index">${escapeHtml(srv.index)}</span>
+              <span class="accordion-item__title">${escapeHtml(srv.title)}</span>
+              <span class="accordion-item__plus" aria-hidden="true"></span>
+            </button>
+            <div class="accordion-item__panel" id="${panelId}"${isOpen ? '' : ' hidden'}>
+              <span class="mono-label accordion-item__caps">${escapeHtml(srv.capabilities)}</span>
+              <p>${escapeHtml(srv.description)}</p>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+
+    const items = container.querySelectorAll('.accordion-item');
     items.forEach((item) => {
       const trigger = item.querySelector('.accordion-item__trigger');
       const panel = item.querySelector('.accordion-item__panel');
@@ -708,7 +1091,6 @@
       trigger.addEventListener('click', () => {
         const isOpen = item.classList.contains('is-open');
 
-        // Close siblings for clean editorial cadence
         items.forEach((other) => {
           if (other !== item) {
             other.classList.remove('is-open');
@@ -727,73 +1109,11 @@
   }
 
   /* ==========================================================================
-   * 09. INTERACTIVE SHOWREEL MODAL, CASE STUDY INSPECTOR & EMAIL COPY
+   * 09. INTERACTIVE SHOWREEL MODAL & CASE STUDY INSPECTOR
    * ========================================================================== */
-  const CASE_STUDIES = {
-    aether: {
-      meta: '01 // WEBGL & SPATIAL AUDIO — 2026',
-      title: 'Aether Spatial Engine',
-      summary:
-        'A browser-native spatial sound instrument transforming real-time Web Audio FFT spectra into crisp, tactile harmonic contour surfaces.',
-      challenge:
-        'Deliver responsive visual feedback for touring electronic artists without requiring native desktop installs or sacrificing frame pacing on mid-tier laptops.',
-      architecture:
-        'Custom fragment pipelines, zero-allocation typed array buffers for audio analysis, and off-main-thread parameter smoothing capped to a strict 16ms frame budget.',
-      outcomes: [
-        { label: 'Frame Stability', value: '60 FPS' },
-        { label: 'Bundle Weight', value: '38 KB' },
-        { label: 'Live Sessions', value: '18K+' },
-      ],
-    },
-    monolith: {
-      meta: '02 // DESIGN SYSTEM ARCHITECTURE — 2025',
-      title: 'Monolith Token Architecture',
-      summary:
-        'A framework-agnostic semantic token and component foundation built to unify 4 digital product surfaces under a single dark-first visual grammar.',
-      challenge:
-        'Eliminate CSS bloat and inconsistent component styling across distributed engineering squads while enforcing WCAG AA contrast and fluid responsiveness.',
-      architecture:
-        'Three-tier custom property hierarchy (primitive → semantic → component), fluid clamp() typography scales, and zero-runtime accessible HTML/CSS primitives.',
-      outcomes: [
-        { label: 'CSS Reduction', value: '-74%' },
-        { label: 'Components', value: '64' },
-        { label: 'A11y Audit', value: '100/100' },
-      ],
-    },
-    solaris: {
-      meta: '03 // EDITORIAL DIGITAL EXHIBITION — 2025',
-      title: 'Solaris Type Monograph',
-      summary:
-        'An interactive editorial monograph exploring neo-Swiss grid discipline and kinetic variable typography for an independent European type foundry.',
-      challenge:
-        'Translate the tactile permanence of print monographs into a fluid web experience where visitors test live optical sizes without cluttered UI chrome.',
-      architecture:
-        '12-column responsive CSS grid, scroll-synchronized clip-path entrances, and pointer-driven variable font axis interpolation with full reduced-motion fallbacks.',
-      outcomes: [
-        { label: 'Avg. Session', value: '4m 18s' },
-        { label: 'Lighthouse', value: '99' },
-        { label: 'License Lift', value: '+42%' },
-      ],
-    },
-    kinetic: {
-      meta: '04 // INTERACTIVE BRAND WORLD — 2026',
-      title: 'Kinetic Field Flagship',
-      summary:
-        'A physics-driven brand launch platform engineered around pointer-repelled architectural geometry and disciplined editorial storytelling.',
-      challenge:
-        'Stand apart from template SaaS launches with an unmistakable interactive signature while maintaining sub-second Largest Contentful Paint globally.',
-      architecture:
-        'Hybrid semantic HTML + high-DPI procedural vector field canvas, exponential rAF lerp cursor pills, and progressive enhancement ensuring instant readability.',
-      outcomes: [
-        { label: 'LCP Global', value: '0.7s' },
-        { label: 'Conversion', value: '+31%' },
-        { label: 'Awards', value: 'SOTD' },
-      ],
-    },
-  };
-
-  function initModalsAndClipboard() {
+  function initModals() {
     let activeTrigger = null;
+    let activeProjectCategory = null;
 
     const openModal = (modal, triggerEl) => {
       if (!modal) return;
@@ -824,12 +1144,15 @@
     const reelProgress = document.getElementById('reel-progress-bar');
     const reelChapterLabel = document.getElementById('reel-chapter-label');
 
-    const chapters = [
-      { kind: 'aether', label: '01 // AETHER SPATIAL ENGINE' },
-      { kind: 'monolith', label: '02 // MONOLITH TOKEN OS' },
-      { kind: 'solaris', label: '03 // SOLARIS TYPE MONOGRAPH' },
-      { kind: 'kinetic', label: '04 // KINETIC FIELD FLAGSHIP' },
-    ];
+    const chapters =
+      CONTENT.showreel && CONTENT.showreel.chapters && CONTENT.showreel.chapters.length
+        ? CONTENT.showreel.chapters
+        : [
+            { kind: 'graphic-identity', label: '01 // GRAPHIC DESIGN & IDENTITY' },
+            { kind: 'video-reel', label: '02 // VIDEO PRODUCTION & MOTION' },
+            { kind: 'ai-campaign', label: '03 // AI-ASSISTED VISUAL DESIGN' },
+            { kind: 'video-film', label: '04 // COMMERCIAL CUTS & TITLES' },
+          ];
 
     let reelPlaying = true;
     let reelRaf = null;
@@ -861,7 +1184,7 @@
       reelLastTs = performance.now();
       if (reelPlayToggle) reelPlayToggle.querySelector('.pill-btn__label').textContent = 'Pause';
 
-      const totalDuration = 16; // 4s per chapter loop
+      const totalDuration = chapters.length * 4;
 
       const step = (now) => {
         const dt = Math.min((now - reelLastTs) * 0.001, 0.1);
@@ -903,7 +1226,7 @@
       });
     }
 
-    // Project Case Study Inspector Modal
+    // Event-delegated Case Study Inspector (supports dynamic filter re-renders)
     const projectModal = document.getElementById('project-modal');
     const metaEl = document.getElementById('project-modal-meta');
     const titleEl = document.getElementById('project-modal-title');
@@ -912,33 +1235,54 @@
     const archEl = document.getElementById('project-modal-architecture');
     const outcomesEl = document.getElementById('project-modal-outcomes');
 
-    document.querySelectorAll('[data-open-project]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const id = btn.dataset.openProject;
-        const data = CASE_STUDIES[id];
-        if (!data || !projectModal) return;
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-open-project]');
+      if (!btn || !projectModal) return;
 
-        metaEl.textContent = data.meta;
-        titleEl.textContent = data.title;
-        summaryEl.textContent = data.summary;
-        challengeEl.textContent = data.challenge;
-        archEl.textContent = data.architecture;
-        outcomesEl.innerHTML = data.outcomes
-          .map(
-            (o) => `
-              <div class="outcome-cell">
-                <dt class="mono-label">${o.label}</dt>
-                <dd>${o.value}</dd>
-              </div>
-            `
-          )
-          .join('');
+      const id = btn.dataset.openProject;
+      const project = CONTENT.projects.find((p) => p.id === id);
+      if (!project) return;
 
-        openModal(projectModal, btn);
-      });
+      const cs = project.caseStudy || {};
+      activeProjectCategory = project.category;
+
+      metaEl.textContent = `${project.index} // ${project.categoryLabel.toUpperCase()} — ${project.year}`;
+      titleEl.textContent = project.title;
+      summaryEl.textContent = cs.summary || project.excerpt;
+      challengeEl.textContent = cs.challenge || '';
+      archEl.textContent = cs.approach || '';
+      outcomesEl.innerHTML = (cs.outcomes || [])
+        .map(
+          (o) => `
+            <div class="outcome-cell">
+              <dt class="mono-label">${escapeHtml(o.label)}</dt>
+              <dd>${escapeHtml(o.value)}</dd>
+            </div>
+          `
+        )
+        .join('');
+
+      openModal(projectModal, btn);
     });
 
-    // Modal close triggers (button, backdrop, Escape)
+    // When clicking "Request Similar Project" inside Case Study modal, pre-select matching service in Brief Form
+    const requestSimilarLink = projectModal ? projectModal.querySelector('a[href="#contact"]') : null;
+    if (requestSimilarLink) {
+      requestSimilarLink.addEventListener('click', () => {
+        const categoryToService = {
+          'graphic-design': 'Graphic Design',
+          'video-production': 'Video Production',
+          'ai-visuals': 'AI-Assisted Visual Design',
+        };
+        const targetService = categoryToService[activeProjectCategory];
+        if (targetService) {
+          document.querySelectorAll('#project-brief-form input[name="services"]').forEach((cb) => {
+            cb.checked = cb.value === targetService;
+          });
+        }
+      });
+    }
+
     document.querySelectorAll('[data-close-modal]').forEach((btn) => {
       btn.addEventListener('click', closeAllModals);
     });
@@ -955,14 +1299,19 @@
         if (open) closeAllModals();
       }
     });
+  }
 
-    // Footer Email Click-to-Copy Interaction
+  /* ==========================================================================
+   * 10. WORKING CONTACT / PROJECT BRIEF FORM & CLIPBOARD COPY
+   * ========================================================================== */
+  function initContactAndBriefForm() {
+    // Email Click-to-Copy
     const copyBtn = document.getElementById('copy-email-btn');
     const copyFeedback = document.getElementById('copy-feedback');
     if (copyBtn && copyFeedback) {
       let timer = null;
       copyBtn.addEventListener('click', async () => {
-        const email = copyBtn.dataset.email || 'hello@kovastudio.dev';
+        const email = copyBtn.dataset.email || CONTENT.profile.email || 'ranitkarmakar69@gmail.com';
         try {
           await navigator.clipboard.writeText(email);
           copyFeedback.textContent = 'Copied to clipboard';
@@ -978,18 +1327,154 @@
         }, 2600);
       });
     }
+
+    // Working Project Brief Form
+    const form = document.getElementById('project-brief-form');
+    const errorEl = document.getElementById('brief-error');
+    const confirmBox = document.getElementById('brief-confirmation');
+    const confirmTitle = document.getElementById('brief-confirm-title');
+    const confirmCopy = document.getElementById('brief-confirm-copy');
+    const previewEl = document.getElementById('brief-preview-text');
+    const mailtoLink = document.getElementById('brief-mailto-link');
+    const copyBriefBtn = document.getElementById('brief-copy-summary');
+    const resetBtn = document.getElementById('brief-reset-btn');
+    const submitBtn = document.getElementById('brief-submit-btn');
+
+    if (!form || !confirmBox) return;
+
+    let lastFormattedBrief = '';
+
+    const showError = (msg) => {
+      if (!errorEl) return;
+      errorEl.textContent = msg;
+      errorEl.hidden = false;
+    };
+
+    const clearError = () => {
+      if (!errorEl) return;
+      errorEl.textContent = '';
+      errorEl.hidden = true;
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearError();
+
+      const formData = new FormData(form);
+      const name = String(formData.get('name') || '').trim();
+      const email = String(formData.get('email') || '').trim();
+      const budget = String(formData.get('budget') || '').trim();
+      const timeline = String(formData.get('timeline') || '').trim() || 'Flexible';
+      const message = String(formData.get('message') || '').trim();
+      const services = formData.getAll('services').map(String);
+
+      if (!name) {
+        showError('Please enter your name so I know who to reply to.');
+        document.getElementById('brief-name')?.focus();
+        return;
+      }
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showError('Please enter a valid email address.');
+        document.getElementById('brief-email')?.focus();
+        return;
+      }
+
+      if (!services.length) {
+        showError('Please select at least one service scope.');
+        return;
+      }
+
+      if (message.length < 10) {
+        showError('Please share a brief overview of your project (at least 10 characters).');
+        document.getElementById('brief-message')?.focus();
+        return;
+      }
+
+      const recipient = CONTENT.profile.email || 'ranitkarmakar69@gmail.com';
+      const subject = `Project Brief — ${services.join(' / ')} (${name})`;
+      lastFormattedBrief = [
+        `CLIENT: ${name} (${email})`,
+        `SERVICES: ${services.join(', ')}`,
+        `BUDGET: ${budget}`,
+        `TIMELINE: ${timeline}`,
+        ``,
+        `PROJECT DETAILS:`,
+        message,
+      ].join('\n');
+
+      const endpoint = CONTENT.contact && CONTENT.contact.formEndpoint ? CONTENT.contact.formEndpoint.trim() : '';
+
+      if (endpoint) {
+        if (submitBtn) submitBtn.disabled = true;
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ name, email, services, budget, timeline, message }),
+          });
+          if (!res.ok) throw new Error('Endpoint error');
+          confirmTitle.textContent = `Thanks, ${name}—your brief has been sent.`;
+          confirmCopy.textContent = `I've received your inquiry and will reply within 24 hours (IST).`;
+        } catch {
+          confirmTitle.textContent = `Thanks, ${name}—your brief is ready to send.`;
+          confirmCopy.textContent = `Direct form delivery was unavailable—use the email button or copy your formatted brief below.`;
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      } else {
+        confirmTitle.textContent = `Thanks, ${name}—your brief is formatted.`;
+        confirmCopy.textContent = `Click below to launch your email client pre-filled to ${recipient}, or copy the brief directly.`;
+      }
+
+      if (previewEl) previewEl.textContent = lastFormattedBrief;
+      if (mailtoLink) {
+        mailtoLink.href = `mailto:${encodeURIComponent(recipient)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lastFormattedBrief)}`;
+      }
+
+      form.hidden = true;
+      confirmBox.hidden = false;
+      confirmBox.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'nearest' });
+    });
+
+    if (copyBriefBtn) {
+      copyBriefBtn.addEventListener('click', async () => {
+        if (!lastFormattedBrief) return;
+        const label = copyBriefBtn.querySelector('.pill-btn__label');
+        try {
+          await navigator.clipboard.writeText(lastFormattedBrief);
+          if (label) label.textContent = 'Brief Copied ✓';
+          setTimeout(() => {
+            if (label) label.textContent = 'Copy Brief';
+          }, 2200);
+        } catch {
+          if (label) label.textContent = 'Select Text Above';
+        }
+      });
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        confirmBox.hidden = true;
+        form.hidden = false;
+        clearError();
+        document.getElementById('brief-name')?.focus();
+      });
+    }
   }
 
   /* ==========================================================================
    * INITIALIZE ALL SYSTEMS
    * ========================================================================== */
+  hydrateStaticProfile();
   initStudioClock();
   initNavigation();
-  initCursorPills();
-  initScrollReveals();
+  bindCursorPills(document);
   initHeroField();
-  initProceduralCanvases();
+  renderFilterTabs();
+  renderProjectsGrid(false);
   initRepulsionField();
-  initAccordion();
-  initModalsAndClipboard();
+  renderAndInitServicesAccordion();
+  initModals();
+  initContactAndBriefForm();
 })();
