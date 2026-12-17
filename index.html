@@ -174,139 +174,160 @@
        ========================================================================= -->
   <main id="main-content">
     <!-- =======================================================================
-         STAGE 01 & 02: FULL-VIEWPORT HERO + 16:9 SHOWREEL CONTAINER
+         STAGE 01 & 02: ART-DIRECTED EDITORIAL HERO + PRESERVED 16:9 SHOWREEL
          ======================================================================= -->
     <section id="top" class="hero" aria-labelledby="hero-heading">
-      <!-- Interactive 2D Ink/Velocity Field Canvas (Adapted from DESIGN.md §4.1) -->
-      <canvas id="hero-field" class="hero__canvas" aria-hidden="true"></canvas>
+      <!-- Stage 01: Full-Viewport Asymmetric Editorial Hero -->
+      <div class="hero__editorial">
+        <!-- Interactive 2D Architectural Grid & Contour Canvas (Preserved JS hook) -->
+        <canvas id="hero-field" class="hero__canvas" aria-hidden="true"></canvas>
 
-      <div class="container hero__container">
-        <!-- Studio Telemetry Strip (Kolkata, India + Live IST Clock) -->
-        <div class="hero__telemetry">
-          <span class="mono-label">01 // Graphic Design • Video Production • AI Visuals</span>
-          <div class="hero__telemetry-right">
-            <span class="mono-label">Kolkata, India — Worldwide</span>
-            <span class="telemetry-sep" aria-hidden="true">/</span>
-            <time class="mono-label" id="studio-clock" datetime="2026-12-17">IST 00:00:00</time>
-          </div>
-        </div>
-
-        <!-- Bold Kinetic-Ready Display Brand & Positioning Lockup -->
-        <h1 id="hero-heading" class="hero__headline hero__headline--brand">
-          <span class="kinetic-line">
-            <span class="kinetic-line__inner hero__name-line" data-kinetic-line>Ranit Karmakar</span>
-          </span>
-          <span class="kinetic-line">
-            <span class="kinetic-line__inner hero__sub-line" data-kinetic-line>
-              Design, video &amp; AI craft<span class="accent-dot" aria-hidden="true">.</span>
-            </span>
-          </span>
-        </h1>
-
-        <hr class="hairline" />
-
-        <!-- Lower Asymmetric 12-Column Hero Stage: Positioning + CTAs | 16:9 Showreel -->
-        <div class="hero__stage grid-12">
-          <div class="hero__intro">
-            <p class="hero__statement" id="hero-statement">
-              <strong>Graphic Designer, Video Producer, and AI-Assisted Visual Designer</strong>
-              based in Kolkata, working worldwide—crafting sharp brand identities, kinetic video
-              edits, and hybrid AI visual campaigns.
+        <div class="container hero__container">
+          <!-- Top Editorial Masthead Rail -->
+          <div class="hero__masthead grid-12">
+            <p class="hero__identity">RANIT KARMAKAR</p>
+            <p class="hero__designation mono-label">INDEPENDENT VISUAL DESIGNER &amp; EDITOR</p>
+            <p class="hero__time mono-label">
+              <span>KOLKATA</span>
+              <span class="telemetry-sep" aria-hidden="true">/</span>
+              <time id="studio-clock" datetime="2026-12-17">IST 00:00:00</time>
             </p>
+          </div>
 
-            <!-- Primary & Secondary Pill CTAs (DESIGN.md Arrow Stretch Mechanics) -->
-            <div class="hero__actions">
-              <a href="#work" class="pill-btn pill-btn--primary">
-                <span class="pill-btn__label">Explore Selected Work</span>
-                <span class="pill-btn__arrow" aria-hidden="true">
-                  <svg viewBox="0 0 24 12" width="20" height="10" fill="none">
-                    <path class="arrow-stem" d="M1 6H20" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
-                    <path class="arrow-head" d="M16 1.5L21 6L16 10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
-                  </svg>
-                </span>
-              </a>
+          <!-- Central Asymmetric Swiss Grid Stage -->
+          <div class="hero__focal grid-12">
+            <!-- Columns 1-2: Quiet Editorial Margin Axis -->
+            <aside class="hero__margin" aria-label="Discipline focus">
+              <span class="mono-label hero__margin-index">01</span>
+              <span class="hero__margin-rule" aria-hidden="true"></span>
+              <span class="mono-label hero__margin-note">Brand Identity<br />Digital Design<br />Visual Comm.</span>
+            </aside>
 
-              <a href="#contact" class="pill-btn pill-btn--secondary">
-                <span class="pill-btn__label">Start a Project Brief</span>
-                <span class="pill-btn__arrow" aria-hidden="true">
-                  <svg viewBox="0 0 24 12" width="20" height="10" fill="none">
-                    <path class="arrow-stem" d="M1 6H20" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
-                    <path class="arrow-head" d="M16 1.5L21 6L16 10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
-                  </svg>
+            <!-- Columns 3-12: Sculptural Display Headline -->
+            <div class="hero__headline-wrap">
+              <h1 id="hero-heading" class="hero__headline">
+                <span class="kinetic-line">
+                  <span class="kinetic-line__inner" style="--line-index: 0;">Designing visual</span>
                 </span>
-              </a>
+                <span class="kinetic-line">
+                  <span class="kinetic-line__inner" style="--line-index: 1;">identities that</span>
+                </span>
+                <span class="kinetic-line">
+                  <span class="kinetic-line__inner" style="--line-index: 2;">communicate<span class="accent-dot" aria-hidden="true">.</span></span>
+                </span>
+              </h1>
             </div>
 
-            <!-- Quiet Positioning Highlights (Populated from data/content.js) -->
-            <dl class="hero__metrics" id="hero-metrics" aria-label="Portfolio highlights">
-              <div class="metric-item">
-                <dt class="mono-label">Core Disciplines</dt>
-                <dd class="metric-item__value">03</dd>
+            <!-- Columns 7-12: Stepped Off-Axis Description & Primary/Secondary CTAs -->
+            <div class="hero__editorial-body">
+              <p class="hero__statement" id="hero-statement">
+                Graphic designer based in Kolkata, India, working across brand identity, digital
+                design and visual communication. Creating thoughtful, distinctive visuals for
+                businesses and brands.
+              </p>
+
+              <div class="hero__actions">
+                <a href="#work" class="hero-btn hero-btn--primary">
+                  <span class="hero-btn__label">Explore My Work</span>
+                  <span class="hero-btn__arrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 12" width="18" height="10" fill="none">
+                      <path class="arrow-stem" d="M1 6H20" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+                      <path class="arrow-head" d="M16 1.5L21 6L16 10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+                    </svg>
+                  </span>
+                </a>
+
+                <a href="#contact" class="hero-btn hero-btn--secondary">
+                  <span class="hero-btn__label">Start a Project</span>
+                  <span class="hero-btn__arrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 12" width="18" height="10" fill="none">
+                      <path class="arrow-stem" d="M1 6H20" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+                      <path class="arrow-head" d="M16 1.5L21 6L16 10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+                    </svg>
+                  </span>
+                </a>
               </div>
-              <div class="metric-item">
-                <dt class="mono-label">Base &amp; Timezone</dt>
-                <dd class="metric-item__value">IST</dd>
-              </div>
-              <div class="metric-item">
-                <dt class="mono-label">Availability</dt>
-                <dd class="metric-item__value">Worldwide</dd>
-              </div>
-            </dl>
+            </div>
           </div>
 
-          <!-- 16:9 Showreel Container with Live Procedural Preview & Floating Cursor Pill -->
-          <figure class="showreel" id="showreel">
-            <button
-              type="button"
-              class="showreel__frame"
-              id="open-showreel"
-              data-card-cursor
-              aria-label="Play 2026 visual and motion showreel, duration 1 minute 30 seconds"
-            >
-              <canvas id="showreel-canvas" class="showreel__canvas" aria-hidden="true"></canvas>
+          <!-- Bottom Architectural Colophon Bar -->
+          <div class="hero__colophon grid-12">
+            <div class="hero__colophon-cell hero__colophon-cell--location">
+              <span class="mono-label hero__colophon-label">Location</span>
+              <span class="hero__colophon-value">Kolkata, India</span>
+            </div>
 
-              <!-- Architectural Registration Corner Ticks -->
-              <span class="corner-tick corner-tick--tl" aria-hidden="true"></span>
-              <span class="corner-tick corner-tick--tr" aria-hidden="true"></span>
-              <span class="corner-tick corner-tick--bl" aria-hidden="true"></span>
-              <span class="corner-tick corner-tick--br" aria-hidden="true"></span>
-
-              <!-- Top Showreel HUD -->
-              <div class="showreel__hud showreel__hud--top">
-                <span class="mono-label mono-label--light" id="showreel-top-label">
-                  <span class="rec-dot" aria-hidden="true"></span>
-                  REEL 2026 // DESIGN, VIDEO &amp; AI
-                </span>
-                <span class="mono-label" id="showreel-duration-label">16:9 • 01:30</span>
-              </div>
-
-              <!-- Center Subtle Play Emblem -->
-              <span class="showreel__play-badge" aria-hidden="true">
-                <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor">
-                  <path d="M4 2.5L13.5 8L4 13.5V2.5Z" />
-                </svg>
-                <span>Play Showreel</span>
+            <div class="hero__colophon-cell hero__colophon-cell--availability">
+              <span class="mono-label hero__colophon-label">Availability</span>
+              <span class="hero__colophon-value">
+                <span class="hero__status-mark" aria-hidden="true"></span>
+                <span>Available for Remote Projects</span>
               </span>
+            </div>
 
-              <!-- Bottom Showreel HUD -->
-              <div class="showreel__hud showreel__hud--bottom">
-                <span class="mono-label" id="showreel-bottom-label">IDENTITY / MOTION CUTS / AI ART DIRECTION</span>
-                <span class="mono-label">CLICK TO EXPAND</span>
-              </div>
-
-              <!-- Floating Lerp Cursor Pill (DESIGN.md §4.2) -->
-              <span class="cursor-pill" data-cursor-pill aria-hidden="true">
-                <span>Play Reel</span>
-                <svg viewBox="0 0 14 10" width="14" height="10" fill="none">
-                  <path d="M1 5H13M13 5L9 1M13 5L9 9" stroke="currentColor" stroke-width="1.25" />
-                </svg>
-              </span>
-            </button>
-            <figcaption class="visually-hidden">
-              Interactive 16:9 showreel preview featuring graphic design, video production, and AI-assisted visual design highlights.
-            </figcaption>
-          </figure>
+            <div class="hero__colophon-cell hero__colophon-cell--scroll">
+              <a href="#work" class="hero__scroll-cue mono-label" aria-label="Scroll to Selected Work">
+                <span>Selected Work</span>
+                <span class="hero__scroll-arrow" aria-hidden="true">&darr;</span>
+              </a>
+            </div>
+          </div>
         </div>
+      </div>
+
+      <!-- Stage 02: Preserved 16:9 Showreel Container (Untouched Markup & JS) -->
+      <div class="container hero__showreel-stage">
+        <figure class="showreel" id="showreel">
+          <button
+            type="button"
+            class="showreel__frame"
+            id="open-showreel"
+            data-card-cursor
+            aria-label="Play 2026 visual and motion showreel, duration 1 minute 30 seconds"
+          >
+            <canvas id="showreel-canvas" class="showreel__canvas" aria-hidden="true"></canvas>
+
+            <!-- Architectural Registration Corner Ticks -->
+            <span class="corner-tick corner-tick--tl" aria-hidden="true"></span>
+            <span class="corner-tick corner-tick--tr" aria-hidden="true"></span>
+            <span class="corner-tick corner-tick--bl" aria-hidden="true"></span>
+            <span class="corner-tick corner-tick--br" aria-hidden="true"></span>
+
+            <!-- Top Showreel HUD -->
+            <div class="showreel__hud showreel__hud--top">
+              <span class="mono-label mono-label--light" id="showreel-top-label">
+                <span class="rec-dot" aria-hidden="true"></span>
+                REEL 2026 // DESIGN, VIDEO &amp; AI
+              </span>
+              <span class="mono-label" id="showreel-duration-label">16:9 • 01:30</span>
+            </div>
+
+            <!-- Center Subtle Play Emblem -->
+            <span class="showreel__play-badge" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor">
+                <path d="M4 2.5L13.5 8L4 13.5V2.5Z" />
+              </svg>
+              <span>Play Showreel</span>
+            </span>
+
+            <!-- Bottom Showreel HUD -->
+            <div class="showreel__hud showreel__hud--bottom">
+              <span class="mono-label" id="showreel-bottom-label">IDENTITY / MOTION CUTS / AI ART DIRECTION</span>
+              <span class="mono-label">CLICK TO EXPAND</span>
+            </div>
+
+            <!-- Floating Lerp Cursor Pill (DESIGN.md §4.2) -->
+            <span class="cursor-pill" data-cursor-pill aria-hidden="true">
+              <span>Play Reel</span>
+              <svg viewBox="0 0 14 10" width="14" height="10" fill="none">
+                <path d="M1 5H13M13 5L9 1M13 5L9 9" stroke="currentColor" stroke-width="1.25" />
+              </svg>
+            </span>
+          </button>
+          <figcaption class="visually-hidden">
+            Interactive 16:9 showreel preview featuring graphic design, video production, and AI-assisted visual design highlights.
+          </figcaption>
+        </figure>
       </div>
     </section>
 
