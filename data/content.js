@@ -24,10 +24,10 @@ window.PORTFOLIO_CONTENT = {
     timezone: 'Asia/Kolkata',
     timezoneLabel: 'IST',
     coordinates: '22.5726° N, 88.3639° E',
-    availability: 'Available for Remote Projects',
+    availability: 'Open to Remote Projects',
     email: 'ranitkarmakar69@gmail.com',
     heroStatement:
-      'Graphic designer based in Kolkata, India, working across brand identity, digital design and visual communication. Creating thoughtful, distinctive visuals for businesses and brands.',
+      'Independent visual designer working across graphic design, brand identity, digital creatives and motion. Building thoughtful visual communication for brands and businesses.',
     highlights: [
       { label: 'Core Disciplines', value: '03' },
       { label: 'Base & Timezone', value: 'IST' },

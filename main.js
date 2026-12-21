@@ -353,7 +353,7 @@
   );
 
   /* ==========================================================================
-   * 05. HERO INTERACTIVE VELOCITY / CONTOUR FIELD CANVAS (DESIGN.md §4.1)
+   * 05. HERO ARCHITECTURAL BACKGROUND GRID CANVAS (Restrained Static Opacity)
    * ========================================================================== */
   function initHeroField() {
     const canvas = document.getElementById('hero-field');
@@ -361,16 +361,13 @@
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const trails = [];
     let width = 0;
     let height = 0;
-    let isVisible = true;
-    let rafId = null;
 
     const drawStaticGrid = () => {
       ctx.clearRect(0, 0, width, height);
       const step = width < 768 ? 48 : 64;
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.032)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.015)';
       ctx.lineWidth = 1;
 
       ctx.beginPath();
@@ -384,7 +381,7 @@
       }
       ctx.stroke();
 
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.032)';
       for (let x = step; x < width; x += step * 2) {
         for (let y = step; y < height; y += step * 2) {
           ctx.fillRect(x - 1, y - 1, 2, 2);
@@ -402,93 +399,6 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       drawStaticGrid();
     };
-
-    const render = () => {
-      if (!isVisible || document.hidden) {
-        rafId = null;
-        return;
-      }
-
-      drawStaticGrid();
-
-      for (let i = trails.length - 1; i >= 0; i--) {
-        const p = trails[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vx *= 0.962;
-        p.vy *= 0.962;
-        p.life *= 0.965;
-        p.radius += 0.95;
-
-        if (p.life < 0.03) {
-          trails.splice(i, 1);
-          continue;
-        }
-
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.strokeStyle = p.accent
-          ? `rgba(212, 255, 63, ${(p.life * 0.34).toFixed(3)})`
-          : `rgba(244, 244, 246, ${(p.life * 0.16).toFixed(3)})`;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      }
-
-      if (trails.length > 0) {
-        rafId = requestAnimationFrame(render);
-      } else {
-        rafId = null;
-      }
-    };
-
-    let lastX = 0;
-    let lastY = 0;
-    let tickCount = 0;
-
-    if (!prefersReducedMotion && isFinePointer) {
-      window.addEventListener(
-        'mousemove',
-        (e) => {
-          if (!isVisible) return;
-          const rect = canvas.getBoundingClientRect();
-          if (e.clientY > rect.bottom) return;
-
-          const x = e.clientX - rect.left;
-          const y = e.clientY - rect.top;
-          const dx = x - lastX;
-          const dy = y - lastY;
-          const speed = Math.hypot(dx, dy);
-          lastX = x;
-          lastY = y;
-
-          if (speed > 2.5) {
-            tickCount += 1;
-            trails.push({
-              x,
-              y,
-              vx: dx * 0.08,
-              vy: dy * 0.08,
-              radius: 10 + Math.min(speed * 0.35, 18),
-              life: 0.95,
-              accent: tickCount % 6 === 0,
-            });
-            if (trails.length > 26) trails.shift();
-            if (!rafId) rafId = requestAnimationFrame(render);
-          }
-        },
-        { passive: true }
-      );
-    }
-
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver(
-        (entries) => {
-          isVisible = entries[0].isIntersecting;
-        },
-        { threshold: 0.05 }
-      );
-      io.observe(canvas);
-    }
 
     window.addEventListener('resize', resize);
     resize();
