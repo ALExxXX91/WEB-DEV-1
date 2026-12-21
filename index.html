@@ -156,39 +156,15 @@
          STAGE 01 & 02: ART-DIRECTED EDITORIAL HERO + PRESERVED 16:9 SHOWREEL
          ======================================================================= -->
     <section id="top" class="hero" aria-labelledby="hero-heading">
-      <!-- Stage 01: Full-Bleed Split Editorial Hero with Overlapping Portrait -->
+      <!-- Stage 01: Three-Column Editorial Hero (Headline | Cinematic Portrait | Client Feedback) -->
       <div class="hero__editorial">
         <!-- Layer 0: Subtle Architectural Grid Canvas -->
         <canvas id="hero-field" class="hero__canvas" aria-hidden="true"></canvas>
 
-        <!-- Layer 1: Soft Radial Neon-Green Glow Behind Portrait -->
-        <div class="hero__glow" aria-hidden="true"></div>
-
-        <!-- Layer 2: Right-Hand Rounded Surface Panel (Desktop Inset 24px / ~48% Width) -->
-        <div class="hero__panel" aria-hidden="true"></div>
-
-        <!-- Layer 3: Centered Overlapping Portrait Cutout (Natural Skin Tones + Rim Light + Bottom Fade) -->
-        <figure class="hero__portrait">
-          <div class="hero__portrait-backdrop" aria-hidden="true"></div>
-          <picture class="hero__portrait-picture">
-            <source srcset="assets/ranit-portrait.avif" type="image/avif" />
-            <source srcset="assets/ranit-portrait.webp" type="image/webp" />
-            <img
-              src="assets/ranit-portrait.png"
-              alt="Portrait of Ranit Karmakar, independent visual designer and editor"
-              width="819"
-              height="1024"
-              fetchpriority="high"
-              decoding="async"
-              class="hero__portrait-img"
-            />
-          </picture>
-        </figure>
-
-        <!-- Layer 4 & 5: Foreground Split Stage (Left Column + Right Panel Content + Slim Info Strip) -->
+        <!-- Foreground Three-Column Stage -->
         <div class="hero__stage">
           <div class="hero__grid">
-            <!-- Left Column: Discipline Tags, 3-Line Headline, Statement, Pill CTAs & Reviews Stack -->
+            <!-- Left Column: Discipline Tags, 3-Line Headline, Statement & CTAs -->
             <div class="hero__left">
               <ul class="hero__tags" aria-label="Core disciplines">
                 <li class="hero__tag mono-label">Graphic Design</li>
@@ -237,27 +213,40 @@
                   </a>
                 </div>
               </div>
-
-              <!-- TODO: Populate testimonials.overallRating, testimonials.reviewCount, and testimonials.reviews in data/content.js to render the Google rating avatar stack. -->
-              <div class="hero__social-proof" id="hero-social-proof" hidden></div>
             </div>
 
-            <!-- Right Panel Content: Availability + Floating Rotating Testimonial Card -->
-            <div class="hero__right">
+            <!-- Centre Column: Natural Cinematic Portrait Facing Headline -->
+            <figure class="hero__portrait">
+              <picture class="hero__portrait-picture">
+                <source srcset="assets/ranit-portrait.avif" type="image/avif" />
+                <source srcset="assets/ranit-portrait.webp" type="image/webp" />
+                <img
+                  src="assets/ranit-portrait.png"
+                  alt="Portrait of Ranit Karmakar looking towards the headline in natural studio lighting"
+                  width="616"
+                  height="852"
+                  fetchpriority="high"
+                  decoding="async"
+                  class="hero__portrait-img"
+                />
+              </picture>
+            </figure>
+
+            <!-- Right Column: Lifted Availability + Minimal Client Feedback Presentation -->
+            <aside class="hero__right" aria-label="Availability and client feedback">
               <div class="hero__availability">
                 <span class="hero__availability-label mono-label">
+                  <span class="hero__status-dot" aria-hidden="true"></span>
                   <span>Available for</span>
-                  <span class="hero__pulse-dot" aria-hidden="true"></span>
                 </span>
                 <p class="hero__availability-value">Remote Projects</p>
               </div>
 
-              <!-- TODO: Populate testimonials.reviews and testimonials.googleBusinessUrl in data/content.js to render the floating rotating testimonial card. -->
-              <div class="hero__testimonial-wrap" id="hero-testimonial-wrap" hidden></div>
-            </div>
+              <div class="hero__feedback" id="hero-testimonial-wrap" hidden></div>
+            </aside>
           </div>
 
-          <!-- Slim Bottom Information Strip (Based in + Next section only) -->
+          <!-- Slim Bottom Information Strip (Based in + Next section) -->
           <div class="hero__colophon">
             <div class="hero__colophon-cell hero__colophon-cell--location">
               <span class="mono-label hero__colophon-label">Based in</span>

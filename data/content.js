@@ -38,24 +38,57 @@ window.PORTFOLIO_CONTENT = {
   },
 
   /* --------------------------------------------------------------------------
-   * GOOGLE REVIEWS & TESTIMONIALS (Hero Social Proof + Floating Card)
-   * TODO: Paste your real verbatim Google Business link, overall rating,
-   *       review count, and up to 5 real reviews below. While left blank,
-   *       both the avatar stack and floating testimonial card stay hidden.
-   *
-   * Example review entry:
-   *   {
-   *     name: 'Client Full Name',
-   *     role: 'Role, Company', // optional
-   *     stars: 5,
-   *     text: 'Exact verbatim review text.',
-   *   }
+   * GOOGLE REVIEWS & TESTIMONIALS (Verbatim Client Feedback)
+   * Source: Ranit Karmakar — Google Business Profile (5.0 ★ across 84 reviews)
    * -------------------------------------------------------------------------- */
   testimonials: {
-    googleBusinessUrl: '',
-    overallRating: '',
-    reviewCount: 0,
-    reviews: [],
+    googleBusinessUrl: 'https://maps.app.goo.gl/1Kc2XoVXD86DD2FLA',
+    overallRating: '5.0',
+    reviewCount: 84,
+    reviews: [
+      {
+        name: 'Sayan Bose',
+        business: '',
+        stars: 5,
+        reviewUrl: 'https://maps.app.goo.gl/cza6jPfnuEQQsvKS8',
+        text: 'Ranit has a wonderful flair for creating presentations. His design aesthetics strike a great balance between creativity and professionalism. Wishing him all the very best in all his future endeavors.',
+      },
+      {
+        name: 'Dipayan Bhowmik',
+        business: '',
+        stars: 5,
+        reviewUrl: 'https://maps.app.goo.gl/R74UWqskuidDEm5o9',
+        text: "Ranit has an incredible eye for detail and design. He went above and beyond, offering creative solutions I hadn't considered. The final deliverables were beyond expectations.Working with him was an absolute pleasure .He’s highly creative and professional.",
+      },
+      {
+        name: 'Aratrika Majumder',
+        business: '',
+        stars: 5,
+        reviewUrl: 'https://maps.app.goo.gl/onuaXx6fxNeEZguZ6',
+        text: 'The design of the card is amazing . Thanks to Ranit Karmakar for making the invite a memorable one . It will always remain in the deepest core of our heart .',
+      },
+      {
+        name: 'sushmita roy',
+        business: '',
+        stars: 5,
+        reviewUrl: 'https://maps.app.goo.gl/mQR2exDz7pm4NBFQA',
+        text: 'I had the pleasure of working with Ranit and he is truly efficient and creative. He listens carefully to client needs and consistently delivers the best results. His attention to detail and ability to translate ideas into stunning designs are remarkable. Highly recommend his services :)',
+      },
+      {
+        name: 'CHANDRANI COMPLIMENTS',
+        business: '',
+        stars: 5,
+        reviewUrl: 'https://maps.app.goo.gl/dmVnjzhMVJTy1xvp7',
+        text: 'We were very happy with the design and PowerPoint work provided by Mr. Ranit Karmakar. The designs were clean, professional, and matched our brand well. The presentation looked great and helped us share our ideas clearly and effectively.\n\nHe was easy to work with, met our deadlines, and made the process smooth from start to finish. We appreciate his effort and would gladly work with him again. Highly recommended!"',
+      },
+      {
+        name: 'Ideal Health',
+        business: '',
+        stars: 5,
+        reviewUrl: 'https://maps.app.goo.gl/UidkjmB1gAYQ1ZLr7',
+        text: 'We partnered with Mr Ranit Karmakar and his team to design our Google Business listing and our photo/ video content. They helped us refresh our digital presence with high quality edited visuals and improved Google listing. We appreciate their professionalism and dedication and will continue working with them . Highly recommended.',
+      },
+    ],
   },
 
   showreel: {

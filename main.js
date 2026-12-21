@@ -405,9 +405,9 @@
   }
 
   /* ==========================================================================
-   * 05B. HERO GOOGLE REVIEWS STACK & ROTATING TESTIMONIAL CARD
-   *      Renders strictly verbatim from CONTENT.testimonials; renders nothing
-   *      when fields are blank.
+   * 05B. HERO CLIENT FEEDBACK PRESENTATION (Shuffled Verbatim Google Reviews)
+   *      Displays one review at a time with 01 / 06 pagination, Prev/Next
+   *      controls, calm unhurried shuffle, and direct link to Google Business.
    * ========================================================================== */
   function getInitials(name) {
     const parts = String(name || '')
@@ -419,45 +419,37 @@
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   }
 
+  function shuffleArray(items) {
+    const copy = items.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
   function initHeroTestimonials() {
+    const wrapEl = document.getElementById('hero-testimonial-wrap');
+    if (!wrapEl) return;
+
     const data = CONTENT.testimonials || {};
-    const validReviews = Array.isArray(data.reviews)
+    const rawReviews = Array.isArray(data.reviews)
       ? data.reviews.filter(
           (r) => r && String(r.name || '').trim() && String(r.text || '').trim()
         )
       : [];
-    const ratingStr = String(data.overallRating || '').trim();
-    const reviewCount = Number(data.reviewCount) || 0;
-    const googleUrl = String(data.googleBusinessUrl || '').trim();
+    if (!rawReviews.length) return;
 
-    // 1. Bottom-Left Google Rating Initials Avatar Stack
-    const socialProofEl = document.getElementById('hero-social-proof');
-    if (socialProofEl && ratingStr && reviewCount > 0 && validReviews.length > 0) {
-      const avatarReviews = validReviews.slice(0, 4);
-      const extraCount = Math.max(0, reviewCount - avatarReviews.length);
-      const avatarsHtml = avatarReviews
-        .map(
-          (r) =>
-            `<span class="avatar-stack__item" title="${escapeAttr(r.name)}" aria-hidden="true">${escapeHtml(getInitials(r.name))}</span>`
-        )
-        .join('');
-      const moreHtml =
-        extraCount > 0
-          ? `<span class="avatar-stack__item avatar-stack__more" aria-hidden="true">+${extraCount}</span>`
-          : '';
-
-      socialProofEl.innerHTML = `
-        <div class="avatar-stack">${avatarsHtml}${moreHtml}</div>
-        <p class="hero__rating-copy">
-          Rated <strong>${escapeHtml(ratingStr)}</strong> on Google by <strong>${escapeHtml(String(reviewCount))}</strong> clients
-        </p>
-      `;
-      socialProofEl.hidden = false;
-    }
-
-    // 2. Bottom-Right Floating Rotating Testimonial Card
-    const wrapEl = document.getElementById('hero-testimonial-wrap');
-    if (!wrapEl || !validReviews.length) return;
+    const reviews = rawReviews.length > 1 ? shuffleArray(rawReviews) : rawReviews;
+    const total = reviews.length;
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const googleUrl =
+      String(data.googleBusinessUrl || '').trim() ||
+      'https://maps.app.goo.gl/1Kc2XoVXD86DD2FLA';
+    const ratingStr = String(data.overallRating || '5.0').trim();
+    const reviewCount = Number(data.reviewCount) || total;
 
     let currentIdx = 0;
     let isPaused = false;
@@ -466,97 +458,134 @@
     const starSvg =
       '<svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M8 1.2l2.06 4.18 4.61.67-3.34 3.25.79 4.59L8 11.72l-4.12 2.17.79-4.59L1.33 6.05l4.61-.67L8 1.2z"/></svg>';
 
-    const buildCardHtml = (review) => {
+    const buildCardInner = (review) => {
       const starCount = Math.max(1, Math.min(5, Number(review.stars) || 5));
       const starsHtml = starSvg.repeat(starCount);
-      const roleHtml = review.role
-        ? `<span class="testimonial-card__role">${escapeHtml(review.role)}</span>`
-        : '';
+      const businessLine = String(review.business || review.role || '').trim();
+      const subtitle = businessLine ? `${businessLine} · Google Reviews` : 'Google Reviews';
+
+      const rawQuote = String(review.text || '');
+      const hasLeadingQuote = /^["“]/.test(rawQuote);
+      const hasTrailingQuote = /["”]$/.test(rawQuote);
+      const formattedQuote = `${hasLeadingQuote ? '' : '“'}${escapeHtml(rawQuote)}${hasTrailingQuote ? '' : '”'}`;
 
       return `
-        <div class="testimonial-card__top">
-          <span class="testimonial-card__quote" aria-hidden="true">&ldquo;</span>
-          <span class="testimonial-card__stars" aria-label="${starCount} out of 5 stars">${starsHtml}</span>
+        <div class="feedback-card__meta">
+          <span class="feedback-card__stars" aria-label="${starCount} out of 5 stars">${starsHtml}</span>
+          <span class="feedback-card__badge" aria-hidden="true">Google Review ↗</span>
         </div>
-        <blockquote class="testimonial-card__text">${escapeHtml(review.text)}</blockquote>
-        <div class="testimonial-card__footer">
-          <div class="testimonial-card__author">
-            <span class="testimonial-card__name">${escapeHtml(review.name)}</span>
-            ${roleHtml}
+        <blockquote class="feedback-card__quote">${formattedQuote}</blockquote>
+        <div class="feedback-card__author-row">
+          <span class="feedback-card__avatar" aria-hidden="true">${escapeHtml(getInitials(review.name))}</span>
+          <div class="feedback-card__author">
+            <span class="feedback-card__name">${escapeHtml(review.name)}</span>
+            <span class="feedback-card__sub">${escapeHtml(subtitle)}</span>
           </div>
-          <span class="testimonial-card__avatar" aria-hidden="true">${escapeHtml(getInitials(review.name))}</span>
         </div>
       `;
     };
 
-    const dotsHtml =
-      validReviews.length > 1
-        ? `<div class="testimonial-dots" role="tablist" aria-label="Client testimonials">${validReviews
-            .map(
-              (r, i) =>
-                `<button type="button" class="testimonial-dot" role="tab" aria-selected="${i === 0 ? 'true' : 'false'}" aria-label="Show review from ${escapeAttr(r.name)}" data-review-idx="${i}"></button>`
-            )
-            .join('')}</div>`
+    const navControlsHtml =
+      total > 1
+        ? `
+          <div class="feedback-nav" role="group" aria-label="Testimonial navigation">
+            <button type="button" class="feedback-nav__btn" id="feedback-prev-btn" aria-label="Previous client review">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+                <path d="M10.5 3.5L6 8L10.5 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
+              </svg>
+            </button>
+            <button type="button" class="feedback-nav__btn" id="feedback-next-btn" aria-label="Next client review">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+                <path d="M5.5 3.5L10 8L5.5 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
+              </svg>
+            </button>
+          </div>
+        `
         : '';
 
-    const googleLinkHtml = googleUrl
-      ? `<a href="${escapeAttr(googleUrl)}" target="_blank" rel="noopener noreferrer" class="testimonial-google-link">Read all reviews on Google <span aria-hidden="true">↗</span></a>`
-      : '';
-
     wrapEl.innerHTML = `
-      <div class="testimonial-card" id="hero-testimonial-card" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Client reviews" aria-live="polite">
-        <div class="testimonial-card__body" id="hero-testimonial-body">
-          ${buildCardHtml(validReviews[0])}
-        </div>
+      <div class="feedback-header">
+        <h2 class="feedback-header__title">CLIENT FEEDBACK</h2>
+        <span class="feedback-header__counter" aria-live="polite">
+          <span class="feedback-header__counter-current" id="feedback-current-num">01</span> / ${pad2(total)}
+        </span>
       </div>
-      ${
-        dotsHtml || googleLinkHtml
-          ? `<div class="testimonial-card__controls">${dotsHtml}${googleLinkHtml}</div>`
-          : ''
-      }
+      <a
+        href="${escapeAttr(googleUrl)}"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="feedback-card"
+        id="hero-feedback-card"
+        aria-label="Read client review on Google Business Profile (opens in new tab)"
+      >
+        ${buildCardInner(reviews[0])}
+      </a>
+      <div class="feedback-footer">
+        <a
+          href="${escapeAttr(googleUrl)}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="feedback-attribution"
+        >
+          <span>Google Reviews</span>
+          <span aria-hidden="true">·</span>
+          <strong>${escapeHtml(ratingStr)} ★ (${escapeHtml(String(reviewCount))})</strong>
+          <span aria-hidden="true">↗</span>
+        </a>
+        ${navControlsHtml}
+      </div>
     `;
     wrapEl.hidden = false;
 
-    const cardEl = document.getElementById('hero-testimonial-card');
-    const bodyEl = document.getElementById('hero-testimonial-body');
-    const dotBtns = Array.from(wrapEl.querySelectorAll('.testimonial-dot'));
+    const cardEl = document.getElementById('hero-feedback-card');
+    const currentNumEl = document.getElementById('feedback-current-num');
+    const prevBtn = document.getElementById('feedback-prev-btn');
+    const nextBtn = document.getElementById('feedback-next-btn');
 
     const showReview = (nextIdx) => {
-      const normalized = (nextIdx + validReviews.length) % validReviews.length;
+      const normalized = (nextIdx + total) % total;
       if (normalized === currentIdx) return;
       currentIdx = normalized;
 
-      const updateDom = () => {
-        if (bodyEl) bodyEl.innerHTML = buildCardHtml(validReviews[currentIdx]);
-        dotBtns.forEach((btn, i) => btn.setAttribute('aria-selected', String(i === currentIdx)));
+      const applyUpdate = () => {
+        if (cardEl) cardEl.innerHTML = buildCardInner(reviews[currentIdx]);
+        if (currentNumEl) currentNumEl.textContent = pad2(currentIdx + 1);
       };
 
       if (prefersReducedMotion || !cardEl) {
-        updateDom();
+        applyUpdate();
         return;
       }
 
       cardEl.classList.add('is-fading');
       setTimeout(() => {
-        updateDom();
+        applyUpdate();
         cardEl.classList.remove('is-fading');
-      }, 220);
+      }, 210);
     };
 
-    const scheduleNext = () => {
+    // Calm, unhurried shuffle rotation (10s interval; pauses on hover/focus)
+    const scheduleAutoShuffle = () => {
       clearInterval(timerId);
-      if (validReviews.length <= 1 || prefersReducedMotion) return;
+      if (total <= 1 || prefersReducedMotion) return;
       timerId = setInterval(() => {
         if (!isPaused && !document.hidden) showReview(currentIdx + 1);
-      }, 6000);
+      }, 10000);
     };
 
-    dotBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        showReview(Number(btn.dataset.reviewIdx) || 0);
-        scheduleNext();
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => {
+        showReview(currentIdx - 1);
+        scheduleAutoShuffle();
       });
-    });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        showReview(currentIdx + 1);
+        scheduleAutoShuffle();
+      });
+    }
 
     wrapEl.addEventListener('mouseenter', () => {
       isPaused = true;
@@ -571,21 +600,20 @@
       isPaused = false;
     });
 
-    if (cardEl && validReviews.length > 1) {
-      cardEl.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight') {
-          e.preventDefault();
-          showReview(currentIdx + 1);
-          scheduleNext();
-        } else if (e.key === 'ArrowLeft') {
-          e.preventDefault();
-          showReview(currentIdx - 1);
-          scheduleNext();
-        }
-      });
-    }
+    wrapEl.addEventListener('keydown', (e) => {
+      if (total <= 1) return;
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        showReview(currentIdx + 1);
+        scheduleAutoShuffle();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        showReview(currentIdx - 1);
+        scheduleAutoShuffle();
+      }
+    });
 
-    scheduleNext();
+    scheduleAutoShuffle();
   }
 
   /* ==========================================================================
