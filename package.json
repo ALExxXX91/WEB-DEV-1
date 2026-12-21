@@ -1,0 +1,10 @@
+{
+  "name": "ranit-karmakar-portfolio",
+  "version": "2.1.0",
+  "private": true,
+  "description": "Local development workflow scripts for the Ranit Karmakar static portfolio website.",
+  "scripts": {
+    "dev": "node dev-server.js",
+    "dev:open": "node dev-server.js --open"
+  }
+}
