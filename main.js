@@ -191,7 +191,7 @@
     };
 
     trigger.addEventListener('click', () => {
-      if (window.innerWidth >= 992) return;
+      if (window.innerWidth >= 1024) return;
       const isOpen = trigger.getAttribute('aria-expanded') === 'true';
       setDrawerState(!isOpen);
     });
@@ -201,7 +201,7 @@
     });
 
     window.addEventListener('resize', () => {
-      if (window.innerWidth >= 992 && trigger.getAttribute('aria-expanded') === 'true') {
+      if (window.innerWidth >= 1024 && trigger.getAttribute('aria-expanded') === 'true') {
         setDrawerState(false);
       }
     });
@@ -402,6 +402,190 @@
 
     window.addEventListener('resize', resize);
     resize();
+  }
+
+  /* ==========================================================================
+   * 05B. HERO GOOGLE REVIEWS STACK & ROTATING TESTIMONIAL CARD
+   *      Renders strictly verbatim from CONTENT.testimonials; renders nothing
+   *      when fields are blank.
+   * ========================================================================== */
+  function getInitials(name) {
+    const parts = String(name || '')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+    if (!parts.length) return '';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  function initHeroTestimonials() {
+    const data = CONTENT.testimonials || {};
+    const validReviews = Array.isArray(data.reviews)
+      ? data.reviews.filter(
+          (r) => r && String(r.name || '').trim() && String(r.text || '').trim()
+        )
+      : [];
+    const ratingStr = String(data.overallRating || '').trim();
+    const reviewCount = Number(data.reviewCount) || 0;
+    const googleUrl = String(data.googleBusinessUrl || '').trim();
+
+    // 1. Bottom-Left Google Rating Initials Avatar Stack
+    const socialProofEl = document.getElementById('hero-social-proof');
+    if (socialProofEl && ratingStr && reviewCount > 0 && validReviews.length > 0) {
+      const avatarReviews = validReviews.slice(0, 4);
+      const extraCount = Math.max(0, reviewCount - avatarReviews.length);
+      const avatarsHtml = avatarReviews
+        .map(
+          (r) =>
+            `<span class="avatar-stack__item" title="${escapeAttr(r.name)}" aria-hidden="true">${escapeHtml(getInitials(r.name))}</span>`
+        )
+        .join('');
+      const moreHtml =
+        extraCount > 0
+          ? `<span class="avatar-stack__item avatar-stack__more" aria-hidden="true">+${extraCount}</span>`
+          : '';
+
+      socialProofEl.innerHTML = `
+        <div class="avatar-stack">${avatarsHtml}${moreHtml}</div>
+        <p class="hero__rating-copy">
+          Rated <strong>${escapeHtml(ratingStr)}</strong> on Google by <strong>${escapeHtml(String(reviewCount))}</strong> clients
+        </p>
+      `;
+      socialProofEl.hidden = false;
+    }
+
+    // 2. Bottom-Right Floating Rotating Testimonial Card
+    const wrapEl = document.getElementById('hero-testimonial-wrap');
+    if (!wrapEl || !validReviews.length) return;
+
+    let currentIdx = 0;
+    let isPaused = false;
+    let timerId = null;
+
+    const starSvg =
+      '<svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M8 1.2l2.06 4.18 4.61.67-3.34 3.25.79 4.59L8 11.72l-4.12 2.17.79-4.59L1.33 6.05l4.61-.67L8 1.2z"/></svg>';
+
+    const buildCardHtml = (review) => {
+      const starCount = Math.max(1, Math.min(5, Number(review.stars) || 5));
+      const starsHtml = starSvg.repeat(starCount);
+      const roleHtml = review.role
+        ? `<span class="testimonial-card__role">${escapeHtml(review.role)}</span>`
+        : '';
+
+      return `
+        <div class="testimonial-card__top">
+          <span class="testimonial-card__quote" aria-hidden="true">&ldquo;</span>
+          <span class="testimonial-card__stars" aria-label="${starCount} out of 5 stars">${starsHtml}</span>
+        </div>
+        <blockquote class="testimonial-card__text">${escapeHtml(review.text)}</blockquote>
+        <div class="testimonial-card__footer">
+          <div class="testimonial-card__author">
+            <span class="testimonial-card__name">${escapeHtml(review.name)}</span>
+            ${roleHtml}
+          </div>
+          <span class="testimonial-card__avatar" aria-hidden="true">${escapeHtml(getInitials(review.name))}</span>
+        </div>
+      `;
+    };
+
+    const dotsHtml =
+      validReviews.length > 1
+        ? `<div class="testimonial-dots" role="tablist" aria-label="Client testimonials">${validReviews
+            .map(
+              (r, i) =>
+                `<button type="button" class="testimonial-dot" role="tab" aria-selected="${i === 0 ? 'true' : 'false'}" aria-label="Show review from ${escapeAttr(r.name)}" data-review-idx="${i}"></button>`
+            )
+            .join('')}</div>`
+        : '';
+
+    const googleLinkHtml = googleUrl
+      ? `<a href="${escapeAttr(googleUrl)}" target="_blank" rel="noopener noreferrer" class="testimonial-google-link">Read all reviews on Google <span aria-hidden="true">↗</span></a>`
+      : '';
+
+    wrapEl.innerHTML = `
+      <div class="testimonial-card" id="hero-testimonial-card" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Client reviews" aria-live="polite">
+        <div class="testimonial-card__body" id="hero-testimonial-body">
+          ${buildCardHtml(validReviews[0])}
+        </div>
+      </div>
+      ${
+        dotsHtml || googleLinkHtml
+          ? `<div class="testimonial-card__controls">${dotsHtml}${googleLinkHtml}</div>`
+          : ''
+      }
+    `;
+    wrapEl.hidden = false;
+
+    const cardEl = document.getElementById('hero-testimonial-card');
+    const bodyEl = document.getElementById('hero-testimonial-body');
+    const dotBtns = Array.from(wrapEl.querySelectorAll('.testimonial-dot'));
+
+    const showReview = (nextIdx) => {
+      const normalized = (nextIdx + validReviews.length) % validReviews.length;
+      if (normalized === currentIdx) return;
+      currentIdx = normalized;
+
+      const updateDom = () => {
+        if (bodyEl) bodyEl.innerHTML = buildCardHtml(validReviews[currentIdx]);
+        dotBtns.forEach((btn, i) => btn.setAttribute('aria-selected', String(i === currentIdx)));
+      };
+
+      if (prefersReducedMotion || !cardEl) {
+        updateDom();
+        return;
+      }
+
+      cardEl.classList.add('is-fading');
+      setTimeout(() => {
+        updateDom();
+        cardEl.classList.remove('is-fading');
+      }, 220);
+    };
+
+    const scheduleNext = () => {
+      clearInterval(timerId);
+      if (validReviews.length <= 1 || prefersReducedMotion) return;
+      timerId = setInterval(() => {
+        if (!isPaused && !document.hidden) showReview(currentIdx + 1);
+      }, 6000);
+    };
+
+    dotBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        showReview(Number(btn.dataset.reviewIdx) || 0);
+        scheduleNext();
+      });
+    });
+
+    wrapEl.addEventListener('mouseenter', () => {
+      isPaused = true;
+    });
+    wrapEl.addEventListener('mouseleave', () => {
+      isPaused = false;
+    });
+    wrapEl.addEventListener('focusin', () => {
+      isPaused = true;
+    });
+    wrapEl.addEventListener('focusout', () => {
+      isPaused = false;
+    });
+
+    if (cardEl && validReviews.length > 1) {
+      cardEl.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          showReview(currentIdx + 1);
+          scheduleNext();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          showReview(currentIdx - 1);
+          scheduleNext();
+        }
+      });
+    }
+
+    scheduleNext();
   }
 
   /* ==========================================================================
@@ -1381,6 +1565,7 @@
   initNavigation();
   bindCursorPills(document);
   initHeroField();
+  initHeroTestimonials();
   renderFilterTabs();
   renderProjectsGrid(false);
   initRepulsionField();

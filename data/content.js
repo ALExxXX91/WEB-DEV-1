@@ -37,6 +37,27 @@ window.PORTFOLIO_CONTENT = {
       'Built as part of my Agentic AI & web development journey with Claude and Antigravity.',
   },
 
+  /* --------------------------------------------------------------------------
+   * GOOGLE REVIEWS & TESTIMONIALS (Hero Social Proof + Floating Card)
+   * TODO: Paste your real verbatim Google Business link, overall rating,
+   *       review count, and up to 5 real reviews below. While left blank,
+   *       both the avatar stack and floating testimonial card stay hidden.
+   *
+   * Example review entry:
+   *   {
+   *     name: 'Client Full Name',
+   *     role: 'Role, Company', // optional
+   *     stars: 5,
+   *     text: 'Exact verbatim review text.',
+   *   }
+   * -------------------------------------------------------------------------- */
+  testimonials: {
+    googleBusinessUrl: '',
+    overallRating: '',
+    reviewCount: 0,
+    reviews: [],
+  },
+
   showreel: {
     topLabel: 'REEL 2026 // DESIGN, VIDEO & AI',
     durationLabel: '16:9 • 01:30',
