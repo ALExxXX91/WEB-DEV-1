@@ -4,15 +4,17 @@
   PROJECT: Ranit Karmakar — Graphic Designer, Video Producer & AI Visual Designer
   DESCRIPTION:
     Semantic HTML5 flagship portfolio structured around a 4-stage journey:
-    01. Orient (Floating Nav + Bold Kinetic Hero + Live IST Clock)
+    00. Atmosphere (Fixed Monochromatic Film Grain, Studio Light & Ambient Canvas)
+    01. Orient (Floating Nav + Symmetric 3-Col Kinetic Hero + Portrait +Contour Field)
     02. Immediate Proof (16:9 Interactive Showreel Container)
     03. Deep Inspection (Filterable Asymmetric Bento Grid + Case Study Modal)
     04. Services & Inquiry (Core Services Accordion + Working Project Brief Form)
   DEPENDENCIES:
-    - Google Fonts: Syne (Display), DM Sans (Geometric Sans), IBM Plex Mono (Meta)
+    - Google Fonts: Syne (Display), DM Sans (Geometric Sans), IBM Plex Mono (Meta),
+      Instrument Serif (Italic Accent)
     - styles.css: Zero-framework dark Swiss-grid CSS with custom properties
     - data/content.js: Editable single source of truth for projects & copy
-    - main.js: Dynamic rendering, filtering, IST clock, brief form & DESIGN.md motion
+    - main.js: Dynamic rendering, ambient & contour canvases, filtering, IST clock
   =============================================================================
 -->
 <!DOCTYPE html>
@@ -42,6 +44,17 @@
 <body>
   <!-- Keyboard Accessibility Skip Link -->
   <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- =========================================================================
+       CINEMATIC AMBIENT BACKDROP (Behind All Content, Zero Pointer Interference)
+       Combines subtle CSS studio light drift, lightweight canvas dust/contours
+       with cursor displacement & scroll parallax, and fine 35mm film grain.
+       ========================================================================= -->
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="ambient-backdrop__light"></div>
+    <canvas id="ambient-bg-canvas" class="ambient-backdrop__canvas"></canvas>
+    <div class="ambient-backdrop__grain"></div>
+  </div>
 
   <!-- =========================================================================
        FLOATING TOP BAR (Split Alignment Over Hero Right Panel + Glass on Scroll)
@@ -243,6 +256,11 @@
               </div>
 
               <div class="hero__feedback" id="hero-testimonial-wrap" hidden></div>
+
+              <!-- Generative Flowing Wireframe / Topographic Contour Visual -->
+              <div class="hero__contour-field" aria-hidden="true">
+                <canvas id="hero-contour-canvas" class="hero__contour-canvas"></canvas>
+              </div>
             </aside>
           </div>
 

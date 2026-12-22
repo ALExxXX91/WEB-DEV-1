@@ -3,18 +3,19 @@
  * PROJECT: Ranit Karmakar — Graphic Designer, Video Producer & AI Visual Designer
  * DESCRIPTION:
  *   Zero-dependency vanilla JS powering data-driven portfolio rendering from
- *   data/content.js, category filter tabs, live Kolkata IST clock, working
- *   Project Brief form, procedural Swiss-grid canvases, and DESIGN.md pointer
- *   & scroll choreography.
+ *   data/content.js, cinematic ambient dust/contour background with scroll
+ *   parallax and cursor displacement, hero topographic wireframe contour visual
+ *   below client reviews, category filter tabs, live Kolkata IST clock, working
+ *   Project Brief form, procedural Swiss-grid canvases, and DESIGN.md motion.
  *
  * SYSTEMS:
  *   01. Content Hydration & Live IST Clock (Asia/Kolkata)
  *   02. Scroll-Aware Navigation & Mobile Drawer
- *   03. Dynamic Category Filter Tabs & Asymmetric Bento Renderer
- *   04. Floating Cursor-Replacement Pill (Exponential rAF Lerp, alpha = 0.09)
- *   05. Scroll Clip-Path Reveals (IntersectionObserver)
- *   06. Hero Interactive Velocity / Contour Field Canvas
- *   07. Procedural Showreel & Category-Tailored Project Canvases
+ *   03. Floating Cursor-Replacement Pill (Exponential rAF Lerp, alpha = 0.09)
+ *   04. Scroll Clip-Path Reveals (IntersectionObserver)
+ *   05. Cinematic Ambient Background, Hero Grid & Generative Contour Wireframe
+ *   06. Procedural Showreel & Category-Tailored Project Canvases
+ *   07. Dynamic Category Filter Tabs & Asymmetric Bento Renderer
  *   08. Proximity Glyph Repulsion Field & Dynamic Services Accordion
  *   09. Interactive Showreel & Case Study Modals
  *   10. Working Contact / Project Brief Form & Email Copy
@@ -353,8 +354,278 @@
   );
 
   /* ==========================================================================
-   * 05. HERO ARCHITECTURAL BACKGROUND GRID CANVAS (Restrained Static Opacity)
+   * 05. AMBIENT CINEMATIC BACKGROUND, HERO GRID & GENERATIVE CONTOUR FIELD
    * ========================================================================== */
+  const ambientPointer = {
+    targetX: -9999,
+    targetY: -9999,
+    x: -9999,
+    y: -9999,
+    active: false,
+    strength: 0,
+  };
+
+  if (isFinePointer && !prefersReducedMotion) {
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        ambientPointer.targetX = e.clientX;
+        ambientPointer.targetY = e.clientY;
+        if (!ambientPointer.active) {
+          ambientPointer.x = e.clientX;
+          ambientPointer.y = e.clientY;
+          ambientPointer.active = true;
+        }
+      },
+      { passive: true }
+    );
+
+    document.addEventListener('mouseleave', () => {
+      ambientPointer.active = false;
+    });
+  }
+
+  function createSoftGlowSprite(r, g, b, peakAlpha) {
+    const size = 64;
+    const offscreen = document.createElement('canvas');
+    offscreen.width = size;
+    offscreen.height = size;
+    const octx = offscreen.getContext('2d');
+    if (!octx) return offscreen;
+
+    const half = size / 2;
+    const grad = octx.createRadialGradient(half, half, 0, half, half, half);
+    grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${peakAlpha})`);
+    grad.addColorStop(0.45, `rgba(${r}, ${g}, ${b}, ${(peakAlpha * 0.42).toFixed(4)})`);
+    grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+    octx.fillStyle = grad;
+    octx.fillRect(0, 0, size, size);
+    return offscreen;
+  }
+
+  function drawSmoothPolyline(ctx, pts) {
+    if (pts.length < 2) return;
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length - 1; i++) {
+      const mx = (pts[i].x + pts[i + 1].x) * 0.5;
+      const my = (pts[i].y + pts[i + 1].y) * 0.5;
+      ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+    }
+    const last = pts[pts.length - 1];
+    ctx.lineTo(last.x, last.y);
+    ctx.stroke();
+  }
+
+  function initAmbientBackground() {
+    const canvas = document.getElementById('ambient-bg-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let width = 0;
+    let height = 0;
+    let isCompact = false;
+    let particles = [];
+    let softMotes = [];
+    let smoothScrollY = window.scrollY || 0;
+    let targetScrollY = smoothScrollY;
+
+    const monoSprite = createSoftGlowSprite(244, 244, 246, 0.028);
+    const limeSprite = createSoftGlowSprite(212, 255, 63, 0.022);
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        targetScrollY = window.scrollY || 0;
+      },
+      { passive: true }
+    );
+
+    const seedField = () => {
+      const dustCount = isCompact ? 14 : 34;
+      const moteCount = isCompact ? 2 : 4;
+
+      particles = Array.from({ length: dustCount }, (_, i) => ({
+        x: ((i * 97 + 31) % 100) * 0.01 * width,
+        y: ((i * 61 + 17) % 100) * 0.01 * height,
+        vx: (Math.cos(i * 1.7) * 0.11 + 0.03) * (i % 2 === 0 ? 1 : -1),
+        vy: -0.05 - (i % 5) * 0.022,
+        radius: 0.7 + (i % 4) * 0.28,
+        baseAlpha: 0.065 + (i % 5) * 0.026,
+        depth: 0.3 + (i % 6) * 0.14,
+        phase: i * 0.85,
+        isAccent: i % 7 === 0,
+        ox: 0,
+        oy: 0,
+      }));
+
+      softMotes = Array.from({ length: moteCount }, (_, i) => ({
+        x: width * (0.2 + i * 0.22),
+        y: height * (0.24 + ((i * 37) % 60) * 0.01),
+        radius: (isCompact ? 110 : 165) + (i % 3) * 38,
+        speedX: (i % 2 === 0 ? 1 : -1) * 0.07,
+        speedY: (i % 2 === 0 ? -1 : 1) * 0.045,
+        depth: 0.2 + i * 0.12,
+        phase: i * 1.4,
+        isAccent: i === 1,
+      }));
+    };
+
+    const renderFrame = (t, dtFactor) => {
+      ctx.clearRect(0, 0, width, height);
+      if (!width || !height) return;
+
+      smoothScrollY += (targetScrollY - smoothScrollY) * Math.min(1, 0.09 * dtFactor);
+
+      if (ambientPointer.active) {
+        ambientPointer.x += (ambientPointer.targetX - ambientPointer.x) * Math.min(1, 0.075 * dtFactor);
+        ambientPointer.y += (ambientPointer.targetY - ambientPointer.y) * Math.min(1, 0.075 * dtFactor);
+        ambientPointer.strength += (1 - ambientPointer.strength) * Math.min(1, 0.06 * dtFactor);
+      } else {
+        ambientPointer.strength += (0 - ambientPointer.strength) * Math.min(1, 0.04 * dtFactor);
+      }
+
+      const wrapSpanY = height + 240;
+
+      // 1. Soft atmospheric light motes (pre-rendered sprites, zero per-frame gradient alloc)
+      for (let i = 0; i < softMotes.length; i++) {
+        const m = softMotes[i];
+        if (!prefersReducedMotion) {
+          m.x += (m.speedX + Math.sin(t * 0.16 + m.phase) * 0.04) * dtFactor;
+          m.y += (m.speedY + Math.cos(t * 0.13 + m.phase) * 0.03) * dtFactor;
+          if (m.x < -m.radius) m.x = width + m.radius;
+          if (m.x > width + m.radius) m.x = -m.radius;
+          if (m.y < -m.radius) m.y = height + m.radius;
+          if (m.y > height + m.radius) m.y = -m.radius;
+        }
+        const py =
+          (((m.y - smoothScrollY * 0.065 * m.depth + 120) % wrapSpanY) + wrapSpanY) % wrapSpanY -
+          120;
+        const sprite = m.isAccent ? limeSprite : monoSprite;
+        ctx.drawImage(sprite, m.x - m.radius, py - m.radius, m.radius * 2, m.radius * 2);
+      }
+
+      // 2. Subtle sweeping generative contour isolines across viewport
+      const contourCount = isCompact ? 3 : 5;
+      const stepX = isCompact ? 42 : 28;
+      const cursorR2 = 230 * 230;
+
+      for (let c = 0; c < contourCount; c++) {
+        const ratio = (c + 0.5) / contourCount;
+        const parallaxOffset = smoothScrollY * (0.045 + c * 0.022);
+        const rawBaseY = height * (0.14 + ratio * 0.74) - parallaxOffset;
+        const yAnchor = (((rawBaseY + 100) % (height + 200)) + (height + 200)) % (height + 200) - 100;
+
+        const pts = [];
+        for (let x = -stepX; x <= width + stepX; x += stepX) {
+          const nx = x / Math.max(width, 1);
+          let y =
+            yAnchor +
+            Math.sin(nx * 4.4 + t * 0.21 + c * 1.35) * (isCompact ? 18 : 28) +
+            Math.cos(nx * 2.3 - t * 0.15 + c * 0.9) * (isCompact ? 12 : 19);
+
+          if (ambientPointer.strength > 0.01 && !isCompact) {
+            const dx = x - ambientPointer.x;
+            const dy = y - ambientPointer.y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < cursorR2) {
+              const falloff = Math.exp(-d2 / (2 * 115 * 115)) * ambientPointer.strength;
+              y += (dy >= 0 ? 1 : -1) * falloff * 14 + Math.sin(nx * 10 - t * 0.8) * falloff * 5;
+            }
+          }
+          pts.push({ x, y });
+        }
+
+        const isLimeLine = c === contourCount - 2;
+        ctx.strokeStyle = isLimeLine
+          ? 'rgba(212, 255, 63, 0.036)'
+          : `rgba(244, 244, 246, ${(0.021 + (c % 3) * 0.007).toFixed(3)})`;
+        ctx.lineWidth = 1;
+        drawSmoothPolyline(ctx, pts);
+      }
+
+      // 3. Slowly drifting low-opacity optical dust particles + cursor displacement & parallax
+      const repelRadius = 185;
+      const repelR2 = repelRadius * repelRadius;
+      const dustWrapY = height + 40;
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        if (!prefersReducedMotion) {
+          const flowAngle = Math.sin(p.x * 0.0025 + t * 0.22 + p.phase) * 0.35;
+          p.x += (p.vx + Math.cos(flowAngle) * 0.05) * dtFactor;
+          p.y += (p.vy + Math.sin(flowAngle) * 0.04) * dtFactor;
+
+          if (p.x < -20) p.x = width + 20;
+          if (p.x > width + 20) p.x = -20;
+          if (p.y < -20) p.y = height + 20;
+          if (p.y > height + 20) p.y = -20;
+        }
+
+        const parallaxY =
+          (((p.y - smoothScrollY * (0.055 + p.depth * 0.11) + 20) % dustWrapY) + dustWrapY) %
+            dustWrapY -
+          20;
+
+        if (ambientPointer.strength > 0.01 && !isCompact) {
+          const dx = p.x + p.ox - ambientPointer.x;
+          const dy = parallaxY + p.oy - ambientPointer.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < repelR2 && d2 > 0.01) {
+            const dist = Math.sqrt(d2);
+            const force = Math.pow(1 - dist / repelRadius, 1.65) * ambientPointer.strength;
+            p.ox += (dx / dist) * force * 1.65 * dtFactor;
+            p.oy += (dy / dist) * force * 1.65 * dtFactor;
+          }
+        }
+
+        p.ox *= Math.pow(0.93, dtFactor);
+        p.oy *= Math.pow(0.93, dtFactor);
+
+        const rx = p.x + p.ox;
+        const ry = parallaxY + p.oy;
+        const shimmer = prefersReducedMotion ? 1 : 0.75 + 0.25 * Math.sin(t * 0.7 + p.phase);
+        const alpha = (p.baseAlpha * shimmer).toFixed(3);
+
+        ctx.fillStyle = p.isAccent
+          ? `rgba(212, 255, 63, ${(Number(alpha) * 1.15).toFixed(3)})`
+          : `rgba(244, 244, 246, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(rx, ry, p.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+
+    const resize = () => {
+      width = window.innerWidth || document.documentElement.clientWidth || 1280;
+      height = window.innerHeight || document.documentElement.clientHeight || 800;
+      isCompact = width < 768 || !isFinePointer;
+      const dpr = isCompact ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      seedField();
+      renderFrame(2.4, 1);
+    };
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    if (prefersReducedMotion) return;
+
+    let lastTs = performance.now();
+    const tick = (now) => {
+      const dt = Math.min((now - lastTs) * 0.001, 0.05);
+      lastTs = now;
+      if (!document.hidden) {
+        renderFrame(now * 0.001, dt * 60);
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
   function initHeroField() {
     const canvas = document.getElementById('hero-field');
     if (!canvas) return;
@@ -367,7 +638,7 @@
     const drawStaticGrid = () => {
       ctx.clearRect(0, 0, width, height);
       const step = width < 768 ? 48 : 64;
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.015)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.014)';
       ctx.lineWidth = 1;
 
       ctx.beginPath();
@@ -381,7 +652,7 @@
       }
       ctx.stroke();
 
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.032)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.028)';
       for (let x = step; x < width; x += step * 2) {
         for (let y = step; y < height; y += step * 2) {
           ctx.fillRect(x - 1, y - 1, 2, 2);
@@ -402,6 +673,206 @@
 
     window.addEventListener('resize', resize);
     resize();
+  }
+
+  /* ==========================================================================
+   * 05A. HERO GENERATIVE FLOWING WIREFRAME / CONTOUR FIELD (Below Reviews)
+   *      Sculptural low-opacity topographic isolines with subtle #D4FF3F crest
+   *      accents and smooth cursor-responsive wave distortion.
+   * ========================================================================== */
+  function initHeroContourField() {
+    const canvas = document.getElementById('hero-contour-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let width = 0;
+    let height = 0;
+    let pageLeft = 0;
+    let pageTop = 0;
+    let isCompact = false;
+    let isVisible = true;
+
+    const updateBounds = () => {
+      const rect = canvas.getBoundingClientRect();
+      pageLeft = rect.left + (window.scrollX || 0);
+      pageTop = rect.top + (window.scrollY || 0);
+    };
+
+    const evaluatePoint = (u, v, t, localPtrX, localPtrY, ptrWeight) => {
+      const shearX = (v - 0.5) * width * 0.09;
+      let px = u * width + shearX;
+      const yBase = height * (0.16 + v * 0.68);
+      const envelope = Math.pow(Math.sin(Math.PI * Math.max(0, Math.min(1, u))), 0.78);
+
+      const amp = Math.min(height * 0.17, 22);
+      const ridge =
+        Math.sin(u * 5.4 + t * 0.44 + v * 2.9) * Math.cos(u * 2.3 - t * 0.29 + v * 1.8) +
+        0.45 * Math.sin(u * 8.6 - t * 0.36 + v * 3.7);
+
+      let py = yBase + ridge * amp * envelope;
+      let cursorBoost = 0;
+
+      if (ptrWeight > 0.01) {
+        const dx = px - localPtrX;
+        const dy = py - localPtrY;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 175 * 175) {
+          const dist = Math.sqrt(d2);
+          const influence = Math.exp(-d2 / (2 * 76 * 76)) * ptrWeight * envelope;
+          py += Math.cos(dist * 0.048 - t * 1.6) * -13 * influence + (dy * 0.12) * influence;
+          px += (dx * 0.07) * influence;
+          cursorBoost = influence;
+        }
+      }
+
+      return { x: px, y: py, boost: cursorBoost };
+    };
+
+    const drawField = (t) => {
+      ctx.clearRect(0, 0, width, height);
+      if (!width || !height) return;
+
+      const localPtrX = ambientPointer.x - (pageLeft - (window.scrollX || 0));
+      const localPtrY = ambientPointer.y - (pageTop - (window.scrollY || 0));
+      const ptrWeight = isCompact ? 0 : ambientPointer.strength;
+
+      const lineCount = isCompact ? 11 : 19;
+      const samples = isCompact ? 22 : 34;
+      const accentIdxA = Math.floor(lineCount * 0.42);
+      const accentIdxB = Math.floor(lineCount * 0.68);
+
+      const grid = [];
+
+      for (let i = 0; i < lineCount; i++) {
+        const v = lineCount > 1 ? i / (lineCount - 1) : 0.5;
+        const row = [];
+        for (let s = 0; s <= samples; s++) {
+          const u = -0.04 + (s / samples) * 1.08;
+          row.push(evaluatePoint(u, v, t, localPtrX, localPtrY, ptrWeight));
+        }
+        grid.push(row);
+      }
+
+      // Faint transverse wireframe cross-meridians for sculptural 3D depth
+      const meridianSteps = isCompact ? [6, 11, 16] : [6, 11, 17, 23, 28];
+      ctx.strokeStyle = 'rgba(244, 244, 246, 0.042)';
+      ctx.lineWidth = 0.8;
+      for (let m = 0; m < meridianSteps.length; m++) {
+        const colIdx = meridianSteps[m];
+        if (colIdx <= samples) {
+          const meridianPts = grid.map((row) => row[colIdx]);
+          drawSmoothPolyline(ctx, meridianPts);
+        }
+      }
+
+      // Primary flowing topographic contour strata
+      for (let i = 0; i < lineCount; i++) {
+        const v = lineCount > 1 ? i / (lineCount - 1) : 0.5;
+        const centerBell = Math.sin(Math.PI * v);
+        const row = grid[i];
+
+        let maxBoost = 0;
+        for (let k = 0; k < row.length; k++) {
+          if (row[k].boost > maxBoost) maxBoost = row[k].boost;
+        }
+
+        const isAccent = i === accentIdxA || i === accentIdxB;
+        if (isAccent) {
+          const baseAccent = i === accentIdxA ? 0.28 : 0.19;
+          const alpha = Math.min(0.45, baseAccent + maxBoost * 0.14);
+          ctx.strokeStyle = `rgba(212, 255, 63, ${alpha.toFixed(3)})`;
+          ctx.lineWidth = 1.05;
+        } else {
+          const alpha = 0.042 + centerBell * 0.115 + maxBoost * 0.06;
+          ctx.strokeStyle = `rgba(244, 244, 246, ${alpha.toFixed(3)})`;
+          ctx.lineWidth = 0.9;
+        }
+
+        drawSmoothPolyline(ctx, row);
+      }
+
+      // Two delicate elevation telemetry nodes gliding along the lime crest strata
+      const nodeDefs = [
+        { rowIdx: accentIdxA, u: 0.22 + ((t * 0.032) % 0.56) },
+        { rowIdx: accentIdxB, u: 0.78 - ((t * 0.026 + 0.21) % 0.56) },
+      ];
+
+      for (let n = 0; n < nodeDefs.length; n++) {
+        const nd = nodeDefs[n];
+        const v = lineCount > 1 ? nd.rowIdx / (lineCount - 1) : 0.5;
+        const pt = evaluatePoint(nd.u, v, t, localPtrX, localPtrY, ptrWeight);
+        ctx.fillStyle = 'rgba(212, 255, 63, 0.48)';
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 1.55, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(212, 255, 63, 0.22)';
+        ctx.lineWidth = 0.75;
+        ctx.beginPath();
+        ctx.moveTo(pt.x - 4.5, pt.y);
+        ctx.lineTo(pt.x + 4.5, pt.y);
+        ctx.moveTo(pt.x, pt.y - 4.5);
+        ctx.lineTo(pt.x, pt.y + 4.5);
+        ctx.stroke();
+      }
+    };
+
+    const resize = () => {
+      const parent = canvas.parentElement;
+      const rect = parent ? parent.getBoundingClientRect() : canvas.getBoundingClientRect();
+      width = rect.width;
+      height = rect.height;
+      if (!width || !height) return;
+      isCompact = (window.innerWidth || width) < 768;
+      const dpr = isCompact ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      updateBounds();
+      drawField(2.8);
+    };
+
+    window.addEventListener('resize', resize);
+    window.addEventListener('load', resize);
+    requestAnimationFrame(resize);
+
+    if ('ResizeObserver' in window && canvas.parentElement) {
+      let roQueued = false;
+      const ro = new ResizeObserver(() => {
+        if (roQueued) return;
+        roQueued = true;
+        requestAnimationFrame(() => {
+          roQueued = false;
+          resize();
+        });
+      });
+      ro.observe(canvas.parentElement);
+    }
+
+    if (prefersReducedMotion) return;
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            isVisible = entry.isIntersecting;
+            if (isVisible) updateBounds();
+          });
+        },
+        { threshold: 0.01 }
+      );
+      io.observe(canvas.parentElement || canvas);
+    }
+
+    const start = performance.now();
+    const loop = (now) => {
+      if (isVisible && !document.hidden && width > 0 && height > 0) {
+        drawField((now - start) * 0.001 + 2.8);
+      }
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
   }
 
   /* ==========================================================================
@@ -1592,8 +2063,10 @@
   initStudioClock();
   initNavigation();
   bindCursorPills(document);
+  initAmbientBackground();
   initHeroField();
   initHeroTestimonials();
+  initHeroContourField();
   renderFilterTabs();
   renderProjectsGrid(false);
   initRepulsionField();
