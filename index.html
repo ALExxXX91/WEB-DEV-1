@@ -228,16 +228,20 @@
               </div>
             </div>
 
-            <!-- Centre Column: Natural Cinematic Portrait Facing Headline -->
+            <!-- Centre Column: Studio Portrait Facing Headline -->
             <figure class="hero__portrait">
               <picture class="hero__portrait-picture">
-                <source srcset="assets/ranit-portrait.avif" type="image/avif" />
-                <source srcset="assets/ranit-portrait.webp" type="image/webp" />
                 <img
-                  src="assets/ranit-portrait.png"
-                  alt="Portrait of Ranit Karmakar looking towards the headline in natural studio lighting"
-                  width="616"
-                  height="852"
+                  src="assets/ranit-portrait.jpg"
+                  srcset="
+                    assets/ranit-portrait-600.jpg 600w,
+                    assets/ranit-portrait-1050.jpg 1050w,
+                    assets/ranit-portrait.jpg 1500w
+                  "
+                  sizes="(min-width: 1360px) 632px, (min-width: 1024px) 44vw, (min-width: 768px) 46vw, 90vw"
+                  alt="Studio portrait of Ranit Karmakar wearing glasses and a dark overshirt, looking towards the headline"
+                  width="1500"
+                  height="2000"
                   fetchpriority="high"
                   decoding="async"
                   class="hero__portrait-img"
