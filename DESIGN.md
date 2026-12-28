@@ -1,7 +1,5 @@
 # Design System Specification (`DESIGN.md`)
 
-> **Active Override Notice:** This document is a historical motion-and-interaction reference archive. The active visual system, typography (`Schibsted Grotesk` + `Instrument Serif` italic hero accent only — no `PP Neue Montreal`, `Syne`, `DM Sans`, or `IBM Plex Mono`), layout, and editorial restraint rules for Ranit Karmakar's portfolio are governed by [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) and [`AGENTS.md`](AGENTS.md). Only the easing curves and interaction physics principles below remain applicable where they do not conflict with those documents.
-
 Extracted visual design tokens, layout geometry, typography hierarchy, surface/border rules, and pointer-driven animation mechanics. All examples use generic structural selectors and placeholder labels—no source content or assets are cloned.
 
 ---
