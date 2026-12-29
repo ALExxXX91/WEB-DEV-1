@@ -1,23 +1,25 @@
 /* ============================================================================
  * FILE: main.js
- * PROJECT: Ranit Karmakar — Graphic Designer, Video Producer & AI Visual Designer
+ * PROJECT: Ranit Karmakar — Graphic Designer & AI-Driven Creative Portfolio
  * DESCRIPTION:
  *   Zero-dependency vanilla JS powering data-driven portfolio rendering from
  *   data/content.js, cinematic ambient dust/contour background with scroll
- *   parallax and cursor displacement, hero topographic wireframe contour visual
- *   below client reviews, category filter tabs, live Kolkata IST clock, working
- *   Project Brief form, procedural Swiss-grid canvases, and DESIGN.md motion.
+ *   parallax and cursor displacement, hero topographic wireframe contour visual,
+ *   category filter tabs with WAI-ARIA roving tabindex, AI & Development Lab
+ *   renderer, structured Case Study Inspector modal with focus trapping, live
+ *   Kolkata IST clock, working Project Brief form, and procedural Swiss-grid
+ *   canvases with off-screen & hidden-tab pausing.
  *
  * SYSTEMS:
  *   01. Content Hydration & Live IST Clock (Asia/Kolkata)
- *   02. Scroll-Aware Navigation & Mobile Drawer
+ *   02. Scroll-Aware Navigation, Mobile Drawer & Focus Trapping
  *   03. Floating Cursor-Replacement Pill (Exponential rAF Lerp, alpha = 0.09)
- *   04. Scroll Clip-Path Reveals (IntersectionObserver)
+ *   04. Scroll Clip-Path Reveals (IntersectionObserver + Zero-Churn Fallback)
  *   05. Cinematic Ambient Background, Hero Grid & Generative Contour Wireframe
  *   06. Procedural Showreel & Category-Tailored Project Canvases
- *   07. Dynamic Category Filter Tabs & Asymmetric Bento Renderer
+ *   07. Dynamic Category Filter Tabs, Bento Grid & AI/Dev Lab Renderer
  *   08. Proximity Glyph Repulsion Field & Dynamic Services Accordion
- *   09. Interactive Showreel & Case Study Modals
+ *   09. Structured Case Study & Showreel Modals (Focus Trap + Reduced Motion)
  *   10. Working Contact / Project Brief Form & Email Copy
  * ============================================================================ */
 
@@ -29,14 +31,57 @@
     showreel: { chapters: [] },
     categories: [],
     projects: [],
+    labProjects: [],
     services: [],
     contact: { socials: [] },
   };
 
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let prefersReducedMotion = reducedMotionQuery.matches;
   const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
+  if (typeof reducedMotionQuery.addEventListener === 'function') {
+    reducedMotionQuery.addEventListener('change', (e) => {
+      prefersReducedMotion = e.matches;
+    });
+  }
+
   document.documentElement.classList.add('js-enabled');
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function escapeAttr(str) {
+    return escapeHtml(str);
+  }
+
+  /* Shared Accessible Focus Trap Helper for Open Modals & Mobile Drawer */
+  function trapFocusInContainer(e, container) {
+    if (e.key !== 'Tab' || !container) return;
+    const focusable = Array.from(
+      container.querySelectorAll(
+        'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )
+    ).filter((el) => !el.hidden && el.offsetParent !== null);
+
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
 
   /* ==========================================================================
    * 01. PROGRESSIVE ENTRANCE, PROFILE HYDRATION & LIVE IST CLOCK
@@ -57,21 +102,7 @@
 
     const statementEl = document.getElementById('hero-statement');
     if (statementEl && profile.heroStatement) {
-      statementEl.innerHTML = profile.heroStatement;
-    }
-
-    const metricsEl = document.getElementById('hero-metrics');
-    if (metricsEl && Array.isArray(profile.highlights) && profile.highlights.length) {
-      metricsEl.innerHTML = profile.highlights
-        .map(
-          (item) => `
-            <div class="metric-item">
-              <dt class="mono-label">${escapeHtml(item.label)}</dt>
-              <dd class="metric-item__value">${escapeHtml(item.value)}</dd>
-            </div>
-          `
-        )
-        .join('');
+      statementEl.textContent = profile.heroStatement;
     }
 
     const topReelLabel = document.getElementById('showreel-top-label');
@@ -106,7 +137,13 @@
         .map(
           (s) => `
             <li>
-              <a href="${escapeAttr(s.href)}" target="_blank" rel="noopener noreferrer" class="social-link">
+              <a
+                href="${escapeAttr(s.href)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="social-link"
+                aria-label="${escapeAttr(s.label)} profile (opens in new tab)"
+              >
                 <span class="text-link">${escapeHtml(s.label)}</span>
                 <span class="mono-label" aria-hidden="true">↗</span>
               </a>
@@ -117,39 +154,31 @@
     }
   }
 
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
-
-  function escapeAttr(str) {
-    return escapeHtml(str);
-  }
-
   function initStudioClock() {
     const clockEl = document.getElementById('studio-clock');
     if (!clockEl) return;
 
     const tz = CONTENT.profile.timezone || 'Asia/Kolkata';
     const label = CONTENT.profile.timezoneLabel || 'IST';
+    let formatter = null;
+    try {
+      formatter = new Intl.DateTimeFormat('en-IN', {
+        timeZone: tz,
+        hour12: false,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      });
+    } catch {
+      formatter = null;
+    }
 
     const update = () => {
+      if (document.hidden) return;
       const now = new Date();
-      try {
-        const formatted = new Intl.DateTimeFormat('en-IN', {
-          timeZone: tz,
-          hour12: false,
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-        }).format(now);
-        clockEl.textContent = `${label} ${formatted}`;
-      } catch {
-        // Fallback manual UTC+05:30 offset for IST
+      if (formatter) {
+        clockEl.textContent = `${label} ${formatter.format(now)}`;
+      } else {
         const istDate = new Date(now.getTime() + 330 * 60000);
         clockEl.textContent = `${label} ${istDate.toISOString().slice(11, 19)}`;
       }
@@ -161,7 +190,7 @@
   }
 
   /* ==========================================================================
-   * 02. SCROLL-AWARE FLOATING NAV & MOBILE DRAWER
+   * 02. SCROLL-AWARE FLOATING NAV & MOBILE DRAWER (With Focus Trap)
    * ========================================================================== */
   function initNavigation() {
     const header = document.getElementById('site-header');
@@ -169,10 +198,15 @@
     const drawer = document.getElementById('mobile-drawer');
     const drawerLinks = document.querySelectorAll('[data-drawer-link]');
 
+    let scrollTicking = false;
     const onScroll = () => {
-      if (!header) return;
-      const threshold = window.innerHeight * 0.1;
-      header.classList.toggle('is-scrolled', window.scrollY >= threshold);
+      if (scrollTicking || !header) return;
+      scrollTicking = true;
+      requestAnimationFrame(() => {
+        scrollTicking = false;
+        const threshold = window.innerHeight * 0.1;
+        header.classList.toggle('is-scrolled', window.scrollY >= threshold);
+      });
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -185,7 +219,11 @@
       drawer.setAttribute('aria-hidden', String(!open));
       if (open) {
         drawer.hidden = false;
-        requestAnimationFrame(() => drawer.classList.add('is-open'));
+        requestAnimationFrame(() => {
+          drawer.classList.add('is-open');
+          const firstLink = drawer.querySelector('a[href]');
+          if (firstLink) firstLink.focus();
+        });
         document.body.classList.add('is-locked');
       } else {
         drawer.classList.remove('is-open');
@@ -213,9 +251,13 @@
     });
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && trigger.getAttribute('aria-expanded') === 'true') {
+      const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+      if (!isOpen) return;
+      if (e.key === 'Escape') {
         setDrawerState(false);
         trigger.focus();
+      } else if (e.key === 'Tab') {
+        trapFocusInContainer(e, drawer);
       }
     });
   }
@@ -244,6 +286,10 @@
       let rafId = null;
 
       const tick = () => {
+        if (prefersReducedMotion) {
+          rafId = null;
+          return;
+        }
         cx += (tx - cx) * LERP_ALPHA;
         cy += (ty - cy) * LERP_ALPHA;
         pill.style.left = `${cx}px`;
@@ -257,6 +303,7 @@
       };
 
       surface.addEventListener('mouseenter', (e) => {
+        if (prefersReducedMotion) return;
         const rect = surface.getBoundingClientRect();
         tx = e.clientX - rect.left;
         ty = e.clientY - rect.top;
@@ -269,6 +316,7 @@
       });
 
       surface.addEventListener('mousemove', (e) => {
+        if (prefersReducedMotion) return;
         const rect = surface.getBoundingClientRect();
         tx = e.clientX - rect.left;
         ty = e.clientY - rect.top;
@@ -291,12 +339,20 @@
   }
 
   /* ==========================================================================
-   * 04. SCROLL CLIP-PATH REVEALS (DESIGN.md §3)
+   * 04. SCROLL CLIP-PATH REVEALS (Zero-DOM-Churn Set Tracking)
    * ========================================================================== */
   let revealObserver = null;
+  const pendingRevealCards = new Set();
+
+  function revealCard(card) {
+    card.classList.add('is-revealed');
+    pendingRevealCards.delete(card);
+    if (revealObserver) revealObserver.unobserve(card);
+  }
 
   function observeRevealCards(immediateVisible = false) {
     const cards = Array.from(document.querySelectorAll('[data-reveal-card]'));
+    pendingRevealCards.clear();
     if (!cards.length) return;
 
     if (revealObserver) {
@@ -304,10 +360,8 @@
       revealObserver = null;
     }
 
-    const revealCard = (card) => card.classList.add('is-revealed');
-
     if (prefersReducedMotion || !('IntersectionObserver' in window)) {
-      cards.forEach(revealCard);
+      cards.forEach((c) => c.classList.add('is-revealed'));
       return;
     }
 
@@ -316,23 +370,26 @@
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             revealCard(entry.target);
-            revealObserver.unobserve(entry.target);
           }
         });
       },
       { threshold: 0.06, rootMargin: '0px 0px -4% 0px' }
     );
 
-    cards.forEach((card) => revealObserver.observe(card));
+    cards.forEach((card) => {
+      if (!card.classList.contains('is-revealed')) {
+        pendingRevealCards.add(card);
+        revealObserver.observe(card);
+      }
+    });
 
     const sweep = () => {
+      if (!pendingRevealCards.size) return;
       const vh = window.innerHeight || 900;
-      cards.forEach((card) => {
-        if (card.classList.contains('is-revealed')) return;
+      pendingRevealCards.forEach((card) => {
         const rect = card.getBoundingClientRect();
         if (rect.top < vh * 0.98 && rect.bottom > 0) {
           revealCard(card);
-          if (revealObserver) revealObserver.unobserve(card);
         }
       });
     };
@@ -347,11 +404,12 @@
   window.addEventListener(
     'scroll',
     () => {
+      if (!pendingRevealCards.size) return;
       const vh = window.innerHeight || 900;
-      document.querySelectorAll('[data-reveal-card]:not(.is-revealed)').forEach((card) => {
+      pendingRevealCards.forEach((card) => {
         const rect = card.getBoundingClientRect();
         if (rect.top < vh * 0.96 && rect.bottom > 0) {
-          card.classList.add('is-revealed');
+          revealCard(card);
         }
       });
     },
@@ -360,6 +418,7 @@
 
   /* ==========================================================================
    * 05. AMBIENT CINEMATIC BACKGROUND, HERO GRID & GENERATIVE CONTOUR FIELD
+   *     Full visual motion preserved; rAF cleanly stops when tab is hidden!
    * ========================================================================== */
   const ambientPointer = {
     targetX: -9999,
@@ -370,10 +429,11 @@
     strength: 0,
   };
 
-  if (isFinePointer && !prefersReducedMotion) {
+  if (isFinePointer) {
     window.addEventListener(
       'pointermove',
       (e) => {
+        if (prefersReducedMotion) return;
         ambientPointer.targetX = e.clientX;
         ambientPointer.targetY = e.clientY;
         if (!ambientPointer.active) {
@@ -435,6 +495,8 @@
     let softMotes = [];
     let smoothScrollY = window.scrollY || 0;
     let targetScrollY = smoothScrollY;
+    let rafId = null;
+    let lastTs = 0;
 
     const monoSprite = createSoftGlowSprite(244, 244, 246, 0.028);
     const limeSprite = createSoftGlowSprite(212, 255, 63, 0.022);
@@ -493,7 +555,6 @@
 
       const wrapSpanY = height + 240;
 
-      // 1. Soft atmospheric light motes (pre-rendered sprites, zero per-frame gradient alloc)
       for (let i = 0; i < softMotes.length; i++) {
         const m = softMotes[i];
         if (!prefersReducedMotion) {
@@ -511,7 +572,6 @@
         ctx.drawImage(sprite, m.x - m.radius, py - m.radius, m.radius * 2, m.radius * 2);
       }
 
-      // 2. Subtle sweeping generative contour isolines across viewport
       const contourCount = isCompact ? 3 : 5;
       const stepX = isCompact ? 42 : 28;
       const cursorR2 = 230 * 230;
@@ -550,7 +610,6 @@
         drawSmoothPolyline(ctx, pts);
       }
 
-      // 3. Slowly drifting low-opacity optical dust particles + cursor displacement & parallax
       const repelRadius = 185;
       const repelR2 = repelRadius * repelRadius;
       const dustWrapY = height + 40;
@@ -602,6 +661,30 @@
       }
     };
 
+    const tick = (now) => {
+      if (document.hidden || prefersReducedMotion) {
+        rafId = null;
+        return;
+      }
+      const dt = lastTs ? Math.min((now - lastTs) * 0.001, 0.05) : 0.016;
+      lastTs = now;
+      renderFrame(now * 0.001, dt * 60);
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const startLoop = () => {
+      if (prefersReducedMotion || document.hidden || rafId) return;
+      lastTs = 0;
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const stopLoop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
+
     const resize = () => {
       width = window.innerWidth || document.documentElement.clientWidth || 1280;
       height = window.innerHeight || document.documentElement.clientHeight || 800;
@@ -614,21 +697,14 @@
       renderFrame(2.4, 1);
     };
 
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    });
+
     window.addEventListener('resize', resize);
     resize();
-
-    if (prefersReducedMotion) return;
-
-    let lastTs = performance.now();
-    const tick = (now) => {
-      const dt = Math.min((now - lastTs) * 0.001, 0.05);
-      lastTs = now;
-      if (!document.hidden) {
-        renderFrame(now * 0.001, dt * 60);
-      }
-      requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
+    startLoop();
   }
 
   function initHeroField() {
@@ -682,8 +758,6 @@
 
   /* ==========================================================================
    * 05A. HERO GENERATIVE FLOWING WIREFRAME / CONTOUR FIELD (Below Reviews)
-   *      Sculptural low-opacity topographic isolines with subtle #D4FF3F crest
-   *      accents and smooth cursor-responsive wave distortion.
    * ========================================================================== */
   function initHeroContourField() {
     const canvas = document.getElementById('hero-contour-canvas');
@@ -697,6 +771,8 @@
     let pageTop = 0;
     let isCompact = false;
     let isVisible = true;
+    let rafId = null;
+    const start = performance.now();
 
     const updateBounds = () => {
       const rect = canvas.getBoundingClientRect();
@@ -725,8 +801,8 @@
         if (d2 < 175 * 175) {
           const dist = Math.sqrt(d2);
           const influence = Math.exp(-d2 / (2 * 76 * 76)) * ptrWeight * envelope;
-          py += Math.cos(dist * 0.048 - t * 1.6) * -13 * influence + (dy * 0.12) * influence;
-          px += (dx * 0.07) * influence;
+          py += Math.cos(dist * 0.048 - t * 1.6) * -13 * influence + dy * 0.12 * influence;
+          px += dx * 0.07 * influence;
           cursorBoost = influence;
         }
       }
@@ -759,7 +835,6 @@
         grid.push(row);
       }
 
-      // Faint transverse wireframe cross-meridians for sculptural 3D depth
       const meridianSteps = isCompact ? [6, 11, 16] : [6, 11, 17, 23, 28];
       ctx.strokeStyle = 'rgba(244, 244, 246, 0.042)';
       ctx.lineWidth = 0.8;
@@ -771,7 +846,6 @@
         }
       }
 
-      // Primary flowing topographic contour strata
       for (let i = 0; i < lineCount; i++) {
         const v = lineCount > 1 ? i / (lineCount - 1) : 0.5;
         const centerBell = Math.sin(Math.PI * v);
@@ -797,7 +871,6 @@
         drawSmoothPolyline(ctx, row);
       }
 
-      // Two delicate elevation telemetry nodes gliding along the lime crest strata
       const nodeDefs = [
         { rowIdx: accentIdxA, u: 0.22 + ((t * 0.032) % 0.56) },
         { rowIdx: accentIdxB, u: 0.78 - ((t * 0.026 + 0.21) % 0.56) },
@@ -823,6 +896,23 @@
       }
     };
 
+    const loop = (now) => {
+      if (!isVisible || document.hidden || prefersReducedMotion) {
+        rafId = null;
+        return;
+      }
+      if (width > 0 && height > 0) {
+        drawField((now - start) * 0.001 + 2.8);
+      }
+      rafId = requestAnimationFrame(loop);
+    };
+
+    const ensureLoop = () => {
+      if (!rafId && isVisible && !document.hidden && !prefersReducedMotion) {
+        rafId = requestAnimationFrame(loop);
+      }
+    };
+
     const resize = () => {
       const parent = canvas.parentElement;
       const rect = parent ? parent.getBoundingClientRect() : canvas.getBoundingClientRect();
@@ -836,6 +926,7 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       updateBounds();
       drawField(2.8);
+      ensureLoop();
     };
 
     window.addEventListener('resize', resize);
@@ -855,14 +946,15 @@
       ro.observe(canvas.parentElement);
     }
 
-    if (prefersReducedMotion) return;
-
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
             isVisible = entry.isIntersecting;
-            if (isVisible) updateBounds();
+            if (isVisible) {
+              updateBounds();
+              ensureLoop();
+            }
           });
         },
         { threshold: 0.01 }
@@ -870,20 +962,12 @@
       io.observe(canvas.parentElement || canvas);
     }
 
-    const start = performance.now();
-    const loop = (now) => {
-      if (isVisible && !document.hidden && width > 0 && height > 0) {
-        drawField((now - start) * 0.001 + 2.8);
-      }
-      requestAnimationFrame(loop);
-    };
-    requestAnimationFrame(loop);
+    document.addEventListener('visibilitychange', ensureLoop);
+    ensureLoop();
   }
 
   /* ==========================================================================
    * 05B. HERO CLIENT FEEDBACK PRESENTATION (Shuffled Verbatim Google Reviews)
-   *      Displays one review at a time with 01 / 06 pagination, Prev/Next
-   *      controls, calm unhurried shuffle, and direct link to Google Business.
    * ========================================================================== */
   function getInitials(name) {
     const parts = String(name || '')
@@ -912,9 +996,7 @@
 
     const data = CONTENT.testimonials || {};
     const rawReviews = Array.isArray(data.reviews)
-      ? data.reviews.filter(
-          (r) => r && String(r.name || '').trim() && String(r.text || '').trim()
-        )
+      ? data.reviews.filter((r) => r && String(r.name || '').trim() && String(r.text || '').trim())
       : [];
     if (!rawReviews.length) return;
 
@@ -1002,6 +1084,7 @@
           target="_blank"
           rel="noopener noreferrer"
           class="feedback-attribution"
+          aria-label="View all ${escapeAttr(String(reviewCount))} Google Reviews rated ${escapeAttr(ratingStr)} stars (opens in new tab)"
         >
           <span>Google Reviews</span>
           <span aria-hidden="true">·</span>
@@ -1040,12 +1123,13 @@
       }, 210);
     };
 
-    // Calm, unhurried shuffle rotation (10s interval; pauses on hover/focus)
     const scheduleAutoShuffle = () => {
       clearInterval(timerId);
       if (total <= 1 || prefersReducedMotion) return;
       timerId = setInterval(() => {
-        if (!isPaused && !document.hidden) showReview(currentIdx + 1);
+        if (!isPaused && !document.hidden && !prefersReducedMotion) {
+          showReview(currentIdx + 1);
+        }
       }, 10000);
     };
 
@@ -1094,6 +1178,8 @@
 
   /* ==========================================================================
    * 06. PROCEDURAL SWISS-GRID VISUALS (Showreel + 6 Discipline Artworks)
+   *     Exported on window.drawPortfolioVisualScene so dedicated case-study
+   *     detail pages share the exact same kinetic procedural visual engine!
    * ========================================================================== */
   function drawVisualScene(ctx, w, h, kind, t) {
     ctx.clearRect(0, 0, w, h);
@@ -1101,7 +1187,6 @@
     ctx.fillStyle = '#0D0D11';
     ctx.fillRect(0, 0, w, h);
 
-    // Base 12x6 hairline architectural grid
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
     ctx.lineWidth = 1;
     const cols = 12;
@@ -1120,7 +1205,6 @@
     ctx.stroke();
 
     if (kind === 'showreel') {
-      // Multi-discipline kinetic waveform + editorial crop reticle
       const lines = 16;
       for (let l = 0; l < lines; l++) {
         const ratio = l / (lines - 1);
@@ -1156,7 +1240,6 @@
     }
 
     if (kind === 'graphic-identity') {
-      // Swiss Modular Poster Grid & Brand Proportion System
       const padX = w * 0.1;
       const padY = h * 0.13;
       const bw = (w - padX * 2) / 4;
@@ -1190,14 +1273,12 @@
     }
 
     if (kind === 'video-reel') {
-      // Commercial Video Editing Timeline, Audio Bars & Moving Playhead
       const bars = 38;
       const marginX = w * 0.1;
       const spanW = w - marginX * 2;
       const stepX = spanW / bars;
       const midY = h * 0.5;
 
-      // Timeline track guide
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
       ctx.beginPath();
       ctx.moveTo(marginX, midY);
@@ -1222,7 +1303,6 @@
         ctx.stroke();
       }
 
-      // Vertical playhead marker
       ctx.strokeStyle = '#D4FF3F';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -1235,7 +1315,6 @@
     }
 
     if (kind === 'ai-campaign') {
-      // Latent-Space Harmonic Contour Topography
       const cx = w * 0.5;
       const cy = h * 0.5;
       const maxR = Math.min(w, h) * 0.42;
@@ -1264,7 +1343,6 @@
     }
 
     if (kind === 'graphic-thumbnails') {
-      // Rule-of-Thirds Thumbnail Framing & Focal Hierarchy Crosshairs
       const fx = w * 0.14;
       const fy = h * 0.16;
       const fw = w * 0.72;
@@ -1274,7 +1352,6 @@
       ctx.lineWidth = 1.2;
       ctx.strokeRect(fx, fy, fw, fh);
 
-      // Thirds lines
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
       ctx.beginPath();
       ctx.moveTo(fx + fw / 3, fy);
@@ -1287,7 +1364,6 @@
       ctx.lineTo(fx + fw, fy + (fh * 2) / 3);
       ctx.stroke();
 
-      // Focal target pulse
       const px = fx + (fw * 2) / 3 + Math.cos(t * 0.8) * 10;
       const py = fy + fh / 3 + Math.sin(t * 0.9) * 8;
       ctx.strokeStyle = '#D4FF3F';
@@ -1296,7 +1372,6 @@
       ctx.arc(px, py, 24 + Math.sin(t * 1.8) * 4, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Headline block bars on left third
       ctx.fillStyle = 'rgba(244, 244, 246, 0.75)';
       ctx.fillRect(fx + 22, fy + fh * 0.38, fw * 0.34, 8);
       ctx.fillStyle = 'rgba(244, 244, 246, 0.36)';
@@ -1307,13 +1382,11 @@
     }
 
     if (kind === 'video-film') {
-      // Widescreen Cinema Frame Guides & Radial Shutter Gauge
       const cx = w * 0.5;
       const cy = h * 0.5;
       ctx.save();
       ctx.translate(cx, cy);
 
-      // Letterbox safe area
       const lw = w * 0.78;
       const lh = h * 0.56;
       ctx.strokeStyle = 'rgba(244, 244, 246, 0.25)';
@@ -1341,7 +1414,6 @@
       return;
     }
 
-    // Default / 'ai-editorial': Directional Vector Flow Lattice
     const colsGrid = 16;
     const rowsGrid = 9;
     const gapX = w / (colsGrid + 1);
@@ -1366,9 +1438,41 @@
     }
   }
 
+  window.drawPortfolioVisualScene = drawVisualScene;
+
   let canvasEntries = [];
   let canvasObserver = null;
-  let canvasLoopStarted = false;
+  let canvasRafId = null;
+  const canvasStartTime = performance.now();
+
+  function ensureCanvasLoop() {
+    if (canvasRafId || prefersReducedMotion || document.hidden) return;
+    const anyVisible = canvasEntries.some((item) => item.visible);
+    if (!anyVisible) return;
+
+    const loop = (now) => {
+      if (document.hidden || prefersReducedMotion) {
+        canvasRafId = null;
+        return;
+      }
+      const t = (now - canvasStartTime) * 0.001;
+      let hasVisible = false;
+      for (let i = 0; i < canvasEntries.length; i++) {
+        const item = canvasEntries[i];
+        if (item.visible && item.width > 0) {
+          hasVisible = true;
+          drawVisualScene(item.ctx, item.width, item.height, item.kind, t);
+        }
+      }
+      canvasRafId = hasVisible ? requestAnimationFrame(loop) : null;
+    };
+
+    canvasRafId = requestAnimationFrame(loop);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) ensureCanvasLoop();
+  });
 
   function refreshProceduralCanvases() {
     if (canvasObserver) {
@@ -1430,31 +1534,18 @@
               if (match.visible && match.width === 0) match.resize();
             }
           });
+          ensureCanvasLoop();
         },
         { threshold: 0.02 }
       );
-      canvasEntries.forEach((item) => canvasObserver.observe(item.canvas.parentElement || item.canvas));
+      canvasEntries.forEach((item) =>
+        canvasObserver.observe(item.canvas.parentElement || item.canvas)
+      );
     } else {
       canvasEntries.forEach((item) => {
         item.visible = true;
       });
-    }
-
-    if (!canvasLoopStarted) {
-      canvasLoopStarted = true;
-      const startTime = performance.now();
-      const loop = (now) => {
-        const t = (now - startTime) * 0.001;
-        if (!document.hidden) {
-          canvasEntries.forEach((item) => {
-            if (item.visible && item.width > 0) {
-              drawVisualScene(item.ctx, item.width, item.height, item.kind, t);
-            }
-          });
-        }
-        requestAnimationFrame(loop);
-      };
-      requestAnimationFrame(loop);
+      ensureCanvasLoop();
     }
   }
 
@@ -1462,7 +1553,7 @@
   window.addEventListener('load', () => canvasEntries.forEach((i) => i.resize()));
 
   /* ==========================================================================
-   * 07. CATEGORY FILTER TABS & DYNAMIC BENTO GRID RENDERER
+   * 07. CATEGORY FILTER TABS (Roving Tabindex), BENTO GRID & AI/DEV LAB
    * ========================================================================== */
   let activeCategory = 'all';
 
@@ -1485,6 +1576,8 @@
             class="filter-tab${isActive ? ' is-active' : ''}"
             role="tab"
             aria-selected="${isActive ? 'true' : 'false'}"
+            aria-controls="bento-grid"
+            tabindex="${isActive ? '0' : '-1'}"
             data-filter="${escapeAttr(cat.id)}"
           >
             <span>${escapeHtml(cat.label)}</span>
@@ -1495,26 +1588,34 @@
       .join('');
 
     const tabs = Array.from(tabList.querySelectorAll('.filter-tab'));
-    tabs.forEach((tab, idx) => {
-      tab.addEventListener('click', () => {
-        const nextCat = tab.dataset.filter || 'all';
-        if (nextCat === activeCategory) return;
-        activeCategory = nextCat;
-        tabs.forEach((t) => {
-          const active = t === tab;
-          t.classList.toggle('is-active', active);
-          t.setAttribute('aria-selected', String(active));
-        });
-        renderProjectsGrid(true);
+    const activateTab = (tab) => {
+      const nextCat = tab.dataset.filter || 'all';
+      if (nextCat === activeCategory) return;
+      activeCategory = nextCat;
+      tabs.forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', String(active));
+        t.setAttribute('tabindex', active ? '0' : '-1');
       });
+      renderProjectsGrid(true);
+    };
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => activateTab(tab));
 
       tab.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        let targetIdx = null;
+        if (e.key === 'ArrowRight') targetIdx = (idx + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') targetIdx = (idx - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') targetIdx = 0;
+        else if (e.key === 'End') targetIdx = tabs.length - 1;
+
+        if (targetIdx !== null) {
           e.preventDefault();
-          const dir = e.key === 'ArrowRight' ? 1 : -1;
-          const target = tabs[(idx + dir + tabs.length) % tabs.length];
+          const target = tabs[targetIdx];
           target.focus();
-          target.click();
+          activateTab(target);
         }
       });
     });
@@ -1542,29 +1643,33 @@
 
     grid.innerHTML = filtered
       .map((project, idx) => {
-        // Assign asymmetric card media proportion matching repeating 7/5 & 5/7 cadence
         const pos = idx % 4;
         const sizeClass = pos === 0 || pos === 3 ? 'bento-card--wide' : 'bento-card--compact';
+        const detailHref = project.detailUrl || `work/${project.id}.html`;
 
         const mediaInner = project.mediaImage
-          ? `<img class="project-image" src="${escapeAttr(project.mediaImage)}" alt="${escapeAttr(project.title)}" loading="lazy" />`
+          ? `<img class="project-image" src="${escapeAttr(project.mediaImage)}" alt="${escapeAttr(project.title)}" loading="lazy" decoding="async" />`
           : `<canvas class="project-canvas" data-visual="${escapeAttr(project.visualKind || 'ai-editorial')}" aria-hidden="true"></canvas>`;
 
         const tagsHtml = (project.tags || [])
           .map((tag) => `<li>${escapeHtml(tag)}</li>`)
           .join('');
 
+        const typeBadgeHtml = project.projectType
+          ? `<span class="bento-card__type-badge">${escapeHtml(project.projectType)}</span>`
+          : `<span class="mono-label">${escapeHtml(project.year)}</span>`;
+
         return `
           <article class="bento-card ${sizeClass}" data-project-id="${escapeAttr(project.id)}" data-reveal-card>
             <div class="bento-card__header">
               <div class="bento-card__meta-row">
-                <span class="mono-label">${escapeHtml(project.index)} // ${escapeHtml(project.categoryLabel)}</span>
-                <span class="mono-label">${escapeHtml(project.year)}</span>
+                <span class="mono-label">${escapeHtml(project.index)} // ${escapeHtml(project.categoryLabel)} · ${escapeHtml(project.year)}</span>
+                ${typeBadgeHtml}
               </div>
               <h3 class="bento-card__title">
-                <button type="button" class="bento-card__title-btn" data-open-project="${escapeAttr(project.id)}">
+                <a href="${escapeAttr(detailHref)}" class="bento-card__title-link">
                   ${escapeHtml(project.title)}
-                </button>
+                </a>
               </h3>
               <p class="bento-card__excerpt">${escapeHtml(project.excerpt)}</p>
             </div>
@@ -1574,14 +1679,14 @@
               class="bento-card__media-trigger"
               data-card-cursor
               data-open-project="${escapeAttr(project.id)}"
-              aria-label="Inspect case study for ${escapeAttr(project.title)}"
+              aria-label="Quick preview structured case study for ${escapeAttr(project.title)}"
             >
               <div class="bento-card__media" data-reveal-media>
                 ${mediaInner}
-                <span class="media-tag mono-label">${escapeHtml(project.mediaTag)}</span>
+                <span class="media-tag mono-label" aria-hidden="true">${escapeHtml(project.mediaTag)}</span>
               </div>
               <span class="cursor-pill" data-cursor-pill aria-hidden="true">
-                <span>View Case</span>
+                <span>Quick View</span>
                 <svg viewBox="0 0 14 10" width="14" height="10" fill="none">
                   <path d="M1 5H13M13 5L9 1M13 5L9 9" stroke="currentColor" stroke-width="1.25" />
                 </svg>
@@ -1590,9 +1695,23 @@
 
             <footer class="bento-card__footer">
               <ul class="tag-list" aria-label="Deliverables">${tagsHtml}</ul>
-              <button type="button" class="bento-card__cta mono-label" data-open-project="${escapeAttr(project.id)}">
-                Inspect ↗
-              </button>
+              <div class="bento-card__actions">
+                <button
+                  type="button"
+                  class="bento-card__quick-btn mono-label"
+                  data-open-project="${escapeAttr(project.id)}"
+                  aria-label="Open quick summary modal for ${escapeAttr(project.title)}"
+                >
+                  Quick View
+                </button>
+                <a
+                  href="${escapeAttr(detailHref)}"
+                  class="bento-card__cta mono-label text-link"
+                  aria-label="Read full case study page for ${escapeAttr(project.title)}"
+                >
+                  Case Study →
+                </a>
+              </div>
             </footer>
           </article>
         `;
@@ -1604,11 +1723,57 @@
     observeRevealCards(isFilterSwitch);
   }
 
+  function renderLabSection() {
+    const labGrid = document.getElementById('lab-grid');
+    if (!labGrid || !Array.isArray(CONTENT.labProjects)) return;
+
+    labGrid.innerHTML = CONTENT.labProjects
+      .map((item) => {
+        const highlightsHtml = (item.highlights || [])
+          .map((h) => `<li>${escapeHtml(h)}</li>`)
+          .join('');
+        const stackHtml = (item.stack || [])
+          .map((s) => `<li>${escapeHtml(s)}</li>`)
+          .join('');
+        const targetAttrs = item.external ? ' target="_blank" rel="noopener noreferrer"' : '';
+
+        return `
+          <article class="lab-card" id="${escapeAttr(item.id)}">
+            <div class="lab-card__top">
+              <div class="lab-card__meta">
+                <span class="mono-label">${escapeHtml(item.index)}</span>
+                <span class="lab-card__status">
+                  <span class="lab-card__status-dot" aria-hidden="true"></span>
+                  <span>${escapeHtml(item.status)}</span>
+                </span>
+              </div>
+              <p class="mono-label lab-card__category">${escapeHtml(item.category)}</p>
+              <h3 class="lab-card__title">${escapeHtml(item.title)}</h3>
+              <p class="lab-card__summary">${escapeHtml(item.summary)}</p>
+              <ul class="lab-card__highlights" aria-label="Technical highlights">${highlightsHtml}</ul>
+            </div>
+
+            <footer class="lab-card__bottom">
+              <ul class="tag-list" aria-label="Stack and methods">${stackHtml}</ul>
+              <a
+                href="${escapeAttr(item.href)}"
+                class="lab-card__cta mono-label"${targetAttrs}
+                aria-label="${escapeAttr(item.ctaLabel)} for ${escapeAttr(item.title)}"
+              >
+                <span class="text-link">${escapeHtml(item.ctaLabel)}</span>
+              </a>
+            </footer>
+          </article>
+        `;
+      })
+      .join('');
+  }
+
   /* ==========================================================================
    * 08. PROXIMITY GLYPH REPULSION & DYNAMIC SERVICES ACCORDION
    * ========================================================================== */
   function initRepulsionField() {
-    if (!isFinePointer || prefersReducedMotion) return;
+    if (!isFinePointer) return;
     const stage = document.getElementById('repulsion-stage');
     if (!stage) return;
 
@@ -1622,6 +1787,7 @@
     const scaleForce = 0.15;
 
     stage.addEventListener('mousemove', (e) => {
+      if (prefersReducedMotion) return;
       glyphs.forEach((el) => {
         const rect = el.getBoundingClientRect();
         const centerX = rect.left + rect.width / 2;
@@ -1658,11 +1824,13 @@
     container.innerHTML = CONTENT.services
       .map((srv, idx) => {
         const isOpen = idx === 0;
+        const triggerId = `service-trigger-${idx + 1}`;
         const panelId = `service-panel-${idx + 1}`;
         return `
           <div class="accordion-item${isOpen ? ' is-open' : ''}">
             <button
               type="button"
+              id="${triggerId}"
               class="accordion-item__trigger"
               aria-expanded="${isOpen ? 'true' : 'false'}"
               aria-controls="${panelId}"
@@ -1671,7 +1839,7 @@
               <span class="accordion-item__title">${escapeHtml(srv.title)}</span>
               <span class="accordion-item__plus" aria-hidden="true"></span>
             </button>
-            <div class="accordion-item__panel" id="${panelId}"${isOpen ? '' : ' hidden'}>
+            <div class="accordion-item__panel" id="${panelId}" role="region" aria-labelledby="${triggerId}"${isOpen ? '' : ' hidden'}>
               <span class="mono-label accordion-item__caps">${escapeHtml(srv.capabilities)}</span>
               <p>${escapeHtml(srv.description)}</p>
             </div>
@@ -1707,7 +1875,7 @@
   }
 
   /* ==========================================================================
-   * 09. INTERACTIVE SHOWREEL MODAL & CASE STUDY INSPECTOR
+   * 09. STRUCTURED CASE STUDY & SHOWREEL MODALS (Focus Trap + Reduced Motion)
    * ========================================================================== */
   function initModals() {
     let activeTrigger = null;
@@ -1734,7 +1902,6 @@
       }
     };
 
-    // Showreel Lightbox Playback
     const showreelBtn = document.getElementById('open-showreel');
     const showreelModal = document.getElementById('showreel-modal');
     const reelCanvas = document.getElementById('reel-modal-canvas');
@@ -1746,16 +1913,26 @@
       CONTENT.showreel && CONTENT.showreel.chapters && CONTENT.showreel.chapters.length
         ? CONTENT.showreel.chapters
         : [
-            { kind: 'graphic-identity', label: '01 // GRAPHIC DESIGN & IDENTITY' },
+            { kind: 'graphic-identity', label: '01 // GRAPHIC & PRESENTATION DESIGN' },
             { kind: 'video-reel', label: '02 // VIDEO PRODUCTION & MOTION' },
-            { kind: 'ai-campaign', label: '03 // AI-ASSISTED VISUAL DESIGN' },
-            { kind: 'video-film', label: '04 // COMMERCIAL CUTS & TITLES' },
+            { kind: 'ai-campaign', label: '03 // AI-ASSISTED VISUAL WORKFLOWS' },
+            { kind: 'video-film', label: '04 // DIGITAL & COMMERCIAL EDITS' },
           ];
 
     let reelPlaying = true;
     let reelRaf = null;
     let reelElapsed = 0;
     let reelLastTs = 0;
+
+    function syncReelButtonUI() {
+      if (!reelPlayToggle) return;
+      const lbl = reelPlayToggle.querySelector('.pill-btn__label');
+      if (lbl) lbl.textContent = reelPlaying ? 'Pause' : 'Play';
+      reelPlayToggle.setAttribute(
+        'aria-label',
+        reelPlaying ? 'Pause showreel preview' : 'Play showreel preview'
+      );
+    }
 
     function stopReelModalLoop() {
       if (reelRaf) {
@@ -1777,17 +1954,17 @@
       reelCanvas.height = Math.floor(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      reelPlaying = true;
+      reelPlaying = !prefersReducedMotion;
       reelElapsed = 0;
       reelLastTs = performance.now();
-      if (reelPlayToggle) reelPlayToggle.querySelector('.pill-btn__label').textContent = 'Pause';
+      syncReelButtonUI();
 
       const totalDuration = chapters.length * 4;
 
       const step = (now) => {
         const dt = Math.min((now - reelLastTs) * 0.001, 0.1);
         reelLastTs = now;
-        if (reelPlaying) {
+        if (reelPlaying && !document.hidden) {
           reelElapsed = (reelElapsed + dt) % totalDuration;
         }
         const chapterIdx = Math.floor(reelElapsed / 4) % chapters.length;
@@ -1820,18 +1997,21 @@
     if (reelPlayToggle) {
       reelPlayToggle.addEventListener('click', () => {
         reelPlaying = !reelPlaying;
-        reelPlayToggle.querySelector('.pill-btn__label').textContent = reelPlaying ? 'Pause' : 'Play';
+        syncReelButtonUI();
       });
     }
 
-    // Event-delegated Case Study Inspector (supports dynamic filter re-renders)
+    // Structured Case Study Modal
     const projectModal = document.getElementById('project-modal');
     const metaEl = document.getElementById('project-modal-meta');
     const titleEl = document.getElementById('project-modal-title');
     const summaryEl = document.getElementById('project-modal-summary');
-    const challengeEl = document.getElementById('project-modal-challenge');
-    const archEl = document.getElementById('project-modal-architecture');
+    const objectivesEl = document.getElementById('project-modal-objectives');
+    const deliverablesEl = document.getElementById('project-modal-deliverables');
+    const processEl = document.getElementById('project-modal-process');
+    const outcomeSummaryEl = document.getElementById('project-modal-outcome-summary');
     const outcomesEl = document.getElementById('project-modal-outcomes');
+    const detailLinkEl = document.getElementById('project-modal-detail-link');
 
     document.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-open-project]');
@@ -1844,27 +2024,71 @@
       const cs = project.caseStudy || {};
       activeProjectCategory = project.category;
 
-      metaEl.textContent = `${project.index} // ${project.categoryLabel.toUpperCase()} — ${project.year}`;
-      titleEl.textContent = project.title;
-      summaryEl.textContent = cs.summary || project.excerpt;
-      challengeEl.textContent = cs.challenge || '';
-      archEl.textContent = cs.approach || '';
-      outcomesEl.innerHTML = (cs.outcomes || [])
-        .map(
-          (o) => `
-            <div class="outcome-cell">
-              <dt class="mono-label">${escapeHtml(o.label)}</dt>
-              <dd>${escapeHtml(o.value)}</dd>
-            </div>
-          `
-        )
-        .join('');
+      const typeSuffix = project.projectType ? ` · ${project.projectType.toUpperCase()}` : '';
+      if (metaEl) {
+        metaEl.textContent = `${project.index} // ${project.categoryLabel.toUpperCase()} — ${project.year}${typeSuffix}`;
+      }
+      if (titleEl) titleEl.textContent = project.title;
+      if (summaryEl) summaryEl.textContent = cs.overview || cs.summary || project.excerpt;
+
+      if (objectivesEl) {
+        const objs = Array.isArray(cs.objectives) && cs.objectives.length
+          ? cs.objectives
+          : [cs.challenge || project.excerpt];
+        objectivesEl.innerHTML = objs.map((o) => `<li>${escapeHtml(o)}</li>`).join('');
+      }
+
+      if (deliverablesEl) {
+        const dels = Array.isArray(cs.deliverables) && cs.deliverables.length
+          ? cs.deliverables
+          : project.tags || [];
+        deliverablesEl.innerHTML = dels.map((d) => `<li>${escapeHtml(d)}</li>`).join('');
+      }
+
+      if (processEl) {
+        const steps = Array.isArray(cs.process) && cs.process.length
+          ? cs.process
+          : [{ phase: 'Production Approach', detail: cs.approach || '' }];
+        processEl.innerHTML = steps
+          .map(
+            (st) => `
+              <div class="process-step">
+                <h4 class="process-step__title">${escapeHtml(st.phase)}</h4>
+                <p class="process-step__detail">${escapeHtml(st.detail)}</p>
+              </div>
+            `
+          )
+          .join('');
+      }
+
+      if (outcomeSummaryEl) {
+        outcomeSummaryEl.textContent = cs.outcomeSummary || '';
+        outcomeSummaryEl.hidden = !cs.outcomeSummary;
+      }
+
+      if (outcomesEl) {
+        outcomesEl.innerHTML = (cs.outcomes || [])
+          .map(
+            (o) => `
+              <div class="outcome-cell">
+                <dt class="mono-label">${escapeHtml(o.label)}</dt>
+                <dd>${escapeHtml(o.value)}</dd>
+              </div>
+            `
+          )
+          .join('');
+      }
+
+      if (detailLinkEl) {
+        detailLinkEl.href = project.detailUrl || `work/${project.id}.html`;
+      }
 
       openModal(projectModal, btn);
     });
 
-    // When clicking "Request Similar Project" inside Case Study modal, pre-select matching service in Brief Form
-    const requestSimilarLink = projectModal ? projectModal.querySelector('a[href="#contact"]') : null;
+    const requestSimilarLink = projectModal
+      ? projectModal.querySelector('a[href="#contact"]')
+      : null;
     if (requestSimilarLink) {
       requestSimilarLink.addEventListener('click', () => {
         const categoryToService = {
@@ -1892,9 +2116,14 @@
     });
 
     document.addEventListener('keydown', (e) => {
+      const openOverlay = document.querySelector('.modal-overlay:not([hidden])');
+      if (!openOverlay) return;
+
       if (e.key === 'Escape') {
-        const open = document.querySelector('.modal-overlay:not([hidden])');
-        if (open) closeAllModals();
+        closeAllModals();
+      } else if (e.key === 'Tab') {
+        const dialog = openOverlay.querySelector('.modal-dialog') || openOverlay;
+        trapFocusInContainer(e, dialog);
       }
     });
   }
@@ -1903,7 +2132,6 @@
    * 10. WORKING CONTACT / PROJECT BRIEF FORM & CLIPBOARD COPY
    * ========================================================================== */
   function initContactAndBriefForm() {
-    // Email Click-to-Copy
     const copyBtn = document.getElementById('copy-email-btn');
     const copyFeedback = document.getElementById('copy-feedback');
     if (copyBtn && copyFeedback) {
@@ -1926,7 +2154,6 @@
       });
     }
 
-    // Working Project Brief Form
     const form = document.getElementById('project-brief-form');
     const errorEl = document.getElementById('brief-error');
     const confirmBox = document.getElementById('brief-confirmation');
@@ -1939,6 +2166,21 @@
     const submitBtn = document.getElementById('brief-submit-btn');
 
     if (!form || !confirmBox) return;
+
+    // Auto-preselect service scope if navigated from a dedicated case-study page (?service=...)
+    try {
+      const urlParams = new URLSearchParams(window.location.search);
+      const requestedService = urlParams.get('service');
+      if (requestedService) {
+        const checkboxes = form.querySelectorAll('input[name="services"]');
+        const hasMatch = Array.from(checkboxes).some((cb) => cb.value === requestedService);
+        if (hasMatch) {
+          checkboxes.forEach((cb) => {
+            cb.checked = cb.value === requestedService;
+          });
+        }
+      }
+    } catch {}
 
     let lastFormattedBrief = '';
 
@@ -2001,7 +2243,8 @@
         message,
       ].join('\n');
 
-      const endpoint = CONTENT.contact && CONTENT.contact.formEndpoint ? CONTENT.contact.formEndpoint.trim() : '';
+      const endpoint =
+        CONTENT.contact && CONTENT.contact.formEndpoint ? CONTENT.contact.formEndpoint.trim() : '';
 
       if (endpoint) {
         if (submitBtn) submitBtn.disabled = true;
@@ -2074,6 +2317,11 @@
   initHeroContourField();
   renderFilterTabs();
   renderProjectsGrid(false);
+  if (!document.getElementById('bento-grid')) {
+    refreshProceduralCanvases();
+    observeRevealCards(false);
+  }
+  renderLabSection();
   initRepulsionField();
   renderAndInitServicesAccordion();
   initModals();

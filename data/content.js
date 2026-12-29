@@ -2,15 +2,19 @@
  * FILE: data/content.js
  * PROJECT: Ranit Karmakar — Graphic Designer & AI-Driven Creative Portfolio
  * DESCRIPTION:
- *   Single source of truth for portfolio identity, services, featured projects,
- *   showreel chapters, and contact/social settings.
+ *   Single source of truth for portfolio identity, verbatim Google reviews,
+ *   showreel chapters, structured project case studies (overview, objectives,
+ *   process, deliverables, outcomes), AI & Development Lab experiments,
+ *   core services, and contact/social settings.
  *
  * HOW TO UPDATE YOUR PORTFOLIO:
- *   1. Swap real client case studies and verified metrics inside `projects`.
- *   2. To replace a procedural artwork with a real image/thumbnail, paste a
- *      relative path (e.g. "assets/poster-01.webp") or URL into `mediaImage`.
- *   3. To receive Project Brief submissions directly without opening an email
- *      client, paste your Formspree or Web3Forms URL into `contact.formEndpoint`.
+ *   1. Edit or add projects inside `projects` (and re-sync `work/<id>.html`
+ *      when adding new dedicated pages).
+ *   2. Paste a relative image path (e.g. "assets/project-01.webp") into
+ *      `mediaImage` to swap a procedural Swiss-grid canvas with real artwork.
+ *   3. Add new web apps, scripts, or AI workflows inside `labProjects`.
+ *   4. Paste a Formspree or Web3Forms URL into `contact.formEndpoint` for
+ *      direct form submissions.
  * ============================================================================ */
 
 window.PORTFOLIO_CONTENT = {
@@ -26,6 +30,7 @@ window.PORTFOLIO_CONTENT = {
     coordinates: '22.5726° N, 88.3639° E',
     availability: 'Open to Remote Projects',
     email: 'ranitkarmakar69@gmail.com',
+    siteUrl: 'https://alexxxx91.github.io/WEB-DEV-1/',
     heroStatement:
       'Graphic designer and AI-driven creative professional based in Kolkata—combining brand & presentation design, video production, AI-assisted visual workflows, and emerging web development for brands and businesses.',
     highlights: [
@@ -112,10 +117,9 @@ window.PORTFOLIO_CONTENT = {
   ],
 
   /* --------------------------------------------------------------------------
-   * FEATURED PROJECTS & CAPABILITY STUDIES
-   * Note: Unverified placeholder statistics have been removed so all copy
-   * stays strictly factual until specific client case-study assets and metrics
-   * are added in Phase 2.
+   * FEATURED PROJECTS & STRUCTURED CASE STUDIES
+   * Each entry powers both the homepage quick-view inspector modal and its
+   * dedicated indexable page under `work/<id>.html`.
    * -------------------------------------------------------------------------- */
   projects: [
     {
@@ -123,8 +127,10 @@ window.PORTFOLIO_CONTENT = {
       index: '01',
       category: 'graphic-design',
       categoryLabel: 'Graphic Design',
+      projectType: 'Client Deliverable Practice',
       year: '2026',
       layout: 'wide',
+      detailUrl: 'work/monochrome-identity.html',
       title: 'Brand Collateral, Presentations & Print Design',
       excerpt:
         'Brand-aligned PowerPoint presentations, custom print and invitation collateral, and structured social graphics designed for clear business communication.',
@@ -133,12 +139,44 @@ window.PORTFOLIO_CONTENT = {
       visualKind: 'graphic-identity',
       tags: ['Presentation Design', 'Brand Collateral', 'Print & Invites'],
       caseStudy: {
+        overview:
+          'Graphic design work centered on structured business presentations, custom invitation and print cards, and cohesive brand graphics built to communicate clearly across meetings, events, and digital channels.',
         summary:
-          'Graphic design work centered on structured presentation decks, custom event and invitation cards, and cohesive brand graphics across print and digital channels.',
+          'Graphic design work centered on structured business presentations, custom invitation and print cards, and cohesive brand graphics built to communicate clearly across meetings, events, and digital channels.',
         challenge:
-          'Translate business ideas and event details into clean, professional layouts that stay faithful to an existing brand identity while remaining easy for audiences to scan.',
+          'Translate dense business points and event details into clean, professional layouts that stay faithful to an existing brand identity while remaining effortless for audiences to scan.',
         approach:
-          'Applied clear typographic hierarchy, grid-aligned slide and print layouts, and reusable visual templates tailored to each brief and deadline.',
+          'Applied disciplined typographic hierarchy, 12-column slide and print alignment, and reusable layout masters tailored to each brief and deadline.',
+        objectives: [
+          'Align slide decks, print cards, and digital graphics with the client’s established brand tone and palette.',
+          'Clarify complex talking points through disciplined visual hierarchy, spacing, and focal contrast.',
+          'Deliver clean, editable source files and print-ready exports on schedule.',
+        ],
+        process: [
+          {
+            phase: '01. Brief & Content Structuring',
+            detail:
+              'Review key messages, audience context, brand references, and format constraints before sketching slide or print hierarchy.',
+          },
+          {
+            phase: '02. Grid & Visual System',
+            detail:
+              'Establish consistent margins, type scales, and color accents so multi-slide decks and print pieces read as one unified system.',
+          },
+          {
+            phase: '03. Refinement & Final Production',
+            detail:
+              'Polish alignment, visual pacing, and export specs across editable PowerPoint/design masters and high-resolution print or web files.',
+          },
+        ],
+        deliverables: [
+          'Brand-Aligned PowerPoint & Pitch Presentations',
+          'Custom Event & Invitation Card Designs',
+          'Print-Ready Posters & Marketing Collateral',
+          'Cohesive Social Media Announcement Graphics',
+        ],
+        outcomeSummary:
+          'Produces clear, brand-consistent presentation and print assets that help businesses and individuals communicate ideas professionally without visual clutter.',
         outcomes: [
           { label: 'Core Deliverables', value: 'Decks & Print' },
           { label: 'Design Focus', value: 'Brand Clarity' },
@@ -151,8 +189,10 @@ window.PORTFOLIO_CONTENT = {
       index: '02',
       category: 'video-production',
       categoryLabel: 'Video Production',
+      projectType: 'Client Deliverable Practice',
       year: '2026',
       layout: 'compact',
+      detailUrl: 'work/kinetic-commercial-reel.html',
       title: 'Digital Presence Photo & Video Content',
       excerpt:
         'Edited photo and short-form video visuals produced to refresh brand listings, social feeds, and local business digital presence.',
@@ -161,12 +201,44 @@ window.PORTFOLIO_CONTENT = {
       visualKind: 'video-reel',
       tags: ['Video Editing', 'Visual Refresh', 'Google Business'],
       caseStudy: {
+        overview:
+          'Edited photo and short-form video content paired with updated Google Business and social visuals to give businesses a cleaner, more trustworthy online presence.',
         summary:
-          'Edited photo and video content paired with updated Google Business and social visuals to give businesses a cleaner, more credible online presence.',
+          'Edited photo and short-form video content paired with updated Google Business and social visuals to give businesses a cleaner, more trustworthy online presence.',
         challenge:
-          'Present real business services clearly across search listings and short-form social feeds where outdated or inconsistent visuals weaken trust.',
+          'Present real business spaces and services clearly across search listings and short-form social feeds where inconsistent lighting or unedited clips weaken first impressions.',
         approach:
-          'Combined clean video cuts, color-balanced photography edits, legible on-screen callouts, and platform-ready aspect ratios for web and mobile viewing.',
+          'Combined clean timeline cuts, color-balanced photo finishing, legible on-screen callouts, and platform-ready aspect ratios for web and mobile.',
+        objectives: [
+          'Refresh outdated digital listings with cohesive, accurately graded photo and video assets.',
+          'Pace short-form video edits so key service details register immediately on mobile screens.',
+          'Maintain visual consistency between Google Business profiles, web pages, and social feeds.',
+        ],
+        process: [
+          {
+            phase: '01. Footage & Asset Audit',
+            detail:
+              'Select the strongest raw clips and photographs, mapping out core service highlights needed for search listings and social posts.',
+          },
+          {
+            phase: '02. Rhythm, Color & Callouts',
+            detail:
+              'Cut tight timelines, balance exposure and color consistency across stills and video, and add restrained typographic callouts.',
+          },
+          {
+            phase: '03. Multi-Platform Delivery',
+            detail:
+              'Export optimized widescreen (16:9), vertical (9:16), and listing-ready visual packages for immediate publishing.',
+          },
+        ],
+        deliverables: [
+          'Edited Short-Form Promotional & Social Videos',
+          'Color-Corrected Business & Service Photography',
+          'Google Business Profile Visual Refresh Assets',
+          'Multi-Aspect Exports (16:9, 9:16, 1:1)',
+        ],
+        outcomeSummary:
+          'Equips businesses with cohesive, high-clarity photo and video visuals that strengthen credibility across Google Business listings and social channels.',
         outcomes: [
           { label: 'Channels', value: 'Web & Listings' },
           { label: 'Formats', value: '16:9 / 9:16' },
@@ -179,8 +251,10 @@ window.PORTFOLIO_CONTENT = {
       index: '03',
       category: 'ai-visuals',
       categoryLabel: 'AI Visuals',
+      projectType: 'Concept & Workflow Study',
       year: '2026',
       layout: 'compact',
+      detailUrl: 'work/neo-calcutta-ai.html',
       title: 'Neo-Calcutta — AI Architectural Concept Study',
       excerpt:
         'Self-directed AI concept art and hybrid compositing study exploring Kolkata architectural atmospheres with manual lighting and typographic finishing.',
@@ -189,12 +263,43 @@ window.PORTFOLIO_CONTENT = {
       visualKind: 'ai-campaign',
       tags: ['Concept Study', 'AI Visual Workflow', 'Art Direction'],
       caseStudy: {
+        overview:
+          'A self-directed art-direction study combining controlled generative image passes with manual retouching, color grading, and editorial poster typography.',
         summary:
-          'An exploratory visual study combining controlled generative image passes with manual retouching, color grading, and editorial poster typography.',
+          'A self-directed art-direction study combining controlled generative image passes with manual retouching, color grading, and editorial poster typography.',
         challenge:
-          'Avoid inconsistent one-prompt AI outputs by maintaining unified lighting, perspective, and palette discipline across a multi-frame visual series.',
+          'Avoid inconsistent one-prompt AI outputs by maintaining unified lighting, architectural perspective, and palette discipline across a multi-frame series.',
         approach:
-          'Built structured reference boards, iterative style-consistent generation passes, manual Photoshop compositing, and grid-based typographic framing.',
+          'Built structured reference boards, iterative style-locked generation passes, manual compositing, and Swiss-inspired typographic framing.',
+        objectives: [
+          'Establish repeatable lighting, lens, and color consistency across multiple generative concept frames.',
+          'Eliminate generative artifacts through manual retouching, masking, and tonal finishing.',
+          'Integrate editorial poster typography so frames read as designed campaign visuals rather than raw AI renders.',
+        ],
+        process: [
+          {
+            phase: '01. Reference & Mood Conditioning',
+            detail:
+              'Curate architectural moodboards, lighting direction, and color constraints before running initial concept generations.',
+          },
+          {
+            phase: '02. Controlled Iterative Passes',
+            detail:
+              'Refine composition, depth, and structural coherence through guided image-to-image and regional refinement passes.',
+          },
+          {
+            phase: '03. Manual Compositing & Type',
+            detail:
+              'Composite clean details, unify color grading and fine grain, and pair with structured editorial poster typography.',
+          },
+        ],
+        deliverables: [
+          'Art-Directed Concept Visual Series',
+          'Style-Consistent Reference & Prompt Framework',
+          'Retouched High-Resolution Editorial Posters',
+        ],
+        outcomeSummary:
+          'Demonstrates a repeatable hybrid workflow where generative tools accelerate concept exploration while human art direction governs the final composition.',
         outcomes: [
           { label: 'Project Type', value: 'Concept Study' },
           { label: 'Consistency', value: 'Style-Locked' },
@@ -207,8 +312,10 @@ window.PORTFOLIO_CONTENT = {
       index: '04',
       category: 'graphic-design',
       categoryLabel: 'Graphic Design',
+      projectType: 'Design System Practice',
       year: '2025',
       layout: 'wide',
+      detailUrl: 'work/creator-thumbnail-system.html',
       title: 'Creator Thumbnail & Social Template System',
       excerpt:
         'Repeatable YouTube thumbnail layouts, social carousel frames, and channel graphics built for fast legibility on small mobile screens.',
@@ -217,12 +324,43 @@ window.PORTFOLIO_CONTENT = {
       visualKind: 'graphic-thumbnails',
       tags: ['Thumbnails', 'Social Media Graphics', 'Visual Hierarchy'],
       caseStudy: {
+        overview:
+          'A modular visual packaging system pairing clear subject cutouts, concise headline lockups, and repeatable social templates for creators and brands.',
         summary:
-          'A modular visual packaging system pairing clear subject cutouts, concise headline lockups, and repeatable social templates for digital creators and brands.',
+          'A modular visual packaging system pairing clear subject cutouts, concise headline lockups, and repeatable social templates for creators and brands.',
         challenge:
-          'Maintain immediate readability in crowded mobile feeds without relying on cluttered layouts, while keeping recurring uploads visually consistent.',
+          'Maintain immediate readability in crowded mobile feeds without relying on cluttered clickbait layouts, while keeping recurring uploads recognizable.',
         approach:
-          'Checked focal contrast at small feed sizes, limited text to short high-contrast hooks, and structured editable template files for recurring publishing.',
+          'Checked focal contrast at small mobile preview sizes, limited copy to short high-contrast hooks, and structured layered template masters.',
+        objectives: [
+          'Ensure subject focal points and three-word hooks remain legible at mobile feed thumbnail scale.',
+          'Create a consistent channel signature across video thumbnails, community posts, and social carousels.',
+          'Organize clean layered source files so recurring episodes can be packaged without starting from scratch.',
+        ],
+        process: [
+          {
+            phase: '01. Feed & Legibility Review',
+            detail:
+              'Evaluate contrast, type weight, and subject separation against dark and light mobile feed interfaces.',
+          },
+          {
+            phase: '02. Focal & Type Lockups',
+            detail:
+              'Design rule-of-thirds subject framing, crisp rim/depth separation, and disciplined headline lockups.',
+          },
+          {
+            phase: '03. Reusable Template Kit',
+            detail:
+              'Package organized master templates with clear layer groups for rapid recurring episode and social rollout.',
+          },
+        ],
+        deliverables: [
+          'YouTube Thumbnail Master Layouts',
+          'Social Media Carousel & Post Templates',
+          'Channel Banner & Visual Consistency Guide',
+        ],
+        outcomeSummary:
+          'Provides creators and social channels with a clean, repeatable packaging system that prioritizes instant mobile legibility and cohesive branding.',
         outcomes: [
           { label: 'Readability', value: 'Mobile-First' },
           { label: 'System Type', value: 'Editable Kit' },
@@ -235,8 +373,10 @@ window.PORTFOLIO_CONTENT = {
       index: '05',
       category: 'video-production',
       categoryLabel: 'Video Production',
+      projectType: 'Motion & Editing Practice',
       year: '2025',
       layout: 'wide',
+      detailUrl: 'work/product-launch-film.html',
       title: 'Short-Form Promotional Edit & Motion Titles',
       excerpt:
         'Paced promotional video editing with custom animated title cards, clean UI/text callouts, and audio-synced transitions.',
@@ -245,12 +385,43 @@ window.PORTFOLIO_CONTENT = {
       visualKind: 'video-film',
       tags: ['Promo Editing', 'Motion Graphics', 'Title Design'],
       caseStudy: {
+        overview:
+          'A short-form promotional editing and motion-title workflow focused on crisp pacing, legible typographic supers, and clean multi-platform delivery.',
         summary:
-          'A short-form promotional edit and motion-title workflow focused on clear pacing, legible typographic supers, and clean multi-platform exports.',
+          'A short-form promotional editing and motion-title workflow focused on crisp pacing, legible typographic supers, and clean multi-platform delivery.',
         challenge:
-          'Communicate key product or event details concisely within a short runtime without distracting viewers with heavy stock transitions.',
+          'Communicate key product, service, or event details concisely within a short runtime without distracting viewers with heavy stock transitions.',
         approach:
-          'Structured audio-led edit timelines, custom geometric motion graphics, restrained color treatment, and web-ready master exports.',
+          'Structured audio-led timelines, custom geometric motion title cards, restrained color contrast, and web-ready master exports.',
+        objectives: [
+          'Anchor viewer attention in the opening seconds using clean visual rhythm and purposeful audio cues.',
+          'Present key feature or event callouts with crisp, brand-matched animated typography.',
+          'Deliver clean horizontal and vertical cutdowns ready for web embeds and social feeds.',
+        ],
+        process: [
+          {
+            phase: '01. Storyboard & Audio Beat Map',
+            detail:
+              'Outline the narrative arc and lock audio cues first so every visual cut and title entrance lands purposefully.',
+          },
+          {
+            phase: '02. Motion Titles & Callouts',
+            detail:
+              'Build custom typographic supers, lower thirds, and clean geometric transitions matched to the brand palette.',
+          },
+          {
+            phase: '03. Color Polish & Mastering',
+            detail:
+              'Balance tonal contrast, check mobile text safe-zones, and render clean web and social master files.',
+          },
+        ],
+        deliverables: [
+          'Widescreen Promotional Hero Edit',
+          'Custom Animated Title & Callout Graphics',
+          'Vertical Social Cutdowns (Reels / Shorts)',
+        ],
+        outcomeSummary:
+          'Delivers tightly paced promotional edits where motion typography and sound-synced cuts clarify the message rather than competing with it.',
         outcomes: [
           { label: 'Focus', value: 'Pacing & Titles' },
           { label: 'Aspect Ratios', value: 'Horizontal + Vertical' },
@@ -263,8 +434,10 @@ window.PORTFOLIO_CONTENT = {
       index: '06',
       category: 'ai-visuals',
       categoryLabel: 'AI Visuals',
+      projectType: 'Workflow Study',
       year: '2026',
       layout: 'compact',
+      detailUrl: 'work/hybrid-ai-lookbook.html',
       title: 'Hybrid AI Art Direction & Editorial Workflow',
       excerpt:
         'Workflow study pairing AI-generated visual concepts with manual color matching, retouching, and graphic layout systems for campaign pre-visualization.',
@@ -273,18 +446,110 @@ window.PORTFOLIO_CONTENT = {
       visualKind: 'ai-editorial',
       tags: ['AI Workflow', 'Pre-Visualization', 'Editorial Layout'],
       caseStudy: {
+        overview:
+          'A creative workflow study showing how generative concept exploration integrates with human art direction, retouching, and structured graphic layout.',
         summary:
-          'A creative workflow study demonstrating how generative concept exploration integrates with human art direction, retouching, and structured graphic layout.',
+          'A creative workflow study showing how generative concept exploration integrates with human art direction, retouching, and structured graphic layout.',
         challenge:
-          'Turn raw generative concepts into usable, brand-consistent campaign moodboards and layouts that retain human typographic and compositional control.',
+          'Turn raw generative concepts into usable, brand-consistent campaign moodboards and editorial layouts that preserve human typographic rigor.',
         approach:
-          'Paired prompt-guided visual exploration with manual color matching, subtle texture alignment, and clean editorial grid composition.',
+          'Paired prompt-guided visual exploration with manual color matching, subtle texture alignment, and grid-locked layout composition.',
+        objectives: [
+          'Bridge rapid AI concept generation with structured graphic design grids and real typography.',
+          'Unify disparate concept frames under one controlled color grade and tonal mood.',
+          'Prepare layered visual assets suitable for static layouts or downstream motion adaptation.',
+        ],
+        process: [
+          {
+            phase: '01. Visual Direction & Palette Lock',
+            detail:
+              'Define target mood, framing ratios, and color palette rules prior to generating concept variations.',
+          },
+          {
+            phase: '02. Curated Selection & Retouching',
+            detail:
+              'Filter raw generations strictly, correcting anatomy, edges, lighting, and tonal balance by hand.',
+          },
+          {
+            phase: '03. Editorial Grid Integration',
+            detail:
+              'Bring finished stills into structured poster and digital campaign layouts with deliberate typographic hierarchy.',
+          },
+        ],
+        deliverables: [
+          'Campaign Pre-Visualization Key Visuals',
+          'Color-Matched Editorial Lookbook Layouts',
+          'Layered Stills Ready for Graphic & Motion Use',
+        ],
+        outcomeSummary:
+          'Illustrates a practical, designer-led approach to AI tools—treating generative passes as raw material shaped by manual retouching and editorial typography.',
         outcomes: [
           { label: 'Project Type', value: 'Workflow Study' },
           { label: 'Control', value: 'Human-Directed' },
           { label: 'Application', value: 'Concept to Layout' },
         ],
       },
+    },
+  ],
+
+  /* --------------------------------------------------------------------------
+   * AI & DEVELOPMENT LAB (Experimental Web Builds, AI Workflows & Automation)
+   * Strictly documents real, verifiable builds and workflows in active use.
+   * -------------------------------------------------------------------------- */
+  labProjects: [
+    {
+      id: 'portfolio-case-study-engine',
+      index: 'LAB 01',
+      category: 'Web Development • Frontend Architecture',
+      status: 'LIVE ON GITHUB',
+      title: 'Zero-Framework Portfolio & Case-Study Engine',
+      summary:
+        'Custom dark-mode portfolio and static case-study system built with semantic HTML5, modular CSS custom properties, real-time 2D canvas choreography, and a centralized data store.',
+      highlights: [
+        'Data-driven rendering from a single data/content.js source of truth',
+        'Viewport-gated 2D canvas animations with reduced-motion & hidden-tab pausing',
+        'Indexable static case-study pages, JSON-LD schema, and GitHub Pages CI deployment',
+      ],
+      stack: ['Semantic HTML5', 'CSS Custom Properties', 'Vanilla JS', 'Canvas 2D', 'GitHub Pages'],
+      href: 'https://github.com/ALExxXX91/WEB-DEV-1',
+      external: true,
+      ctaLabel: 'View Repository ↗',
+    },
+    {
+      id: 'structured-brief-formatter',
+      index: 'LAB 02',
+      category: 'Workflow Automation • Client Intake',
+      status: 'ACTIVE ON SITE',
+      title: 'Client Project Brief Formatter & Dispatch Tool',
+      summary:
+        'Zero-backend client intake workflow embedded on this site that validates service scope, budget, and timeline inputs and compiles a structured creative brief ready for email or clipboard copy.',
+      highlights: [
+        'Context-aware service pre-selection when launched from any project case study',
+        'Instant structured brief preview with one-click mailto and Clipboard API handoff',
+        'Optional webhook endpoint support (Formspree / Web3Forms) without external SDKs',
+      ],
+      stack: ['Vanilla JS', 'Form Validation', 'Clipboard API', 'Workflow UX'],
+      href: '#contact',
+      external: false,
+      ctaLabel: 'Test Brief Tool ↓',
+    },
+    {
+      id: 'hybrid-ai-visual-pipeline',
+      index: 'LAB 03',
+      category: 'AI Creative Workflow • Art Direction',
+      status: 'ACTIVE WORKFLOW',
+      title: 'Style-Locked Generative + Manual Design Pipeline',
+      summary:
+        'Multi-stage creative pipeline combining reference-locked AI concept exploration with manual compositing, color grading, and Swiss grid typography for consistent visual outputs.',
+      highlights: [
+        'Reference & lighting conditioning to maintain visual continuity across frames',
+        'Manual Photoshop retouching and tonal matching to eliminate raw AI artifacts',
+        'Structured handoff into print posters, social templates, and motion sequences',
+      ],
+      stack: ['Prompt Conditioning', 'Reference Locking', 'Manual Compositing', 'Editorial Grid'],
+      href: 'work/neo-calcutta-ai.html',
+      external: false,
+      ctaLabel: 'Read Workflow Study →',
     },
   ],
 
