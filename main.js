@@ -3,20 +3,20 @@
  * PROJECT: Ranit Karmakar — Graphic Designer & AI-Driven Creative Portfolio
  * DESCRIPTION:
  *   Zero-dependency vanilla JS powering data-driven portfolio rendering from
- *   data/content.js, mouse-responsive atmospheric global background (CSS
- *   custom-property rAF inertia spotlight & parallax), hero topographic
- *   wireframe contour visual, category filter tabs with WAI-ARIA roving
- *   tabindex, AI & Development Lab renderer, structured Case Study Inspector
- *   modal with focus trapping, live Kolkata IST clock, working Project Brief
- *   form, and procedural Swiss-grid canvases with off-screen & hidden-tab
- *   pausing.
+ *   data/content.js, site-wide quantized lime wireframe grid trail backdrop
+ *   (24-col architectural grid with crisp #D4FF3F stroke-only pointer trails
+ *   and idle auto-sleep), hero topographic wireframe contour visual, category
+ *   filter tabs with WAI-ARIA roving tabindex, AI & Development Lab renderer,
+ *   structured Case Study Inspector modal with focus trapping, live Kolkata
+ *   IST clock, working Project Brief form, and procedural Swiss-grid canvases
+ *   with off-screen & hidden-tab pausing.
  *
  * SYSTEMS:
  *   01. Content Hydration & Live IST Clock (Asia/Kolkata)
  *   02. Scroll-Aware Navigation, Mobile Drawer & Focus Trapping
  *   03. Floating Cursor-Replacement Pill (Exponential rAF Lerp, alpha = 0.09)
  *   04. Scroll Clip-Path Reveals (IntersectionObserver + Zero-Churn Fallback)
- *   05. Mouse-Responsive Atmospheric Backdrop, Hero Grid & Contour Wireframe
+ *   05. Quantized Lime Wireframe Grid Backdrop & Hero Contour Wireframe
  *   06. Procedural Showreel & Category-Tailored Project Canvases
  *   07. Dynamic Category Filter Tabs, Bento Grid & AI/Dev Lab Renderer
  *   08. Proximity Glyph Repulsion Field & Dynamic Services Accordion
@@ -418,8 +418,9 @@
   );
 
   /* ==========================================================================
-   * 05. MOUSE-RESPONSIVE ATMOSPHERIC BACKDROP, HERO GRID & CONTOUR WIREFRAME
-   *     Pure CSS custom-property rAF inertia; auto-sleeps when settled/hidden!
+   * 05. QUANTIZED LIME WIREFRAME GRID BACKDROP & HERO CONTOUR WIREFRAME
+   *     Dash-inspired stroke-only architectural grid trail matched to #D4FF3F;
+   *     auto-sleeps when no cells are active, pauses when tab is hidden.
    * ========================================================================== */
   const ambientPointer = {
     targetX: -9999,
@@ -445,46 +446,131 @@
   }
 
   function initAmbientBackground() {
-    const backdrop = document.getElementById('ambient-backdrop');
-    if (!backdrop) return;
+    const canvas = document.getElementById('ambient-grid-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
-    if (!isFinePointer) {
-      backdrop.classList.add('ambient-backdrop--touch');
-      return;
-    }
-
-    let vw = window.innerWidth || document.documentElement.clientWidth || 1280;
-    let vh = window.innerHeight || document.documentElement.clientHeight || 800;
-    let parallaxX = 0;
-    let parallaxY = 0;
-    let topoScale = 1;
-    let spotlightScale = 1;
+    let vw = 0;
+    let vh = 0;
+    let cellSize = 60;
+    let cols = 24;
+    let rows = 15;
     let hasMoved = false;
+    let lastCol = -1;
+    let lastRow = -1;
     let rafId = null;
     let lastTs = 0;
+    let touchTimerId = null;
 
-    const resetVars = () => {
-      ambientPointer.active = false;
-      ambientPointer.strength = 0;
-      parallaxX = 0;
-      parallaxY = 0;
-      topoScale = 1;
-      spotlightScale = 1;
-      backdrop.style.setProperty('--bg-cursor-alpha', '0');
-      backdrop.style.setProperty('--bg-parallax-x', '0px');
-      backdrop.style.setProperty('--bg-parallax-y', '0px');
-      backdrop.style.setProperty('--bg-topo-scale', '1');
-      backdrop.style.setProperty('--bg-spotlight-scale', '1');
+    // Active illuminated cells: key -> { col, row, startedAt, duration, peak }
+    const activeCells = new Map();
+
+    // Organic Tetris-like neighbor offsets (Dash-style connected wireframe cluster)
+    const clusterPatterns = [
+      [
+        [1, 0, 0.74, 960],
+        [0, -1, 0.68, 1080],
+        [1, -1, 0.58, 900],
+      ],
+      [
+        [-1, 0, 0.72, 980],
+        [0, 1, 0.7, 1100],
+        [1, 0, 0.56, 880],
+      ],
+      [
+        [0, -1, 0.76, 1040],
+        [-1, -1, 0.6, 920],
+        [0, 1, 0.64, 960],
+      ],
+      [
+        [1, 0, 0.74, 1020],
+        [0, 1, 0.68, 940],
+        [-1, 0, 0.56, 880],
+      ],
+    ];
+
+    const keyFor = (col, row) => row * 2048 + col;
+
+    const drawBaseGrid = () => {
+      ctx.clearRect(0, 0, vw, vh);
+      if (!vw || !vh) return;
+
+      ctx.strokeStyle = 'rgba(244, 244, 246, 0.032)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+
+      for (let c = 1; c < cols; c++) {
+        const x = Math.round(c * cellSize) + 0.5;
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, vh);
+      }
+
+      for (let r = 1; r < rows; r++) {
+        const y = Math.round(r * cellSize) + 0.5;
+        ctx.moveTo(0, y);
+        ctx.lineTo(vw, y);
+      }
+
+      ctx.stroke();
     };
 
-    const applyVars = () => {
-      backdrop.style.setProperty('--bg-cursor-x', `${ambientPointer.x.toFixed(1)}px`);
-      backdrop.style.setProperty('--bg-cursor-y', `${ambientPointer.y.toFixed(1)}px`);
-      backdrop.style.setProperty('--bg-cursor-alpha', ambientPointer.strength.toFixed(3));
-      backdrop.style.setProperty('--bg-parallax-x', `${parallaxX.toFixed(2)}px`);
-      backdrop.style.setProperty('--bg-parallax-y', `${parallaxY.toFixed(2)}px`);
-      backdrop.style.setProperty('--bg-topo-scale', topoScale.toFixed(4));
-      backdrop.style.setProperty('--bg-spotlight-scale', spotlightScale.toFixed(4));
+    const igniteCell = (col, row, now, peak, duration) => {
+      if (col < 0 || col >= cols || row < 0 || row >= rows) return;
+      const key = keyFor(col, row);
+      const existing = activeCells.get(key);
+      let nextPeak = peak;
+      if (existing) {
+        const elapsed = (now - existing.startedAt) / existing.duration;
+        const currentAlpha = elapsed < 1 ? existing.peak * Math.pow(1 - elapsed, 2.15) : 0;
+        nextPeak = Math.max(currentAlpha, peak);
+      }
+      activeCells.set(key, {
+        col,
+        row,
+        startedAt: now,
+        duration,
+        peak: nextPeak,
+      });
+    };
+
+    const igniteCluster = (col, row, now, basePeak = 1, durationScale = 1) => {
+      igniteCell(col, row, now, basePeak, 1020 * durationScale);
+      const hash = Math.abs(col * 31 + row * 17) % clusterPatterns.length;
+      const pattern = clusterPatterns[hash];
+      for (let i = 0; i < pattern.length; i++) {
+        const [dc, dr, weight, dur] = pattern[i];
+        igniteCell(col + dc, row + dr, now, basePeak * weight, dur * durationScale);
+      }
+    };
+
+    const drawFrame = (now) => {
+      drawBaseGrid();
+
+      if (!activeCells.size) return;
+
+      ctx.lineWidth = 1;
+      activeCells.forEach((cell, key) => {
+        const t = (now - cell.startedAt) / cell.duration;
+        if (t >= 1) {
+          activeCells.delete(key);
+          return;
+        }
+        const decay = Math.pow(1 - Math.max(0, t), 2.15);
+        const alpha = cell.peak * decay * 0.44;
+        if (alpha < 0.004) {
+          activeCells.delete(key);
+          return;
+        }
+
+        const x0 = Math.round(cell.col * cellSize);
+        const y0 = Math.round(cell.row * cellSize);
+        const x1 = Math.round((cell.col + 1) * cellSize);
+        const y1 = Math.round((cell.row + 1) * cellSize);
+
+        ctx.strokeStyle = `rgba(212, 255, 63, ${alpha.toFixed(3)})`;
+        ctx.strokeRect(x0 + 0.5, y0 + 0.5, x1 - x0, y1 - y0);
+      });
     };
 
     const stopLoop = () => {
@@ -505,49 +591,36 @@
       const dt = lastTs ? Math.min((now - lastTs) * 0.001, 0.05) : 0.016;
       lastTs = now;
 
+      // Keep shared ambientPointer smoothed for #hero-contour-canvas
       const posAlpha = 1 - Math.exp(-5.5 * dt);
-      const paraAlpha = 1 - Math.exp(-3.4 * dt);
       const targetStrength = ambientPointer.active ? 1 : 0;
       const strAlpha = 1 - Math.exp(-(ambientPointer.active ? 4.5 : 2.2) * dt);
 
-      ambientPointer.x += (ambientPointer.targetX - ambientPointer.x) * posAlpha;
-      ambientPointer.y += (ambientPointer.targetY - ambientPointer.y) * posAlpha;
-      ambientPointer.strength += (targetStrength - ambientPointer.strength) * strAlpha;
+      if (hasMoved) {
+        ambientPointer.x += (ambientPointer.targetX - ambientPointer.x) * posAlpha;
+        ambientPointer.y += (ambientPointer.targetY - ambientPointer.y) * posAlpha;
+        ambientPointer.strength += (targetStrength - ambientPointer.strength) * strAlpha;
+      }
 
-      const nx = Math.max(-1, Math.min(1, (ambientPointer.x / Math.max(vw, 1) - 0.5) * 2));
-      const ny = Math.max(-1, Math.min(1, (ambientPointer.y / Math.max(vh, 1) - 0.5) * 2));
-      const targetPx = nx * 14 * ambientPointer.strength;
-      const targetPy = ny * 10 * ambientPointer.strength;
+      drawFrame(now);
 
-      parallaxX += (targetPx - parallaxX) * paraAlpha;
-      parallaxY += (targetPy - parallaxY) * paraAlpha;
+      const pointerSettled =
+        !hasMoved ||
+        (Math.abs(ambientPointer.targetX - ambientPointer.x) < 0.2 &&
+          Math.abs(ambientPointer.targetY - ambientPointer.y) < 0.2 &&
+          Math.abs(targetStrength - ambientPointer.strength) < 0.003);
 
-      const radialDist = Math.min(1, Math.hypot(nx, ny) * 0.72);
-      topoScale = 1 + 0.012 * radialDist * ambientPointer.strength;
-      spotlightScale = 0.94 + 0.09 * ambientPointer.strength;
-
-      const settled =
-        Math.abs(ambientPointer.targetX - ambientPointer.x) < 0.15 &&
-        Math.abs(ambientPointer.targetY - ambientPointer.y) < 0.15 &&
-        Math.abs(targetStrength - ambientPointer.strength) < 0.002 &&
-        Math.abs(targetPx - parallaxX) < 0.08 &&
-        Math.abs(targetPy - parallaxY) < 0.08;
-
-      if (settled) {
-        ambientPointer.x = ambientPointer.targetX;
-        ambientPointer.y = ambientPointer.targetY;
-        ambientPointer.strength = targetStrength;
-        parallaxX = targetPx;
-        parallaxY = targetPy;
-        topoScale = 1 + 0.012 * radialDist * targetStrength;
-        spotlightScale = 0.94 + 0.09 * targetStrength;
-        applyVars();
+      if (activeCells.size === 0 && pointerSettled) {
+        if (hasMoved) {
+          ambientPointer.x = ambientPointer.targetX;
+          ambientPointer.y = ambientPointer.targetY;
+          ambientPointer.strength = targetStrength;
+        }
         rafId = null;
         lastTs = 0;
         return;
       }
 
-      applyVars();
       rafId = requestAnimationFrame(tick);
     };
 
@@ -557,45 +630,107 @@
       rafId = requestAnimationFrame(tick);
     };
 
-    window.addEventListener(
-      'pointermove',
-      (e) => {
-        if (prefersReducedMotion || e.pointerType === 'touch') return;
-        ambientPointer.targetX = e.clientX;
-        ambientPointer.targetY = e.clientY;
-        if (!hasMoved || (!ambientPointer.active && ambientPointer.strength < 0.02)) {
-          ambientPointer.x = e.clientX;
-          ambientPointer.y = e.clientY;
-          hasMoved = true;
-        }
-        ambientPointer.active = true;
-        ensureRunning();
-      },
-      { passive: true }
-    );
+    const resize = () => {
+      vw = window.innerWidth || document.documentElement.clientWidth || 1280;
+      vh = window.innerHeight || document.documentElement.clientHeight || 800;
 
-    const deactivate = () => {
-      if (!hasMoved && ambientPointer.strength === 0) return;
-      ambientPointer.active = false;
-      ensureRunning();
+      const targetCols = vw >= 1200 ? 24 : vw >= 768 ? 16 : 8;
+      cellSize = vw / targetCols;
+      cols = Math.ceil(vw / cellSize);
+      rows = Math.ceil(vh / cellSize);
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(vw * dpr));
+      canvas.height = Math.max(1, Math.floor(vh * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      activeCells.clear();
+      lastCol = -1;
+      lastRow = -1;
+      drawBaseGrid();
     };
 
-    document.addEventListener('mouseleave', deactivate);
-    window.addEventListener('blur', deactivate);
+    const stopTouchAmbient = () => {
+      if (touchTimerId) {
+        clearInterval(touchTimerId);
+        touchTimerId = null;
+      }
+    };
 
-    window.addEventListener(
-      'resize',
-      () => {
-        vw = window.innerWidth || document.documentElement.clientWidth || 1280;
-        vh = window.innerHeight || document.documentElement.clientHeight || 800;
-      },
-      { passive: true }
-    );
+    const startTouchAmbient = () => {
+      if (isFinePointer || prefersReducedMotion || touchTimerId) return;
+      let pulseIndex = 0;
+      const triggerPulse = () => {
+        if (document.hidden || prefersReducedMotion || !cols || !rows) return;
+        const c = (pulseIndex * 5 + 2) % Math.max(cols - 1, 1);
+        const r = (pulseIndex * 3 + 2) % Math.max(rows - 1, 1);
+        pulseIndex += 1;
+        igniteCluster(c, r, performance.now(), 0.52, 1.35);
+        ensureRunning();
+      };
+      touchTimerId = setInterval(triggerPulse, 2600);
+    };
+
+    if (isFinePointer) {
+      window.addEventListener(
+        'pointermove',
+        (e) => {
+          if (prefersReducedMotion || e.pointerType === 'touch') return;
+          const now = performance.now();
+
+          ambientPointer.targetX = e.clientX;
+          ambientPointer.targetY = e.clientY;
+          if (!hasMoved || (!ambientPointer.active && ambientPointer.strength < 0.02)) {
+            ambientPointer.x = e.clientX;
+            ambientPointer.y = e.clientY;
+            hasMoved = true;
+          }
+          ambientPointer.active = true;
+
+          const col = Math.floor(e.clientX / cellSize);
+          const row = Math.floor(e.clientY / cellSize);
+
+          if (col !== lastCol || row !== lastRow) {
+            if (lastCol >= 0 && lastRow >= 0) {
+              const dc = col - lastCol;
+              const dr = row - lastRow;
+              const steps = Math.min(Math.max(Math.abs(dc), Math.abs(dr)), 12);
+              for (let s = 1; s <= steps; s++) {
+                const ic = Math.round(lastCol + (dc * s) / steps);
+                const ir = Math.round(lastRow + (dr * s) / steps);
+                const isFinal = s === steps;
+                igniteCluster(ic, ir, now, isFinal ? 1 : 0.78, isFinal ? 1 : 0.88);
+              }
+            } else {
+              igniteCluster(col, row, now, 1, 1);
+            }
+            lastCol = col;
+            lastRow = row;
+          }
+
+          ensureRunning();
+        },
+        { passive: true }
+      );
+
+      const deactivate = () => {
+        lastCol = -1;
+        lastRow = -1;
+        if (!hasMoved && ambientPointer.strength === 0) return;
+        ambientPointer.active = false;
+        ensureRunning();
+      };
+
+      document.addEventListener('mouseleave', deactivate);
+      window.addEventListener('blur', deactivate);
+    } else {
+      startTouchAmbient();
+    }
 
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         stopLoop();
-      } else if (hasMoved && !prefersReducedMotion) {
+      } else if (!prefersReducedMotion && (activeCells.size > 0 || hasMoved)) {
         ensureRunning();
       }
     });
@@ -604,59 +739,30 @@
       reducedMotionQuery.addEventListener('change', (e) => {
         if (e.matches) {
           stopLoop();
-          resetVars();
+          stopTouchAmbient();
+          activeCells.clear();
+          ambientPointer.active = false;
+          ambientPointer.strength = 0;
+          lastCol = -1;
+          lastRow = -1;
+          drawBaseGrid();
+        } else if (!isFinePointer) {
+          startTouchAmbient();
         }
       });
     }
+
+    window.addEventListener('resize', resize, { passive: true });
+    resize();
   }
 
   function initHeroField() {
+    // Retired duplicate hero-only static grid: #ambient-grid-canvas now provides
+    // a unified, crisp 24-column quantized hairline grid across all sections.
     const canvas = document.getElementById('hero-field');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let width = 0;
-    let height = 0;
-
-    const drawStaticGrid = () => {
-      ctx.clearRect(0, 0, width, height);
-      const step = width < 768 ? 48 : 64;
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.014)';
-      ctx.lineWidth = 1;
-
-      ctx.beginPath();
-      for (let x = step; x < width; x += step) {
-        ctx.moveTo(x + 0.5, 0);
-        ctx.lineTo(x + 0.5, height);
-      }
-      for (let y = step; y < height; y += step) {
-        ctx.moveTo(0, y + 0.5);
-        ctx.lineTo(width, y + 0.5);
-      }
-      ctx.stroke();
-
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.028)';
-      for (let x = step; x < width; x += step * 2) {
-        for (let y = step; y < height; y += step * 2) {
-          ctx.fillRect(x - 1, y - 1, 2, 2);
-        }
-      }
-    };
-
-    const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const rect = canvas.getBoundingClientRect();
-      width = rect.width;
-      height = rect.height;
-      canvas.width = Math.max(1, Math.floor(width * dpr));
-      canvas.height = Math.max(1, Math.floor(height * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawStaticGrid();
-    };
-
-    window.addEventListener('resize', resize);
-    resize();
+    if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
   }
 
   /* ==========================================================================

@@ -4,7 +4,7 @@
   PROJECT: Ranit Karmakar — Graphic Designer, Video Producer & AI Visual Designer
   DESCRIPTION:
     Semantic HTML5 flagship portfolio structured around a 4-stage journey:
-    00. Atmosphere (Fixed Mouse-Responsive Spotlight, Topographic Field & Film Grain)
+    00. Atmosphere (Fixed Quantized Lime Wireframe Grid Trail, Studio Wash & Grain)
     01. Orient (Floating Nav + Symmetric 3-Col Kinetic Hero + Portrait +Contour Field)
     02. Immediate Proof (16:9 Interactive Showreel Container)
     03. Deep Inspection (Filterable Asymmetric Bento Grid + Case Study Modal)
@@ -14,7 +14,7 @@
       Instrument Serif (Italic Accent)
     - styles.css: Zero-framework dark Swiss-grid CSS with custom properties
     - data/content.js: Editable single source of truth for projects & copy
-    - main.js: Dynamic rendering, mouse-responsive atmosphere, hero contour, filtering, IST clock
+    - main.js: Dynamic rendering, quantized grid trail, hero contour, filtering, IST clock
   =============================================================================
 -->
 <!DOCTYPE html>
@@ -121,16 +121,14 @@
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <!-- =========================================================================
-       MOUSE-RESPONSIVE ATMOSPHERIC BACKDROP (Behind All Content, Zero Pointer Blocking)
-       Pure CSS/SVG layered atmosphere: deep charcoal studio washes, dual seamless
-       topographic contour fields with subtle cursor parallax, diffused lime/charcoal
-       cursor spotlight with rAF inertia, and fine monochromatic 35mm film grain.
+       QUANTIZED WIREFRAME GRID BACKDROP (Behind All Content, Zero Pointer Blocking)
+       Site-wide architectural square grid with crisp #D4FF3F lime stroke-only
+       cell trail on pointer movement (~1s smooth decay, auto-sleeps when idle),
+       subtle studio wash, and fine monochromatic 35mm film grain.
        ========================================================================= -->
   <div class="ambient-backdrop" id="ambient-backdrop" aria-hidden="true">
     <div class="ambient-backdrop__light"></div>
-    <div class="ambient-backdrop__topo ambient-backdrop__topo--far"></div>
-    <div class="ambient-backdrop__topo ambient-backdrop__topo--near"></div>
-    <div class="ambient-backdrop__spotlight"></div>
+    <canvas id="ambient-grid-canvas" class="ambient-backdrop__grid"></canvas>
     <div class="ambient-backdrop__grain"></div>
   </div>
 
