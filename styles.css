@@ -1774,7 +1774,7 @@ body.is-ready .hero__colophon {
     justify-content: center;
     align-items: flex-start;
     align-self: center;
-    max-width: 31rem;
+    max-width: 32.5rem;
     padding-block: 1.25rem 1.75rem;
   }
 
@@ -1785,7 +1785,7 @@ body.is-ready .hero__colophon {
 
   .hero__headline {
     order: 0;
-    font-size: clamp(2.75rem, 3.85vw, 4.3rem);
+    font-size: clamp(2.05rem, 3.25vw, 3.85rem);
     margin-bottom: 1.35rem;
   }
 

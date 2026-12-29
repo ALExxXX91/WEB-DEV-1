@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://alexxxx91.github.io/WEB-DEV-1/sitemap.xml

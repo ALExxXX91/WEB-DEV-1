@@ -50,6 +50,11 @@
   function hydrateStaticProfile() {
     const { profile, showreel, contact } = CONTENT;
 
+    const navRoleEl = document.getElementById('site-nav-role');
+    if (navRoleEl && profile.roleLine) {
+      navRoleEl.textContent = profile.roleLine;
+    }
+
     const statementEl = document.getElementById('hero-statement');
     if (statementEl && profile.heroStatement) {
       statementEl.innerHTML = profile.heroStatement;
