@@ -1,26 +1,44 @@
 /* ============================================================================
  * FILE: data/content.js
- * PROJECT: Ranit Karmakar — Portfolio
+ * PROJECT: Ranit Karmakar — Creative Portfolio
  * DESCRIPTION:
- *   Single source of truth for portfolio identity, verbatim Google reviews,
- *   showreel slot, featured projects, services, and contact settings.
+ *   Single source of truth for portfolio identity, services, featured projects,
+ *   showreel chapters, and contact/social settings.
+ *
+ * HOW TO UPDATE YOUR PORTFOLIO:
+ *   1. Swap real project copy inside `projects` below.
+ *   2. To replace a procedural artwork with a real image/thumbnail, paste a
+ *      relative path (e.g. "assets/poster-01.webp") or URL into `mediaImage`.
+ *   3. To receive Project Brief submissions directly without opening an email
+ *      client, paste your Formspree or Web3Forms URL into `contact.formEndpoint`.
  * ============================================================================ */
 
 window.PORTFOLIO_CONTENT = {
   profile: {
     name: 'Ranit Karmakar',
     monogram: 'RK',
-    roleLine: 'Independent visual designer & video editor',
-    disciplines: ['Graphic design', 'Brand identity', 'Motion & video'],
+    shortBrand: 'RANIT',
+    expandedBrand: 'KARMAKAR',
+    roleLine: 'Independent Visual Designer & Editor',
     location: 'Kolkata, India',
-    availability: 'Remote projects',
+    timezone: 'Asia/Kolkata',
+    timezoneLabel: 'IST',
+    coordinates: '22.5726° N, 88.3639° E',
+    availability: 'Open to Remote Projects',
     email: 'ranitkarmakar69@gmail.com',
     heroStatement:
-      'Independent visual designer working across graphic design, brand identity, digital creatives, and motion. Building thoughtful visual communication for brands and businesses.',
+      'Independent visual designer working across graphic design, brand identity, digital creatives and motion. Building thoughtful visual communication for brands and businesses.',
+    highlights: [
+      { label: 'Core Disciplines', value: '03' },
+      { label: 'Base & Timezone', value: 'IST' },
+      { label: 'Availability', value: 'Worldwide' },
+    ],
+    footerCredit:
+      'Built as part of my Agentic AI & web development journey with Claude and Antigravity.',
   },
 
   /* --------------------------------------------------------------------------
-   * GOOGLE REVIEWS (Verbatim Client Feedback)
+   * GOOGLE REVIEWS & TESTIMONIALS (Verbatim Client Feedback)
    * Source: Ranit Karmakar — Google Business Profile (5.0 ★ across 84 reviews)
    * -------------------------------------------------------------------------- */
   testimonials: {
@@ -74,116 +92,130 @@ window.PORTFOLIO_CONTENT = {
   },
 
   showreel: {
-    title: 'Showreel 2026',
-    durationLabel: '1:30',
-    subtitle: 'Identity, motion edits, and AI-assisted art direction',
-    modalTitle: 'Visual & motion showreel 2026',
+    topLabel: 'REEL 2026 // DESIGN, VIDEO & AI',
+    durationLabel: '16:9 • 01:30',
+    bottomLabel: 'IDENTITY / MOTION CUTS / AI ART DIRECTION',
+    modalTitle: 'Ranit Karmakar — Visual & Motion Reel 2026',
     chapters: [
-      { kind: 'graphic-identity', label: 'Graphic design & identity' },
-      { kind: 'video-reel', label: 'Video production & motion' },
-      { kind: 'ai-campaign', label: 'AI-assisted visual design' },
-      { kind: 'video-film', label: 'Commercial cuts & titles' },
+      { kind: 'graphic-identity', label: '01 // GRAPHIC DESIGN & IDENTITY' },
+      { kind: 'video-reel', label: '02 // VIDEO PRODUCTION & MOTION' },
+      { kind: 'ai-campaign', label: '03 // AI-ASSISTED VISUAL DESIGN' },
+      { kind: 'video-film', label: '04 // COMMERCIAL CUTS & TITLES' },
     ],
   },
 
   categories: [
     { id: 'all', label: 'All' },
-    { id: 'graphic-design', label: 'Graphic design' },
-    { id: 'video-production', label: 'Video production' },
-    { id: 'ai-visuals', label: 'AI visuals' },
+    { id: 'graphic-design', label: 'Graphic Design' },
+    { id: 'video-production', label: 'Video Production' },
+    { id: 'ai-visuals', label: 'AI Visuals' },
   ],
 
+  /* --------------------------------------------------------------------------
+   * FEATURED PROJECTS
+   * - Set `mediaImage` to a real image path (e.g. "assets/project-01.jpg")
+   *   when ready; leave "" to display the built-in procedural Swiss canvas.
+   * - `layout` controls desktop 12-col rhythm: "wide" (7 cols) or "compact" (5 cols).
+   * -------------------------------------------------------------------------- */
   projects: [
     {
       id: 'monochrome-identity',
+      index: '01',
       category: 'graphic-design',
-      categoryLabel: 'Graphic design',
+      categoryLabel: 'Graphic Design',
       year: '2026',
       layout: 'wide',
       title: 'Monochrome Brand & Poster System',
       excerpt:
-        'Modular brand identity, typographic posters, and cohesive social media templates built for visual consistency across print and digital.',
+        'Modular brand identity, Swiss typographic posters, and cohesive social media templates built for visual consistency across print and digital.',
+      mediaTag: 'IDENTITY • POSTERS • SOCIAL SYSTEM',
       mediaImage: '',
       visualKind: 'graphic-identity',
-      tags: ['Brand identity', 'Poster design', 'Social systems'],
+      tags: ['Brand Identity', 'Poster Design', 'Social Systems'],
       caseStudy: {
         summary:
-          'A complete visual identity and poster system engineered around strict grid geometry, high-contrast typography, and scalable social media templates.',
+          'A complete visual identity and poster system engineered around strict Swiss grid geometry, high-contrast typography, and scalable social media templates.',
         challenge:
           'Unify fragmented event posters, announcement carousels, and channel branding into one recognizable visual language that stays fast to produce weekly.',
         approach:
-          'Developed a 12-column grid kit, clear type hierarchy, modular poster lockups, and reusable social and thumbnail masters for rapid campaign rollout.',
+          'Developed a 12-column grid kit, display-to-mono type hierarchy, modular poster lockups, and reusable social + thumbnail masters for rapid campaign rollout.',
         outcomes: [
-          { label: 'Deliverables', value: '36 assets' },
-          { label: 'Turnaround', value: '2.5× faster' },
-          { label: 'Format scope', value: 'Print + web' },
+          { label: 'Deliverables', value: '36 Assets' },
+          { label: 'Turnaround', value: '2.5× Faster' },
+          { label: 'Format Scope', value: 'Print + Web' },
         ],
       },
     },
     {
       id: 'kinetic-commercial-reel',
+      index: '02',
       category: 'video-production',
-      categoryLabel: 'Video production',
+      categoryLabel: 'Video Production',
       year: '2026',
       layout: 'compact',
-      title: 'Commercial Cuts & Social Reels',
+      title: 'Kinetic Commercial Cuts & Reels',
       excerpt:
         'High-retention commercial edits, sound-synced motion graphics, and vertical reels tailored for modern creator and brand launches.',
+      mediaTag: 'EDITING • MOTION • REELS',
       mediaImage: '',
       visualKind: 'video-reel',
-      tags: ['Video editing', 'Motion graphics', 'Reels'],
+      tags: ['Video Editing', 'Motion Graphics', 'Reels'],
       caseStudy: {
         summary:
-          'A rhythmic multi-format video production suite combining punchy editorial cuts, clean title cards, and beat-locked transitions for campaign launches.',
+          'A rhythmic multi-format video production suite combining punchy editorial cuts, kinetic title cards, and beat-locked transitions for campaign launches.',
         challenge:
           'Capture viewer attention within the first 1.5 seconds across short-form vertical feeds while retaining polished commercial pacing for widescreen hero cuts.',
         approach:
-          'Structured tight audio-first timelines, custom animated typography callouts, disciplined color contrast, and modular aspect-ratio exports (16:9, 9:16, 1:1).',
+          'Structured tight audio-first timelines, custom kinetic typography callouts, disciplined color contrast, and modular aspect-ratio exports (16:9, 9:16, 1:1).',
         outcomes: [
-          { label: 'Hook hold', value: '78%+' },
+          { label: 'Hook Hold', value: '78%+' },
           { label: 'Formats', value: '16:9 / 9:16' },
-          { label: 'Frame rate', value: '60 fps' },
+          { label: 'Frame Rate', value: '60 FPS' },
         ],
       },
     },
     {
       id: 'neo-calcutta-ai',
+      index: '03',
       category: 'ai-visuals',
-      categoryLabel: 'AI visuals',
+      categoryLabel: 'AI Visuals',
       year: '2026',
       layout: 'compact',
       title: 'Neo-Calcutta Visual Campaign',
       excerpt:
         'AI-assisted concept art and hybrid art direction reimagining architectural atmospheres with editorial typography and custom lighting control.',
+      mediaTag: 'AI CONCEPT ART • ART DIRECTION',
       mediaImage: '',
       visualKind: 'ai-campaign',
-      tags: ['AI concept art', 'Art direction', 'Campaign'],
+      tags: ['AI Concept Art', 'Hybrid Art Direction', 'Campaign'],
       caseStudy: {
         summary:
-          'An art-directed visual campaign exploring architectural storytelling through controlled generative workflows paired with manual graphic finishing.',
+          'An art-directed visual campaign exploring futuristic architectural storytelling through controlled generative workflows paired with manual graphic finishing.',
         challenge:
           'Move beyond generic one-prompt AI outputs by maintaining cohesive lighting, lens language, palette discipline, and typographic polish across an entire series.',
         approach:
-          'Built multi-stage reference boards, iterative style-locked AI concept passes, manual retouching and compositing, and editorial poster framing.',
+          'Built multi-stage reference boards, iterative style-locked AI concept passes, manual retouching/compositing, and Swiss editorial poster framing.',
         outcomes: [
-          { label: 'Concept frames', value: '24 stills' },
-          { label: 'Style match', value: '100% unified' },
-          { label: 'Pipeline', value: 'AI + manual' },
+          { label: 'Concept Frames', value: '24 Stills' },
+          { label: 'Style Match', value: '100% Unified' },
+          { label: 'Pipeline', value: 'AI + Manual' },
         ],
       },
     },
     {
       id: 'creator-thumbnail-system',
+      index: '04',
       category: 'graphic-design',
-      categoryLabel: 'Graphic design',
+      categoryLabel: 'Graphic Design',
       year: '2025',
       layout: 'wide',
       title: 'Creator Thumbnail & Social Grid Kit',
       excerpt:
-        'YouTube thumbnail architecture, bold typographic framing, and repeatable channel branding designed for instant clarity on mobile feeds.',
+        'High-impact YouTube thumbnail architecture, bold typographic framing, and repeatable channel branding designed for instant scroll-stop clarity.',
+      mediaTag: 'THUMBNAILS • CHANNEL BRANDING',
       mediaImage: '',
       visualKind: 'graphic-thumbnails',
-      tags: ['Thumbnails', 'Social media systems', 'Visual hierarchy'],
+      tags: ['Thumbnails', 'Social Media Systems', 'Visual Hierarchy'],
       caseStudy: {
         summary:
           'A conversion-focused visual packaging system for digital creators, pairing crisp focal cutouts with restrained contrast and instant mobile readability.',
@@ -192,61 +224,65 @@ window.PORTFOLIO_CONTENT = {
         approach:
           'Tested focal contrast at mobile feed scale, built 3-word headline rules, color-coded series templates, and delivered editable master files.',
         outcomes: [
-          { label: 'Avg. CTR lift', value: '+34%' },
-          { label: 'Templates', value: '18 masters' },
-          { label: 'Legibility', value: 'Mobile-first' },
+          { label: 'Avg. CTR Lift', value: '+34%' },
+          { label: 'Templates', value: '18 Masters' },
+          { label: 'Legibility', value: 'Mobile-First' },
         ],
       },
     },
     {
       id: 'product-launch-film',
+      index: '05',
       category: 'video-production',
-      categoryLabel: 'Video production',
+      categoryLabel: 'Video Production',
       year: '2025',
       layout: 'wide',
-      title: 'Launch Film & Title Sequence',
+      title: 'Launch Film & Kinetic Title Sequence',
       excerpt:
         'Commercial product cut blending crisp editorial pacing, bespoke animated UI callouts, and tactile sound-driven transitions.',
+      mediaTag: 'COMMERCIAL CUT • TITLE DESIGN',
       mediaImage: '',
       visualKind: 'video-film',
-      tags: ['Commercial cuts', 'Title sequences', 'Color & rhythm'],
+      tags: ['Commercial Cuts', 'Title Sequences', 'Color & Rhythm'],
       caseStudy: {
         summary:
-          'A 60-second flagship launch cut and title package engineered to showcase product detail with editorial restraint and clear momentum.',
+          'A 60-second flagship launch cut and kinetic title package engineered to showcase product detail with editorial restraint and momentum.',
         challenge:
           'Communicate complex visual storytelling cleanly within a single minute without overwhelming viewers with heavy effects or stock templates.',
         approach:
           'Directed storyboards, custom geometric motion transitions, precision typographic supers, and clean master deliverables for web and social.',
         outcomes: [
-          { label: 'Runtime', value: '1:00 cut' },
-          { label: 'Cutdowns', value: '6 social edits' },
-          { label: 'Delivery', value: '4K master' },
+          { label: 'Runtime', value: '01:00 Cut' },
+          { label: 'Cutdowns', value: '6 Social Edits' },
+          { label: 'Delivery', value: '4K Master' },
         ],
       },
     },
     {
       id: 'hybrid-ai-lookbook',
+      index: '06',
       category: 'ai-visuals',
-      categoryLabel: 'AI visuals',
+      categoryLabel: 'AI Visuals',
       year: '2026',
       layout: 'compact',
       title: 'Synthetic Editorial — Hybrid Direction',
       excerpt:
-        'Visual campaign series pairing AI-assisted imagery with graphic layout systems, art-directed color grading, and motion-ready stills.',
+        'Visual campaign series fusing AI-assisted worldbuilding with graphic layout systems, art-directed color grading, and motion-ready stills.',
+      mediaTag: 'HYBRID DIRECTION • VISUAL CAMPAIGN',
       mediaImage: '',
       visualKind: 'ai-editorial',
-      tags: ['Visual campaigns', 'AI visual design', 'Art direction'],
+      tags: ['Visual Campaigns', 'AI Visual Design', 'Art Direction'],
       caseStudy: {
         summary:
-          'A hybrid campaign toolkit enabling fast pre-visualization, mood-consistent key visuals, and smooth handoff into motion reels and graphic collateral.',
+          'A hybrid campaign toolkit enabling fast pre-visualization, mood-consistent key visuals, and seamless handoff into motion reels and graphic collateral.',
         challenge:
-          'Help lean brands produce cinema-grade campaign visuals on tight timelines without losing human creative taste or typographic rigor.',
+          'Help lean brands produce cinema-grade campaign visuals on startup timelines without losing human creative taste or typographic rigor.',
         approach:
-          'Combined structured AI exploration with manual art direction, custom color alignment, grain finishing, and grid-locked poster composition.',
+          'Combined structured AI exploration with human art direction, custom color LUT alignment, grain finishing, and grid-locked poster composition.',
         outcomes: [
-          { label: 'Pre-vis speed', value: '5× faster' },
-          { label: 'Campaign pack', value: '16 key visuals' },
-          { label: 'Direction', value: 'End-to-end' },
+          { label: 'Pre-Vis Speed', value: '5× Faster' },
+          { label: 'Campaign Pack', value: '16 Key Visuals' },
+          { label: 'Direction', value: 'End-to-End' },
         ],
       },
     },
@@ -254,28 +290,33 @@ window.PORTFOLIO_CONTENT = {
 
   services: [
     {
-      title: 'Graphic design',
-      capabilities: 'Brand identity, presentations, posters, social media systems, thumbnails',
+      index: '01',
+      title: 'Graphic Design',
+      capabilities: 'Brand identity, posters, social media systems, thumbnails',
       description:
-        'Distinctive brand identities, clean presentations, posters, repeatable social media systems, and thumbnails crafted for sharp hierarchy and real-world clarity.',
+        'Distinctive brand identities, Swiss-inspired posters, repeatable social media systems, and scroll-stopping thumbnails crafted for sharp hierarchy and real-world clarity.',
     },
     {
-      title: 'Video production',
-      capabilities: 'Video editing, motion graphics, reels, commercial cuts',
+      index: '02',
+      title: 'Video Production',
+      capabilities: 'Editing, motion graphics, reels, commercial cuts',
       description:
-        'Rhythmic video editing, custom motion graphics, high-retention social reels, and polished commercial cuts designed to hold attention from the first frame.',
+        'Rhythmic video editing, bespoke motion graphics, high-retention social reels, and polished commercial cuts designed to hold attention from the very first frame.',
     },
     {
-      title: 'AI-assisted visual design',
-      capabilities: 'Concept art, hybrid compositing, visual campaigns',
+      index: '03',
+      title: 'AI-Assisted Visual Design',
+      capabilities: 'AI concept art, hybrid art direction, visual campaigns',
       description:
-        'Art-directed concept art, manual retouching and compositing over generative passes, and cohesive visual campaigns with disciplined editorial taste.',
+        'Art-directed AI concept art, hybrid generative-plus-manual compositing, and cohesive visual campaigns that merge emerging AI tools with disciplined editorial taste.',
     },
   ],
 
   contact: {
+    // Optional: add a Formspree / Web3Forms endpoint (e.g. "https://formspree.io/f/xxxxxxx")
+    // When empty, submissions validate and generate a ready-to-send brief + mailto & copy actions.
     formEndpoint: '',
-    serviceOptions: ['Graphic design', 'Video production', 'AI-assisted visual design'],
+    serviceOptions: ['Graphic Design', 'Video Production', 'AI-Assisted Visual Design'],
     budgetOptions: ['Under $500 / ₹40k', '$500 – $1,500', '$1,500 – $3,000', '$3,000+ / Retainer'],
     socials: [
       { label: 'GitHub', href: 'https://github.com/ALExxXX91' },
