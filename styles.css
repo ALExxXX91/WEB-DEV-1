@@ -3,8 +3,9 @@
  * PROJECT: Ranit Karmakar — Graphic Designer, Video Producer & AI Visual Designer
  * DESCRIPTION:
  *   Zero-framework, mobile-first modular stylesheet implementing the dark-mode
- *   editorial system in DESIGN_SYSTEM.md, cinematic ambient film-grain/canvas
- *   atmosphere, symmetric lower-boundary anchored portrait stage, and kinetic
+ *   editorial system in DESIGN_SYSTEM.md, mouse-responsive atmospheric backdrop
+ *   (diffused lime/charcoal spotlight, organic topographic layers, 35mm film
+ *   grain), symmetric lower-boundary anchored portrait stage, and kinetic
  *   interaction tokens ported from DESIGN.md.
  *
  * MODULES:
@@ -245,55 +246,167 @@ main {
   z-index: var(--z-content);
 }
 
-/* Fixed Cinematic Ambient Background (Strict z-index: 0, zero pointer blocking) */
+/* Fixed Mouse-Responsive Atmospheric Background (Strict z-index: 0, zero pointer blocking)
+ * Dynamic --bg-* variables live on this element (with strict containment) so rAF updates
+ * stay GPU-composited and never invalidate styles across <main> content. */
 .ambient-backdrop {
+  --bg-cursor-x: 50vw;
+  --bg-cursor-y: 38vh;
+  --bg-cursor-alpha: 0;
+  --bg-parallax-x: 0px;
+  --bg-parallax-y: 0px;
+  --bg-topo-scale: 1;
+  --bg-spotlight-scale: 1;
+
   position: fixed;
   inset: 0;
   z-index: var(--z-canvas);
   overflow: hidden;
+  contain: strict;
   pointer-events: none;
   user-select: none;
   background-color: var(--bg-canvas);
 }
 
-/* Subtle Monochromatic Studio Key Light + Whisper Rim Wash (Compositor-only drift) */
+/* Layer 1: Deep Charcoal Studio Washes + Subtle Counter-Parallax Depth */
 .ambient-backdrop__light {
   position: absolute;
-  inset: -12%;
+  inset: 0;
+  transform: translate3d(
+    calc(var(--bg-parallax-x) * -0.5),
+    calc(var(--bg-parallax-y) * -0.5),
+    0
+  );
+  will-change: transform;
+}
+
+.ambient-backdrop__light::before {
+  content: "";
+  position: absolute;
+  inset: -14%;
   background:
     radial-gradient(
       ellipse 52% 46% at 50% 34%,
-      rgba(244, 244, 246, 0.032) 0%,
-      rgba(244, 244, 246, 0.011) 46%,
+      rgba(244, 244, 246, 0.028) 0%,
+      rgba(244, 244, 246, 0.01) 46%,
       transparent 76%
     ),
     radial-gradient(
-      ellipse 40% 36% at 76% 64%,
-      rgba(212, 255, 63, 0.015) 0%,
-      transparent 70%
+      ellipse 42% 38% at 78% 66%,
+      rgba(212, 255, 63, 0.014) 0%,
+      transparent 72%
     ),
     radial-gradient(
-      ellipse 46% 42% at 20% 72%,
-      rgba(244, 244, 246, 0.016) 0%,
+      ellipse 46% 42% at 18% 74%,
+      rgba(244, 244, 246, 0.015) 0%,
       transparent 72%
     );
   will-change: transform, opacity;
-  animation: ambientLightDrift 28s var(--ease-quad-out) infinite alternate;
+  animation: ambientLightDrift 30s var(--ease-quad-out) infinite alternate;
 }
 
-.ambient-backdrop__canvas {
+/* Layer 2 & 3: Faint Organic Topographic Contour Fields (Ambient Drift + Subtle Cursor Depth) */
+.ambient-backdrop__topo {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
+  pointer-events: none;
+  will-change: transform;
+  -webkit-mask-image: radial-gradient(
+    ellipse 94% 90% at 50% 48%,
+    #000 38%,
+    rgba(0, 0, 0, 0.55) 78%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 94% 90% at 50% 48%,
+    #000 38%,
+    rgba(0, 0, 0, 0.55) 78%,
+    transparent 100%
+  );
 }
 
-/* Fine Monochromatic 35mm Film-Grain Overlay (Inline SVG Fractal Noise Tile) */
+.ambient-backdrop__topo::before {
+  content: "";
+  position: absolute;
+  inset: -14%;
+  background-repeat: repeat;
+  will-change: transform;
+}
+
+.ambient-backdrop__topo--far {
+  transform: translate3d(
+    calc(var(--bg-parallax-x) * -0.45),
+    calc(var(--bg-parallax-y) * -0.45),
+    0
+  );
+}
+
+.ambient-backdrop__topo--far::before {
+  opacity: 0.9;
+  background-size: 720px 720px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='720' viewBox='0 0 720 720' fill='none'%3E%3Cg stroke='%23f4f4f6' stroke-width='0.85' stroke-linecap='round'%3E%3Cpath d='M0 96 C120 48 240 48 360 96 S600 144 720 96' stroke-opacity='0.032'/%3E%3Cpath d='M0 208 C120 152 240 152 360 208 S600 264 720 208' stroke-opacity='0.026'/%3E%3Cpath d='M0 338 C120 288 240 288 360 338 S600 388 720 338' stroke-opacity='0.034'/%3E%3Cpath d='M0 472 C120 422 240 422 360 472 S600 522 720 472' stroke-opacity='0.024'/%3E%3Cpath d='M0 612 C120 564 240 564 360 612 S600 660 720 612' stroke-opacity='0.03'/%3E%3Cellipse cx='214' cy='272' rx='124' ry='54' transform='rotate(-14 214 272)' stroke-opacity='0.024'/%3E%3Cellipse cx='214' cy='272' rx='76' ry='32' transform='rotate(-14 214 272)' stroke-opacity='0.02'/%3E%3Cellipse cx='532' cy='524' rx='112' ry='48' transform='rotate(16 532 524)' stroke-opacity='0.024'/%3E%3Cellipse cx='532' cy='524' rx='66' ry='28' transform='rotate(16 532 524)' stroke-opacity='0.018'/%3E%3C/g%3E%3C/svg%3E");
+  animation: topoDriftFar 48s ease-in-out infinite alternate;
+}
+
+.ambient-backdrop__topo--near {
+  transform: translate3d(
+    var(--bg-parallax-x),
+    var(--bg-parallax-y),
+    0
+  ) scale(var(--bg-topo-scale));
+}
+
+.ambient-backdrop__topo--near::before {
+  opacity: 0.92;
+  background-size: 560px 560px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='560' viewBox='0 0 560 560' fill='none'%3E%3Cg stroke-width='0.8' stroke-linecap='round'%3E%3Cpath d='M0 78 C93 118 187 118 280 78 S467 38 560 78' stroke='%23f4f4f6' stroke-opacity='0.024'/%3E%3Cpath d='M0 194 C93 242 187 242 280 194 S467 146 560 194' stroke='%23d4ff3f' stroke-opacity='0.026'/%3E%3Cpath d='M0 326 C93 368 187 368 280 326 S467 284 560 326' stroke='%23f4f4f6' stroke-opacity='0.022'/%3E%3Cpath d='M0 456 C93 498 187 498 280 456 S467 414 560 456' stroke='%23d4ff3f' stroke-opacity='0.02'/%3E%3Cpath d='M132 286 C174 238 266 232 320 272 C372 310 356 372 292 388 C224 405 98 326 132 286 Z' stroke='%23f4f4f6' stroke-opacity='0.022'/%3E%3Cpath d='M168 296 C198 264 256 260 292 286 C326 310 314 348 274 358 C230 370 144 322 168 296 Z' stroke='%23d4ff3f' stroke-opacity='0.02'/%3E%3C/g%3E%3C/svg%3E");
+  animation: topoDriftNear 38s ease-in-out infinite alternate;
+}
+
+/* Layer 4: Diffused Cursor-Responsive Lime & Charcoal Spotlight (100% GPU-Composited) */
+.ambient-backdrop__spotlight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(560px, 58vmax, 980px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(212, 255, 63, 0.056) 0%,
+    rgba(212, 255, 63, 0.026) 20%,
+    rgba(156, 168, 146, 0.019) 40%,
+    rgba(46, 48, 56, 0.054) 60%,
+    rgba(22, 23, 28, 0.024) 74%,
+    transparent 86%
+  );
+  opacity: var(--bg-cursor-alpha);
+  transform: translate3d(
+    calc(var(--bg-cursor-x) - 50%),
+    calc(var(--bg-cursor-y) - 50%),
+    0
+  ) scale(var(--bg-spotlight-scale));
+  will-change: transform, opacity;
+}
+
+/* Touch / Coarse-Pointer Devices: Gentle Autonomous Ambient Spotlight Drift */
+@media (hover: none), (pointer: coarse) {
+  .ambient-backdrop__spotlight {
+    opacity: 0.56;
+    animation: spotlightAmbientDrift 34s ease-in-out infinite alternate;
+  }
+}
+
+.ambient-backdrop--touch .ambient-backdrop__spotlight {
+  opacity: 0.56;
+  animation: spotlightAmbientDrift 34s ease-in-out infinite alternate;
+}
+
+/* Layer 5: Fine Monochromatic 35mm Film-Grain Overlay (Inline SVG Fractal Noise Tile) */
 .ambient-backdrop__grain {
   position: absolute;
   inset: -8%;
-  opacity: 0.038;
+  opacity: 0.036;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.84' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
   background-repeat: repeat;
   background-size: 180px 180px;
@@ -318,6 +431,42 @@ main {
   100% {
     transform: translate3d(-0.8%, 1.8%, 0) scale(1.015);
     opacity: 0.92;
+  }
+}
+
+@keyframes topoDriftFar {
+  0% {
+    transform: translate3d(-1.8%, -1.2%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(1.4%, 1.6%, 0) scale(1.02);
+  }
+  100% {
+    transform: translate3d(-1%, 2%, 0) scale(1.01);
+  }
+}
+
+@keyframes topoDriftNear {
+  0% {
+    transform: translate3d(1.6%, 1.2%, 0) scale(1.01);
+  }
+  50% {
+    transform: translate3d(-1.8%, -1.4%, 0) scale(1.03);
+  }
+  100% {
+    transform: translate3d(1.2%, -1.8%, 0) scale(1);
+  }
+}
+
+@keyframes spotlightAmbientDrift {
+  0% {
+    transform: translate3d(calc(28vw - 50%), calc(28vh - 50%), 0) scale(0.96);
+  }
+  50% {
+    transform: translate3d(calc(72vw - 50%), calc(46vh - 50%), 0) scale(1.05);
+  }
+  100% {
+    transform: translate3d(calc(44vw - 50%), calc(74vh - 50%), 0) scale(0.99);
   }
 }
 
@@ -3585,9 +3734,17 @@ html.js-enabled [data-reveal-card].is-revealed [data-reveal-media] {
   }
 
   .ambient-backdrop__light,
+  .ambient-backdrop__light::before,
+  .ambient-backdrop__topo,
+  .ambient-backdrop__topo::before,
+  .ambient-backdrop__spotlight,
   .ambient-backdrop__grain {
     animation: none !important;
     transform: none !important;
+  }
+
+  .ambient-backdrop__spotlight {
+    opacity: 0 !important;
   }
 
   .kinetic-line__inner,

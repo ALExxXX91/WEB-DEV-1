@@ -4,7 +4,7 @@
   PROJECT: Ranit Karmakar — Graphic Designer, Video Producer & AI Visual Designer
   DESCRIPTION:
     Semantic HTML5 flagship portfolio structured around a 4-stage journey:
-    00. Atmosphere (Fixed Monochromatic Film Grain, Studio Light & Ambient Canvas)
+    00. Atmosphere (Fixed Mouse-Responsive Spotlight, Topographic Field & Film Grain)
     01. Orient (Floating Nav + Symmetric 3-Col Kinetic Hero + Portrait +Contour Field)
     02. Immediate Proof (16:9 Interactive Showreel Container)
     03. Deep Inspection (Filterable Asymmetric Bento Grid + Case Study Modal)
@@ -14,7 +14,7 @@
       Instrument Serif (Italic Accent)
     - styles.css: Zero-framework dark Swiss-grid CSS with custom properties
     - data/content.js: Editable single source of truth for projects & copy
-    - main.js: Dynamic rendering, ambient & contour canvases, filtering, IST clock
+    - main.js: Dynamic rendering, mouse-responsive atmosphere, hero contour, filtering, IST clock
   =============================================================================
 -->
 <!DOCTYPE html>
@@ -121,13 +121,16 @@
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <!-- =========================================================================
-       CINEMATIC AMBIENT BACKDROP (Behind All Content, Zero Pointer Interference)
-       Combines subtle CSS studio light drift, lightweight canvas dust/contours
-       with cursor displacement & scroll parallax, and fine 35mm film grain.
+       MOUSE-RESPONSIVE ATMOSPHERIC BACKDROP (Behind All Content, Zero Pointer Blocking)
+       Pure CSS/SVG layered atmosphere: deep charcoal studio washes, dual seamless
+       topographic contour fields with subtle cursor parallax, diffused lime/charcoal
+       cursor spotlight with rAF inertia, and fine monochromatic 35mm film grain.
        ========================================================================= -->
-  <div class="ambient-backdrop" aria-hidden="true">
+  <div class="ambient-backdrop" id="ambient-backdrop" aria-hidden="true">
     <div class="ambient-backdrop__light"></div>
-    <canvas id="ambient-bg-canvas" class="ambient-backdrop__canvas"></canvas>
+    <div class="ambient-backdrop__topo ambient-backdrop__topo--far"></div>
+    <div class="ambient-backdrop__topo ambient-backdrop__topo--near"></div>
+    <div class="ambient-backdrop__spotlight"></div>
     <div class="ambient-backdrop__grain"></div>
   </div>
 

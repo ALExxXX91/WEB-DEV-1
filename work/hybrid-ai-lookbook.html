@@ -110,10 +110,12 @@
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
-  <!-- Preserved Cinematic Ambient Backdrop -->
-  <div class="ambient-backdrop" aria-hidden="true">
+  <!-- Mouse-Responsive Atmospheric Backdrop -->
+  <div class="ambient-backdrop" id="ambient-backdrop" aria-hidden="true">
     <div class="ambient-backdrop__light"></div>
-    <canvas id="ambient-bg-canvas" class="ambient-backdrop__canvas"></canvas>
+    <div class="ambient-backdrop__topo ambient-backdrop__topo--far"></div>
+    <div class="ambient-backdrop__topo ambient-backdrop__topo--near"></div>
+    <div class="ambient-backdrop__spotlight"></div>
     <div class="ambient-backdrop__grain"></div>
   </div>
 

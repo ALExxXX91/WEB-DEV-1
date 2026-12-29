@@ -3,19 +3,20 @@
  * PROJECT: Ranit Karmakar — Graphic Designer & AI-Driven Creative Portfolio
  * DESCRIPTION:
  *   Zero-dependency vanilla JS powering data-driven portfolio rendering from
- *   data/content.js, cinematic ambient dust/contour background with scroll
- *   parallax and cursor displacement, hero topographic wireframe contour visual,
- *   category filter tabs with WAI-ARIA roving tabindex, AI & Development Lab
- *   renderer, structured Case Study Inspector modal with focus trapping, live
- *   Kolkata IST clock, working Project Brief form, and procedural Swiss-grid
- *   canvases with off-screen & hidden-tab pausing.
+ *   data/content.js, mouse-responsive atmospheric global background (CSS
+ *   custom-property rAF inertia spotlight & parallax), hero topographic
+ *   wireframe contour visual, category filter tabs with WAI-ARIA roving
+ *   tabindex, AI & Development Lab renderer, structured Case Study Inspector
+ *   modal with focus trapping, live Kolkata IST clock, working Project Brief
+ *   form, and procedural Swiss-grid canvases with off-screen & hidden-tab
+ *   pausing.
  *
  * SYSTEMS:
  *   01. Content Hydration & Live IST Clock (Asia/Kolkata)
  *   02. Scroll-Aware Navigation, Mobile Drawer & Focus Trapping
  *   03. Floating Cursor-Replacement Pill (Exponential rAF Lerp, alpha = 0.09)
  *   04. Scroll Clip-Path Reveals (IntersectionObserver + Zero-Churn Fallback)
- *   05. Cinematic Ambient Background, Hero Grid & Generative Contour Wireframe
+ *   05. Mouse-Responsive Atmospheric Backdrop, Hero Grid & Contour Wireframe
  *   06. Procedural Showreel & Category-Tailored Project Canvases
  *   07. Dynamic Category Filter Tabs, Bento Grid & AI/Dev Lab Renderer
  *   08. Proximity Glyph Repulsion Field & Dynamic Services Accordion
@@ -417,8 +418,8 @@
   );
 
   /* ==========================================================================
-   * 05. AMBIENT CINEMATIC BACKGROUND, HERO GRID & GENERATIVE CONTOUR FIELD
-   *     Full visual motion preserved; rAF cleanly stops when tab is hidden!
+   * 05. MOUSE-RESPONSIVE ATMOSPHERIC BACKDROP, HERO GRID & CONTOUR WIREFRAME
+   *     Pure CSS custom-property rAF inertia; auto-sleeps when settled/hidden!
    * ========================================================================== */
   const ambientPointer = {
     targetX: -9999,
@@ -428,45 +429,6 @@
     active: false,
     strength: 0,
   };
-
-  if (isFinePointer) {
-    window.addEventListener(
-      'pointermove',
-      (e) => {
-        if (prefersReducedMotion) return;
-        ambientPointer.targetX = e.clientX;
-        ambientPointer.targetY = e.clientY;
-        if (!ambientPointer.active) {
-          ambientPointer.x = e.clientX;
-          ambientPointer.y = e.clientY;
-          ambientPointer.active = true;
-        }
-      },
-      { passive: true }
-    );
-
-    document.addEventListener('mouseleave', () => {
-      ambientPointer.active = false;
-    });
-  }
-
-  function createSoftGlowSprite(r, g, b, peakAlpha) {
-    const size = 64;
-    const offscreen = document.createElement('canvas');
-    offscreen.width = size;
-    offscreen.height = size;
-    const octx = offscreen.getContext('2d');
-    if (!octx) return offscreen;
-
-    const half = size / 2;
-    const grad = octx.createRadialGradient(half, half, 0, half, half, half);
-    grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${peakAlpha})`);
-    grad.addColorStop(0.45, `rgba(${r}, ${g}, ${b}, ${(peakAlpha * 0.42).toFixed(4)})`);
-    grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
-    octx.fillStyle = grad;
-    octx.fillRect(0, 0, size, size);
-    return offscreen;
-  }
 
   function drawSmoothPolyline(ctx, pts) {
     if (pts.length < 2) return;
@@ -483,199 +445,46 @@
   }
 
   function initAmbientBackground() {
-    const canvas = document.getElementById('ambient-bg-canvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    const backdrop = document.getElementById('ambient-backdrop');
+    if (!backdrop) return;
 
-    let width = 0;
-    let height = 0;
-    let isCompact = false;
-    let particles = [];
-    let softMotes = [];
-    let smoothScrollY = window.scrollY || 0;
-    let targetScrollY = smoothScrollY;
+    if (!isFinePointer) {
+      backdrop.classList.add('ambient-backdrop--touch');
+      return;
+    }
+
+    let vw = window.innerWidth || document.documentElement.clientWidth || 1280;
+    let vh = window.innerHeight || document.documentElement.clientHeight || 800;
+    let parallaxX = 0;
+    let parallaxY = 0;
+    let topoScale = 1;
+    let spotlightScale = 1;
+    let hasMoved = false;
     let rafId = null;
     let lastTs = 0;
 
-    const monoSprite = createSoftGlowSprite(244, 244, 246, 0.028);
-    const limeSprite = createSoftGlowSprite(212, 255, 63, 0.022);
-
-    window.addEventListener(
-      'scroll',
-      () => {
-        targetScrollY = window.scrollY || 0;
-      },
-      { passive: true }
-    );
-
-    const seedField = () => {
-      const dustCount = isCompact ? 14 : 34;
-      const moteCount = isCompact ? 2 : 4;
-
-      particles = Array.from({ length: dustCount }, (_, i) => ({
-        x: ((i * 97 + 31) % 100) * 0.01 * width,
-        y: ((i * 61 + 17) % 100) * 0.01 * height,
-        vx: (Math.cos(i * 1.7) * 0.11 + 0.03) * (i % 2 === 0 ? 1 : -1),
-        vy: -0.05 - (i % 5) * 0.022,
-        radius: 0.7 + (i % 4) * 0.28,
-        baseAlpha: 0.065 + (i % 5) * 0.026,
-        depth: 0.3 + (i % 6) * 0.14,
-        phase: i * 0.85,
-        isAccent: i % 7 === 0,
-        ox: 0,
-        oy: 0,
-      }));
-
-      softMotes = Array.from({ length: moteCount }, (_, i) => ({
-        x: width * (0.2 + i * 0.22),
-        y: height * (0.24 + ((i * 37) % 60) * 0.01),
-        radius: (isCompact ? 110 : 165) + (i % 3) * 38,
-        speedX: (i % 2 === 0 ? 1 : -1) * 0.07,
-        speedY: (i % 2 === 0 ? -1 : 1) * 0.045,
-        depth: 0.2 + i * 0.12,
-        phase: i * 1.4,
-        isAccent: i === 1,
-      }));
+    const resetVars = () => {
+      ambientPointer.active = false;
+      ambientPointer.strength = 0;
+      parallaxX = 0;
+      parallaxY = 0;
+      topoScale = 1;
+      spotlightScale = 1;
+      backdrop.style.setProperty('--bg-cursor-alpha', '0');
+      backdrop.style.setProperty('--bg-parallax-x', '0px');
+      backdrop.style.setProperty('--bg-parallax-y', '0px');
+      backdrop.style.setProperty('--bg-topo-scale', '1');
+      backdrop.style.setProperty('--bg-spotlight-scale', '1');
     };
 
-    const renderFrame = (t, dtFactor) => {
-      ctx.clearRect(0, 0, width, height);
-      if (!width || !height) return;
-
-      smoothScrollY += (targetScrollY - smoothScrollY) * Math.min(1, 0.09 * dtFactor);
-
-      if (ambientPointer.active) {
-        ambientPointer.x += (ambientPointer.targetX - ambientPointer.x) * Math.min(1, 0.075 * dtFactor);
-        ambientPointer.y += (ambientPointer.targetY - ambientPointer.y) * Math.min(1, 0.075 * dtFactor);
-        ambientPointer.strength += (1 - ambientPointer.strength) * Math.min(1, 0.06 * dtFactor);
-      } else {
-        ambientPointer.strength += (0 - ambientPointer.strength) * Math.min(1, 0.04 * dtFactor);
-      }
-
-      const wrapSpanY = height + 240;
-
-      for (let i = 0; i < softMotes.length; i++) {
-        const m = softMotes[i];
-        if (!prefersReducedMotion) {
-          m.x += (m.speedX + Math.sin(t * 0.16 + m.phase) * 0.04) * dtFactor;
-          m.y += (m.speedY + Math.cos(t * 0.13 + m.phase) * 0.03) * dtFactor;
-          if (m.x < -m.radius) m.x = width + m.radius;
-          if (m.x > width + m.radius) m.x = -m.radius;
-          if (m.y < -m.radius) m.y = height + m.radius;
-          if (m.y > height + m.radius) m.y = -m.radius;
-        }
-        const py =
-          (((m.y - smoothScrollY * 0.065 * m.depth + 120) % wrapSpanY) + wrapSpanY) % wrapSpanY -
-          120;
-        const sprite = m.isAccent ? limeSprite : monoSprite;
-        ctx.drawImage(sprite, m.x - m.radius, py - m.radius, m.radius * 2, m.radius * 2);
-      }
-
-      const contourCount = isCompact ? 3 : 5;
-      const stepX = isCompact ? 42 : 28;
-      const cursorR2 = 230 * 230;
-
-      for (let c = 0; c < contourCount; c++) {
-        const ratio = (c + 0.5) / contourCount;
-        const parallaxOffset = smoothScrollY * (0.045 + c * 0.022);
-        const rawBaseY = height * (0.14 + ratio * 0.74) - parallaxOffset;
-        const yAnchor = (((rawBaseY + 100) % (height + 200)) + (height + 200)) % (height + 200) - 100;
-
-        const pts = [];
-        for (let x = -stepX; x <= width + stepX; x += stepX) {
-          const nx = x / Math.max(width, 1);
-          let y =
-            yAnchor +
-            Math.sin(nx * 4.4 + t * 0.21 + c * 1.35) * (isCompact ? 18 : 28) +
-            Math.cos(nx * 2.3 - t * 0.15 + c * 0.9) * (isCompact ? 12 : 19);
-
-          if (ambientPointer.strength > 0.01 && !isCompact) {
-            const dx = x - ambientPointer.x;
-            const dy = y - ambientPointer.y;
-            const d2 = dx * dx + dy * dy;
-            if (d2 < cursorR2) {
-              const falloff = Math.exp(-d2 / (2 * 115 * 115)) * ambientPointer.strength;
-              y += (dy >= 0 ? 1 : -1) * falloff * 14 + Math.sin(nx * 10 - t * 0.8) * falloff * 5;
-            }
-          }
-          pts.push({ x, y });
-        }
-
-        const isLimeLine = c === contourCount - 2;
-        ctx.strokeStyle = isLimeLine
-          ? 'rgba(212, 255, 63, 0.036)'
-          : `rgba(244, 244, 246, ${(0.021 + (c % 3) * 0.007).toFixed(3)})`;
-        ctx.lineWidth = 1;
-        drawSmoothPolyline(ctx, pts);
-      }
-
-      const repelRadius = 185;
-      const repelR2 = repelRadius * repelRadius;
-      const dustWrapY = height + 40;
-
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        if (!prefersReducedMotion) {
-          const flowAngle = Math.sin(p.x * 0.0025 + t * 0.22 + p.phase) * 0.35;
-          p.x += (p.vx + Math.cos(flowAngle) * 0.05) * dtFactor;
-          p.y += (p.vy + Math.sin(flowAngle) * 0.04) * dtFactor;
-
-          if (p.x < -20) p.x = width + 20;
-          if (p.x > width + 20) p.x = -20;
-          if (p.y < -20) p.y = height + 20;
-          if (p.y > height + 20) p.y = -20;
-        }
-
-        const parallaxY =
-          (((p.y - smoothScrollY * (0.055 + p.depth * 0.11) + 20) % dustWrapY) + dustWrapY) %
-            dustWrapY -
-          20;
-
-        if (ambientPointer.strength > 0.01 && !isCompact) {
-          const dx = p.x + p.ox - ambientPointer.x;
-          const dy = parallaxY + p.oy - ambientPointer.y;
-          const d2 = dx * dx + dy * dy;
-          if (d2 < repelR2 && d2 > 0.01) {
-            const dist = Math.sqrt(d2);
-            const force = Math.pow(1 - dist / repelRadius, 1.65) * ambientPointer.strength;
-            p.ox += (dx / dist) * force * 1.65 * dtFactor;
-            p.oy += (dy / dist) * force * 1.65 * dtFactor;
-          }
-        }
-
-        p.ox *= Math.pow(0.93, dtFactor);
-        p.oy *= Math.pow(0.93, dtFactor);
-
-        const rx = p.x + p.ox;
-        const ry = parallaxY + p.oy;
-        const shimmer = prefersReducedMotion ? 1 : 0.75 + 0.25 * Math.sin(t * 0.7 + p.phase);
-        const alpha = (p.baseAlpha * shimmer).toFixed(3);
-
-        ctx.fillStyle = p.isAccent
-          ? `rgba(212, 255, 63, ${(Number(alpha) * 1.15).toFixed(3)})`
-          : `rgba(244, 244, 246, ${alpha})`;
-        ctx.beginPath();
-        ctx.arc(rx, ry, p.radius, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    };
-
-    const tick = (now) => {
-      if (document.hidden || prefersReducedMotion) {
-        rafId = null;
-        return;
-      }
-      const dt = lastTs ? Math.min((now - lastTs) * 0.001, 0.05) : 0.016;
-      lastTs = now;
-      renderFrame(now * 0.001, dt * 60);
-      rafId = requestAnimationFrame(tick);
-    };
-
-    const startLoop = () => {
-      if (prefersReducedMotion || document.hidden || rafId) return;
-      lastTs = 0;
-      rafId = requestAnimationFrame(tick);
+    const applyVars = () => {
+      backdrop.style.setProperty('--bg-cursor-x', `${ambientPointer.x.toFixed(1)}px`);
+      backdrop.style.setProperty('--bg-cursor-y', `${ambientPointer.y.toFixed(1)}px`);
+      backdrop.style.setProperty('--bg-cursor-alpha', ambientPointer.strength.toFixed(3));
+      backdrop.style.setProperty('--bg-parallax-x', `${parallaxX.toFixed(2)}px`);
+      backdrop.style.setProperty('--bg-parallax-y', `${parallaxY.toFixed(2)}px`);
+      backdrop.style.setProperty('--bg-topo-scale', topoScale.toFixed(4));
+      backdrop.style.setProperty('--bg-spotlight-scale', spotlightScale.toFixed(4));
     };
 
     const stopLoop = () => {
@@ -683,28 +492,122 @@
         cancelAnimationFrame(rafId);
         rafId = null;
       }
+      lastTs = 0;
     };
 
-    const resize = () => {
-      width = window.innerWidth || document.documentElement.clientWidth || 1280;
-      height = window.innerHeight || document.documentElement.clientHeight || 800;
-      isCompact = width < 768 || !isFinePointer;
-      const dpr = isCompact ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
-      canvas.width = Math.max(1, Math.floor(width * dpr));
-      canvas.height = Math.max(1, Math.floor(height * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      seedField();
-      renderFrame(2.4, 1);
+    const tick = (now) => {
+      if (document.hidden || prefersReducedMotion) {
+        rafId = null;
+        lastTs = 0;
+        return;
+      }
+
+      const dt = lastTs ? Math.min((now - lastTs) * 0.001, 0.05) : 0.016;
+      lastTs = now;
+
+      const posAlpha = 1 - Math.exp(-5.5 * dt);
+      const paraAlpha = 1 - Math.exp(-3.4 * dt);
+      const targetStrength = ambientPointer.active ? 1 : 0;
+      const strAlpha = 1 - Math.exp(-(ambientPointer.active ? 4.5 : 2.2) * dt);
+
+      ambientPointer.x += (ambientPointer.targetX - ambientPointer.x) * posAlpha;
+      ambientPointer.y += (ambientPointer.targetY - ambientPointer.y) * posAlpha;
+      ambientPointer.strength += (targetStrength - ambientPointer.strength) * strAlpha;
+
+      const nx = Math.max(-1, Math.min(1, (ambientPointer.x / Math.max(vw, 1) - 0.5) * 2));
+      const ny = Math.max(-1, Math.min(1, (ambientPointer.y / Math.max(vh, 1) - 0.5) * 2));
+      const targetPx = nx * 14 * ambientPointer.strength;
+      const targetPy = ny * 10 * ambientPointer.strength;
+
+      parallaxX += (targetPx - parallaxX) * paraAlpha;
+      parallaxY += (targetPy - parallaxY) * paraAlpha;
+
+      const radialDist = Math.min(1, Math.hypot(nx, ny) * 0.72);
+      topoScale = 1 + 0.012 * radialDist * ambientPointer.strength;
+      spotlightScale = 0.94 + 0.09 * ambientPointer.strength;
+
+      const settled =
+        Math.abs(ambientPointer.targetX - ambientPointer.x) < 0.15 &&
+        Math.abs(ambientPointer.targetY - ambientPointer.y) < 0.15 &&
+        Math.abs(targetStrength - ambientPointer.strength) < 0.002 &&
+        Math.abs(targetPx - parallaxX) < 0.08 &&
+        Math.abs(targetPy - parallaxY) < 0.08;
+
+      if (settled) {
+        ambientPointer.x = ambientPointer.targetX;
+        ambientPointer.y = ambientPointer.targetY;
+        ambientPointer.strength = targetStrength;
+        parallaxX = targetPx;
+        parallaxY = targetPy;
+        topoScale = 1 + 0.012 * radialDist * targetStrength;
+        spotlightScale = 0.94 + 0.09 * targetStrength;
+        applyVars();
+        rafId = null;
+        lastTs = 0;
+        return;
+      }
+
+      applyVars();
+      rafId = requestAnimationFrame(tick);
     };
+
+    const ensureRunning = () => {
+      if (prefersReducedMotion || document.hidden || rafId) return;
+      lastTs = 0;
+      rafId = requestAnimationFrame(tick);
+    };
+
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        if (prefersReducedMotion || e.pointerType === 'touch') return;
+        ambientPointer.targetX = e.clientX;
+        ambientPointer.targetY = e.clientY;
+        if (!hasMoved || (!ambientPointer.active && ambientPointer.strength < 0.02)) {
+          ambientPointer.x = e.clientX;
+          ambientPointer.y = e.clientY;
+          hasMoved = true;
+        }
+        ambientPointer.active = true;
+        ensureRunning();
+      },
+      { passive: true }
+    );
+
+    const deactivate = () => {
+      if (!hasMoved && ambientPointer.strength === 0) return;
+      ambientPointer.active = false;
+      ensureRunning();
+    };
+
+    document.addEventListener('mouseleave', deactivate);
+    window.addEventListener('blur', deactivate);
+
+    window.addEventListener(
+      'resize',
+      () => {
+        vw = window.innerWidth || document.documentElement.clientWidth || 1280;
+        vh = window.innerHeight || document.documentElement.clientHeight || 800;
+      },
+      { passive: true }
+    );
 
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) stopLoop();
-      else startLoop();
+      if (document.hidden) {
+        stopLoop();
+      } else if (hasMoved && !prefersReducedMotion) {
+        ensureRunning();
+      }
     });
 
-    window.addEventListener('resize', resize);
-    resize();
-    startLoop();
+    if (typeof reducedMotionQuery.addEventListener === 'function') {
+      reducedMotionQuery.addEventListener('change', (e) => {
+        if (e.matches) {
+          stopLoop();
+          resetVars();
+        }
+      });
+    }
   }
 
   function initHeroField() {
