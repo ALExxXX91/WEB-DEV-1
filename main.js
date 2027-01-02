@@ -3,24 +3,23 @@
  * PROJECT: Ranit Karmakar — Graphic Designer & AI-Driven Creative Portfolio
  * DESCRIPTION:
  *   Zero-dependency vanilla JS powering data-driven portfolio rendering from
- *   data/content.js, site-wide quantized lime wireframe grid trail backdrop
- *   (24-col architectural grid with crisp #D4FF3F stroke-only pointer trails
- *   and idle auto-sleep), hero topographic wireframe contour visual, category
- *   filter tabs with WAI-ARIA roving tabindex, AI & Development Lab renderer,
- *   structured Case Study Inspector modal with focus trapping, live Kolkata
- *   IST clock, working Project Brief form, and procedural Swiss-grid canvases
- *   with off-screen & hidden-tab pausing.
+ *   data/content.js, proof strip, filterable bento grid with WAI-ARIA roving
+ *   tabindex, accessible Google Reviews carousel (with Pause/Play control),
+ *   reusable 3-block Case Study Inspector modal (Client & Problem, Deliverables,
+ *   Outcome + Mockup slot), AI & Development Lab, Services & FAQ accordions,
+ *   live Kolkata IST clock, working Project Brief form, and hover-gated
+ *   procedural canvases (DPR <= 1.5, zero idle rAF drain).
  *
  * SYSTEMS:
  *   01. Content Hydration & Live IST Clock (Asia/Kolkata)
  *   02. Scroll-Aware Navigation, Mobile Drawer & Focus Trapping
- *   03. Floating Cursor-Replacement Pill (Exponential rAF Lerp, alpha = 0.09)
- *   04. Scroll Clip-Path Reveals (IntersectionObserver + Zero-Churn Fallback)
- *   05. Quantized Lime Wireframe Grid Backdrop & Hero Contour Wireframe
- *   06. Procedural Showreel & Category-Tailored Project Canvases
- *   07. Dynamic Category Filter Tabs, Bento Grid & AI/Dev Lab Renderer
- *   08. Proximity Glyph Repulsion Field & Dynamic Services Accordion
- *   09. Structured Case Study & Showreel Modals (Focus Trap + Reduced Motion)
+ *   03. Floating Cursor-Replacement Pill (Exponential rAF Lerp)
+ *   04. Scroll Clip-Path Reveals (IntersectionObserver)
+ *   05. Deferred Hero Contour Accent & Accessible Client Reviews Carousel
+ *   06. On-Demand Procedural Showreel & Project Canvases (Hover-Gated)
+ *   07. Proof Strip, Category Filter Tabs, Bento Grid & AI/Dev Lab Renderer
+ *   08. Proximity Glyph Repulsion, Services Accordion & FAQ Accordion
+ *   09. 3-Block Case Study & Showreel Modals (Focus Trap + Escape Dismissal)
  *   10. Working Contact / Project Brief Form & Email Copy
  * ============================================================================ */
 
@@ -418,19 +417,9 @@
   );
 
   /* ==========================================================================
-   * 05. QUANTIZED LIME WIREFRAME GRID BACKDROP & HERO CONTOUR WIREFRAME
-   *     Dash-inspired stroke-only architectural grid trail matched to #D4FF3F;
-   *     auto-sleeps when no cells are active, pauses when tab is hidden.
+   * 05. DEFERRED HERO CONTOUR ACCENT (Static Idle Frame; Hover-Gated Motion)
+   *     Replaces continuous 60fps 2D loop so idle CPU/GPU overhead is zero.
    * ========================================================================== */
-  const ambientPointer = {
-    targetX: -9999,
-    targetY: -9999,
-    x: -9999,
-    y: -9999,
-    active: false,
-    strength: 0,
-  };
-
   function drawSmoothPolyline(ctx, pts) {
     if (pts.length < 2) return;
     ctx.beginPath();
@@ -445,329 +434,6 @@
     ctx.stroke();
   }
 
-  function initAmbientBackground() {
-    const canvas = document.getElementById('ambient-grid-canvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let vw = 0;
-    let vh = 0;
-    let cellSize = 60;
-    let cols = 24;
-    let rows = 15;
-    let hasMoved = false;
-    let lastCol = -1;
-    let lastRow = -1;
-    let rafId = null;
-    let lastTs = 0;
-    let touchTimerId = null;
-
-    // Active illuminated cells: key -> { col, row, startedAt, duration, peak }
-    const activeCells = new Map();
-
-    // Organic Tetris-like neighbor offsets (Dash-style connected wireframe cluster)
-    const clusterPatterns = [
-      [
-        [1, 0, 0.74, 960],
-        [0, -1, 0.68, 1080],
-        [1, -1, 0.58, 900],
-      ],
-      [
-        [-1, 0, 0.72, 980],
-        [0, 1, 0.7, 1100],
-        [1, 0, 0.56, 880],
-      ],
-      [
-        [0, -1, 0.76, 1040],
-        [-1, -1, 0.6, 920],
-        [0, 1, 0.64, 960],
-      ],
-      [
-        [1, 0, 0.74, 1020],
-        [0, 1, 0.68, 940],
-        [-1, 0, 0.56, 880],
-      ],
-    ];
-
-    const keyFor = (col, row) => row * 2048 + col;
-
-    const drawBaseGrid = () => {
-      ctx.clearRect(0, 0, vw, vh);
-      if (!vw || !vh) return;
-
-      ctx.strokeStyle = 'rgba(244, 244, 246, 0.032)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-
-      for (let c = 1; c < cols; c++) {
-        const x = Math.round(c * cellSize) + 0.5;
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, vh);
-      }
-
-      for (let r = 1; r < rows; r++) {
-        const y = Math.round(r * cellSize) + 0.5;
-        ctx.moveTo(0, y);
-        ctx.lineTo(vw, y);
-      }
-
-      ctx.stroke();
-    };
-
-    const igniteCell = (col, row, now, peak, duration) => {
-      if (col < 0 || col >= cols || row < 0 || row >= rows) return;
-      const key = keyFor(col, row);
-      const existing = activeCells.get(key);
-      let nextPeak = peak;
-      if (existing) {
-        const elapsed = (now - existing.startedAt) / existing.duration;
-        const currentAlpha = elapsed < 1 ? existing.peak * Math.pow(1 - elapsed, 2.15) : 0;
-        nextPeak = Math.max(currentAlpha, peak);
-      }
-      activeCells.set(key, {
-        col,
-        row,
-        startedAt: now,
-        duration,
-        peak: nextPeak,
-      });
-    };
-
-    const igniteCluster = (col, row, now, basePeak = 1, durationScale = 1) => {
-      igniteCell(col, row, now, basePeak, 1020 * durationScale);
-      const hash = Math.abs(col * 31 + row * 17) % clusterPatterns.length;
-      const pattern = clusterPatterns[hash];
-      for (let i = 0; i < pattern.length; i++) {
-        const [dc, dr, weight, dur] = pattern[i];
-        igniteCell(col + dc, row + dr, now, basePeak * weight, dur * durationScale);
-      }
-    };
-
-    const drawFrame = (now) => {
-      drawBaseGrid();
-
-      if (!activeCells.size) return;
-
-      ctx.lineWidth = 1;
-      activeCells.forEach((cell, key) => {
-        const t = (now - cell.startedAt) / cell.duration;
-        if (t >= 1) {
-          activeCells.delete(key);
-          return;
-        }
-        const decay = Math.pow(1 - Math.max(0, t), 2.15);
-        const alpha = cell.peak * decay * 0.44;
-        if (alpha < 0.004) {
-          activeCells.delete(key);
-          return;
-        }
-
-        const x0 = Math.round(cell.col * cellSize);
-        const y0 = Math.round(cell.row * cellSize);
-        const x1 = Math.round((cell.col + 1) * cellSize);
-        const y1 = Math.round((cell.row + 1) * cellSize);
-
-        ctx.strokeStyle = `rgba(212, 255, 63, ${alpha.toFixed(3)})`;
-        ctx.strokeRect(x0 + 0.5, y0 + 0.5, x1 - x0, y1 - y0);
-      });
-    };
-
-    const stopLoop = () => {
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-      }
-      lastTs = 0;
-    };
-
-    const tick = (now) => {
-      if (document.hidden || prefersReducedMotion) {
-        rafId = null;
-        lastTs = 0;
-        return;
-      }
-
-      const dt = lastTs ? Math.min((now - lastTs) * 0.001, 0.05) : 0.016;
-      lastTs = now;
-
-      // Keep shared ambientPointer smoothed for #hero-contour-canvas
-      const posAlpha = 1 - Math.exp(-5.5 * dt);
-      const targetStrength = ambientPointer.active ? 1 : 0;
-      const strAlpha = 1 - Math.exp(-(ambientPointer.active ? 4.5 : 2.2) * dt);
-
-      if (hasMoved) {
-        ambientPointer.x += (ambientPointer.targetX - ambientPointer.x) * posAlpha;
-        ambientPointer.y += (ambientPointer.targetY - ambientPointer.y) * posAlpha;
-        ambientPointer.strength += (targetStrength - ambientPointer.strength) * strAlpha;
-      }
-
-      drawFrame(now);
-
-      const pointerSettled =
-        !hasMoved ||
-        (Math.abs(ambientPointer.targetX - ambientPointer.x) < 0.2 &&
-          Math.abs(ambientPointer.targetY - ambientPointer.y) < 0.2 &&
-          Math.abs(targetStrength - ambientPointer.strength) < 0.003);
-
-      if (activeCells.size === 0 && pointerSettled) {
-        if (hasMoved) {
-          ambientPointer.x = ambientPointer.targetX;
-          ambientPointer.y = ambientPointer.targetY;
-          ambientPointer.strength = targetStrength;
-        }
-        rafId = null;
-        lastTs = 0;
-        return;
-      }
-
-      rafId = requestAnimationFrame(tick);
-    };
-
-    const ensureRunning = () => {
-      if (prefersReducedMotion || document.hidden || rafId) return;
-      lastTs = 0;
-      rafId = requestAnimationFrame(tick);
-    };
-
-    const resize = () => {
-      vw = window.innerWidth || document.documentElement.clientWidth || 1280;
-      vh = window.innerHeight || document.documentElement.clientHeight || 800;
-
-      const targetCols = vw >= 1200 ? 24 : vw >= 768 ? 16 : 8;
-      cellSize = vw / targetCols;
-      cols = Math.ceil(vw / cellSize);
-      rows = Math.ceil(vh / cellSize);
-
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.floor(vw * dpr));
-      canvas.height = Math.max(1, Math.floor(vh * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      activeCells.clear();
-      lastCol = -1;
-      lastRow = -1;
-      drawBaseGrid();
-    };
-
-    const stopTouchAmbient = () => {
-      if (touchTimerId) {
-        clearInterval(touchTimerId);
-        touchTimerId = null;
-      }
-    };
-
-    const startTouchAmbient = () => {
-      if (isFinePointer || prefersReducedMotion || touchTimerId) return;
-      let pulseIndex = 0;
-      const triggerPulse = () => {
-        if (document.hidden || prefersReducedMotion || !cols || !rows) return;
-        const c = (pulseIndex * 5 + 2) % Math.max(cols - 1, 1);
-        const r = (pulseIndex * 3 + 2) % Math.max(rows - 1, 1);
-        pulseIndex += 1;
-        igniteCluster(c, r, performance.now(), 0.52, 1.35);
-        ensureRunning();
-      };
-      touchTimerId = setInterval(triggerPulse, 2600);
-    };
-
-    if (isFinePointer) {
-      window.addEventListener(
-        'pointermove',
-        (e) => {
-          if (prefersReducedMotion || e.pointerType === 'touch') return;
-          const now = performance.now();
-
-          ambientPointer.targetX = e.clientX;
-          ambientPointer.targetY = e.clientY;
-          if (!hasMoved || (!ambientPointer.active && ambientPointer.strength < 0.02)) {
-            ambientPointer.x = e.clientX;
-            ambientPointer.y = e.clientY;
-            hasMoved = true;
-          }
-          ambientPointer.active = true;
-
-          const col = Math.floor(e.clientX / cellSize);
-          const row = Math.floor(e.clientY / cellSize);
-
-          if (col !== lastCol || row !== lastRow) {
-            if (lastCol >= 0 && lastRow >= 0) {
-              const dc = col - lastCol;
-              const dr = row - lastRow;
-              const steps = Math.min(Math.max(Math.abs(dc), Math.abs(dr)), 12);
-              for (let s = 1; s <= steps; s++) {
-                const ic = Math.round(lastCol + (dc * s) / steps);
-                const ir = Math.round(lastRow + (dr * s) / steps);
-                const isFinal = s === steps;
-                igniteCluster(ic, ir, now, isFinal ? 1 : 0.78, isFinal ? 1 : 0.88);
-              }
-            } else {
-              igniteCluster(col, row, now, 1, 1);
-            }
-            lastCol = col;
-            lastRow = row;
-          }
-
-          ensureRunning();
-        },
-        { passive: true }
-      );
-
-      const deactivate = () => {
-        lastCol = -1;
-        lastRow = -1;
-        if (!hasMoved && ambientPointer.strength === 0) return;
-        ambientPointer.active = false;
-        ensureRunning();
-      };
-
-      document.addEventListener('mouseleave', deactivate);
-      window.addEventListener('blur', deactivate);
-    } else {
-      startTouchAmbient();
-    }
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        stopLoop();
-      } else if (!prefersReducedMotion && (activeCells.size > 0 || hasMoved)) {
-        ensureRunning();
-      }
-    });
-
-    if (typeof reducedMotionQuery.addEventListener === 'function') {
-      reducedMotionQuery.addEventListener('change', (e) => {
-        if (e.matches) {
-          stopLoop();
-          stopTouchAmbient();
-          activeCells.clear();
-          ambientPointer.active = false;
-          ambientPointer.strength = 0;
-          lastCol = -1;
-          lastRow = -1;
-          drawBaseGrid();
-        } else if (!isFinePointer) {
-          startTouchAmbient();
-        }
-      });
-    }
-
-    window.addEventListener('resize', resize, { passive: true });
-    resize();
-  }
-
-  function initHeroField() {
-    // Retired duplicate hero-only static grid: #ambient-grid-canvas now provides
-    // a unified, crisp 24-column quantized hairline grid across all sections.
-    const canvas = document.getElementById('hero-field');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
-  }
-
-  /* ==========================================================================
-   * 05A. HERO GENERATIVE FLOWING WIREFRAME / CONTOUR FIELD (Below Reviews)
-   * ========================================================================== */
   function initHeroContourField() {
     const canvas = document.getElementById('hero-contour-canvas');
     if (!canvas) return;
@@ -776,62 +442,28 @@
 
     let width = 0;
     let height = 0;
-    let pageLeft = 0;
-    let pageTop = 0;
     let isCompact = false;
-    let isVisible = true;
-    let rafId = null;
-    const start = performance.now();
 
-    const updateBounds = () => {
-      const rect = canvas.getBoundingClientRect();
-      pageLeft = rect.left + (window.scrollX || 0);
-      pageTop = rect.top + (window.scrollY || 0);
-    };
-
-    const evaluatePoint = (u, v, t, localPtrX, localPtrY, ptrWeight) => {
+    const evaluatePoint = (u, v, t) => {
       const shearX = (v - 0.5) * width * 0.09;
-      let px = u * width + shearX;
+      const px = u * width + shearX;
       const yBase = height * (0.16 + v * 0.68);
       const envelope = Math.pow(Math.sin(Math.PI * Math.max(0, Math.min(1, u))), 0.78);
-
       const amp = Math.min(height * 0.17, 22);
       const ridge =
         Math.sin(u * 5.4 + t * 0.44 + v * 2.9) * Math.cos(u * 2.3 - t * 0.29 + v * 1.8) +
         0.45 * Math.sin(u * 8.6 - t * 0.36 + v * 3.7);
-
-      let py = yBase + ridge * amp * envelope;
-      let cursorBoost = 0;
-
-      if (ptrWeight > 0.01) {
-        const dx = px - localPtrX;
-        const dy = py - localPtrY;
-        const d2 = dx * dx + dy * dy;
-        if (d2 < 175 * 175) {
-          const dist = Math.sqrt(d2);
-          const influence = Math.exp(-d2 / (2 * 76 * 76)) * ptrWeight * envelope;
-          py += Math.cos(dist * 0.048 - t * 1.6) * -13 * influence + dy * 0.12 * influence;
-          px += dx * 0.07 * influence;
-          cursorBoost = influence;
-        }
-      }
-
-      return { x: px, y: py, boost: cursorBoost };
+      return { x: px, y: yBase + ridge * amp * envelope };
     };
 
     const drawField = (t) => {
       ctx.clearRect(0, 0, width, height);
       if (!width || !height) return;
 
-      const localPtrX = ambientPointer.x - (pageLeft - (window.scrollX || 0));
-      const localPtrY = ambientPointer.y - (pageTop - (window.scrollY || 0));
-      const ptrWeight = isCompact ? 0 : ambientPointer.strength;
-
-      const lineCount = isCompact ? 11 : 19;
-      const samples = isCompact ? 22 : 34;
+      const lineCount = isCompact ? 11 : 17;
+      const samples = isCompact ? 20 : 30;
       const accentIdxA = Math.floor(lineCount * 0.42);
       const accentIdxB = Math.floor(lineCount * 0.68);
-
       const grid = [];
 
       for (let i = 0; i < lineCount; i++) {
@@ -839,86 +471,34 @@
         const row = [];
         for (let s = 0; s <= samples; s++) {
           const u = -0.04 + (s / samples) * 1.08;
-          row.push(evaluatePoint(u, v, t, localPtrX, localPtrY, ptrWeight));
+          row.push(evaluatePoint(u, v, t));
         }
         grid.push(row);
       }
 
-      const meridianSteps = isCompact ? [6, 11, 16] : [6, 11, 17, 23, 28];
-      ctx.strokeStyle = 'rgba(244, 244, 246, 0.042)';
+      const meridianSteps = isCompact ? [5, 10, 15] : [6, 12, 18, 24];
+      ctx.strokeStyle = 'rgba(244, 244, 246, 0.045)';
       ctx.lineWidth = 0.8;
       for (let m = 0; m < meridianSteps.length; m++) {
         const colIdx = meridianSteps[m];
         if (colIdx <= samples) {
-          const meridianPts = grid.map((row) => row[colIdx]);
-          drawSmoothPolyline(ctx, meridianPts);
+          drawSmoothPolyline(ctx, grid.map((row) => row[colIdx]));
         }
       }
 
       for (let i = 0; i < lineCount; i++) {
         const v = lineCount > 1 ? i / (lineCount - 1) : 0.5;
         const centerBell = Math.sin(Math.PI * v);
-        const row = grid[i];
-
-        let maxBoost = 0;
-        for (let k = 0; k < row.length; k++) {
-          if (row[k].boost > maxBoost) maxBoost = row[k].boost;
-        }
-
         const isAccent = i === accentIdxA || i === accentIdxB;
         if (isAccent) {
-          const baseAccent = i === accentIdxA ? 0.28 : 0.19;
-          const alpha = Math.min(0.45, baseAccent + maxBoost * 0.14);
-          ctx.strokeStyle = `rgba(212, 255, 63, ${alpha.toFixed(3)})`;
+          ctx.strokeStyle = i === accentIdxA ? 'rgba(217, 249, 157, 0.32)' : 'rgba(217, 249, 157, 0.2)';
           ctx.lineWidth = 1.05;
         } else {
-          const alpha = 0.042 + centerBell * 0.115 + maxBoost * 0.06;
+          const alpha = 0.045 + centerBell * 0.11;
           ctx.strokeStyle = `rgba(244, 244, 246, ${alpha.toFixed(3)})`;
           ctx.lineWidth = 0.9;
         }
-
-        drawSmoothPolyline(ctx, row);
-      }
-
-      const nodeDefs = [
-        { rowIdx: accentIdxA, u: 0.22 + ((t * 0.032) % 0.56) },
-        { rowIdx: accentIdxB, u: 0.78 - ((t * 0.026 + 0.21) % 0.56) },
-      ];
-
-      for (let n = 0; n < nodeDefs.length; n++) {
-        const nd = nodeDefs[n];
-        const v = lineCount > 1 ? nd.rowIdx / (lineCount - 1) : 0.5;
-        const pt = evaluatePoint(nd.u, v, t, localPtrX, localPtrY, ptrWeight);
-        ctx.fillStyle = 'rgba(212, 255, 63, 0.48)';
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, 1.55, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.strokeStyle = 'rgba(212, 255, 63, 0.22)';
-        ctx.lineWidth = 0.75;
-        ctx.beginPath();
-        ctx.moveTo(pt.x - 4.5, pt.y);
-        ctx.lineTo(pt.x + 4.5, pt.y);
-        ctx.moveTo(pt.x, pt.y - 4.5);
-        ctx.lineTo(pt.x, pt.y + 4.5);
-        ctx.stroke();
-      }
-    };
-
-    const loop = (now) => {
-      if (!isVisible || document.hidden || prefersReducedMotion) {
-        rafId = null;
-        return;
-      }
-      if (width > 0 && height > 0) {
-        drawField((now - start) * 0.001 + 2.8);
-      }
-      rafId = requestAnimationFrame(loop);
-    };
-
-    const ensureLoop = () => {
-      if (!rafId && isVisible && !document.hidden && !prefersReducedMotion) {
-        rafId = requestAnimationFrame(loop);
+        drawSmoothPolyline(ctx, grid[i]);
       }
     };
 
@@ -929,50 +509,31 @@
       height = rect.height;
       if (!width || !height) return;
       isCompact = (window.innerWidth || width) < 768;
-      const dpr = isCompact ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = isCompact ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.max(1, Math.floor(width * dpr));
       canvas.height = Math.max(1, Math.floor(height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      updateBounds();
       drawField(2.8);
-      ensureLoop();
     };
 
-    window.addEventListener('resize', resize);
-    window.addEventListener('load', resize);
-    requestAnimationFrame(resize);
+    const scheduleInit = () => {
+      if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(resize, { timeout: 1000 });
+      } else {
+        setTimeout(resize, 160);
+      }
+    };
 
-    if ('ResizeObserver' in window && canvas.parentElement) {
-      let roQueued = false;
-      const ro = new ResizeObserver(() => {
-        if (roQueued) return;
-        roQueued = true;
-        requestAnimationFrame(() => {
-          roQueued = false;
-          resize();
-        });
-      });
-      ro.observe(canvas.parentElement);
-    }
-
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            isVisible = entry.isIntersecting;
-            if (isVisible) {
-              updateBounds();
-              ensureLoop();
-            }
-          });
-        },
-        { threshold: 0.01 }
-      );
-      io.observe(canvas.parentElement || canvas);
-    }
-
-    document.addEventListener('visibilitychange', ensureLoop);
-    ensureLoop();
+    let resizeTimer = null;
+    window.addEventListener(
+      'resize',
+      () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(resize, 150);
+      },
+      { passive: true }
+    );
+    scheduleInit();
   }
 
   /* ==========================================================================
@@ -1019,11 +580,16 @@
     const reviewCount = Number(data.reviewCount) || total;
 
     let currentIdx = 0;
-    let isPaused = false;
+    let isHoveredOrFocused = false;
+    let userPaused = prefersReducedMotion;
     let timerId = null;
 
     const starSvg =
       '<svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M8 1.2l2.06 4.18 4.61.67-3.34 3.25.79 4.59L8 11.72l-4.12 2.17.79-4.59L1.33 6.05l4.61-.67L8 1.2z"/></svg>';
+    const pauseIcon =
+      '<svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true"><rect x="4" y="3" width="2.8" height="10"/><rect x="9.2" y="3" width="2.8" height="10"/></svg>';
+    const playIcon =
+      '<svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M5 3L13 8L5 13V3Z"/></svg>';
 
     const buildCardInner = (review) => {
       const starCount = Math.max(1, Math.min(5, Number(review.stars) || 5));
@@ -1055,7 +621,16 @@
     const navControlsHtml =
       total > 1
         ? `
-          <div class="feedback-nav" role="group" aria-label="Testimonial navigation">
+          <div class="feedback-nav" role="group" aria-label="Client review controls">
+            <button
+              type="button"
+              class="feedback-nav__btn"
+              id="feedback-pause-btn"
+              aria-pressed="${userPaused ? 'true' : 'false'}"
+              aria-label="${userPaused ? 'Resume automatic review rotation' : 'Pause automatic review rotation'}"
+            >
+              ${userPaused ? playIcon : pauseIcon}
+            </button>
             <button type="button" class="feedback-nav__btn" id="feedback-prev-btn" aria-label="Previous client review">
               <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
                 <path d="M10.5 3.5L6 8L10.5 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
@@ -1072,8 +647,8 @@
 
     wrapEl.innerHTML = `
       <div class="feedback-header">
-        <h2 class="feedback-header__title">CLIENT FEEDBACK</h2>
-        <span class="feedback-header__counter" aria-live="polite">
+        <h2 class="feedback-header__title">Client feedback</h2>
+        <span class="feedback-header__counter" id="feedback-counter" aria-live="off">
           <span class="feedback-header__counter-current" id="feedback-current-num">01</span> / ${pad2(total)}
         </span>
       </div>
@@ -1106,14 +681,20 @@
     wrapEl.hidden = false;
 
     const cardEl = document.getElementById('hero-feedback-card');
+    const counterEl = document.getElementById('feedback-counter');
     const currentNumEl = document.getElementById('feedback-current-num');
+    const pauseBtn = document.getElementById('feedback-pause-btn');
     const prevBtn = document.getElementById('feedback-prev-btn');
     const nextBtn = document.getElementById('feedback-next-btn');
 
-    const showReview = (nextIdx) => {
+    const showReview = (nextIdx, isManual = false) => {
       const normalized = (nextIdx + total) % total;
       if (normalized === currentIdx) return;
       currentIdx = normalized;
+
+      if (counterEl) {
+        counterEl.setAttribute('aria-live', isManual ? 'polite' : 'off');
+      }
 
       const applyUpdate = () => {
         if (cardEl) cardEl.innerHTML = buildCardInner(reviews[currentIdx]);
@@ -1129,55 +710,68 @@
       setTimeout(() => {
         applyUpdate();
         cardEl.classList.remove('is-fading');
-      }, 210);
+      }, 170);
     };
 
     const scheduleAutoShuffle = () => {
       clearInterval(timerId);
-      if (total <= 1 || prefersReducedMotion) return;
+      if (total <= 1 || prefersReducedMotion || userPaused) return;
       timerId = setInterval(() => {
-        if (!isPaused && !document.hidden && !prefersReducedMotion) {
-          showReview(currentIdx + 1);
+        if (!isHoveredOrFocused && !userPaused && !document.hidden && !prefersReducedMotion) {
+          showReview(currentIdx + 1, false);
         }
       }, 10000);
     };
 
+    if (pauseBtn) {
+      pauseBtn.addEventListener('click', () => {
+        userPaused = !userPaused;
+        pauseBtn.setAttribute('aria-pressed', String(userPaused));
+        pauseBtn.setAttribute(
+          'aria-label',
+          userPaused ? 'Resume automatic review rotation' : 'Pause automatic review rotation'
+        );
+        pauseBtn.innerHTML = userPaused ? playIcon : pauseIcon;
+        scheduleAutoShuffle();
+      });
+    }
+
     if (prevBtn) {
       prevBtn.addEventListener('click', () => {
-        showReview(currentIdx - 1);
+        showReview(currentIdx - 1, true);
         scheduleAutoShuffle();
       });
     }
 
     if (nextBtn) {
       nextBtn.addEventListener('click', () => {
-        showReview(currentIdx + 1);
+        showReview(currentIdx + 1, true);
         scheduleAutoShuffle();
       });
     }
 
     wrapEl.addEventListener('mouseenter', () => {
-      isPaused = true;
+      isHoveredOrFocused = true;
     });
     wrapEl.addEventListener('mouseleave', () => {
-      isPaused = false;
+      isHoveredOrFocused = false;
     });
     wrapEl.addEventListener('focusin', () => {
-      isPaused = true;
+      isHoveredOrFocused = true;
     });
     wrapEl.addEventListener('focusout', () => {
-      isPaused = false;
+      isHoveredOrFocused = false;
     });
 
     wrapEl.addEventListener('keydown', (e) => {
       if (total <= 1) return;
       if (e.key === 'ArrowRight') {
         e.preventDefault();
-        showReview(currentIdx + 1);
+        showReview(currentIdx + 1, true);
         scheduleAutoShuffle();
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        showReview(currentIdx - 1);
+        showReview(currentIdx - 1, true);
         scheduleAutoShuffle();
       }
     });
@@ -1230,7 +824,7 @@
         }
         ctx.strokeStyle =
           l === Math.floor(lines / 2)
-            ? '#D4FF3F'
+            ? '#D9F99D'
             : `rgba(244, 244, 246, ${(0.11 + ratio * 0.22).toFixed(2)})`;
         ctx.lineWidth = l === Math.floor(lines / 2) ? 1.5 : 1;
         ctx.stroke();
@@ -1238,12 +832,12 @@
 
       const rx = w * (0.5 + Math.cos(t * 0.55) * 0.22);
       const ry = h * (0.5 + Math.sin(t * 0.75) * 0.14);
-      ctx.strokeStyle = 'rgba(212, 255, 63, 0.72)';
+      ctx.strokeStyle = 'rgba(217, 249, 157, 0.72)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.arc(rx, ry, 24, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.fillStyle = '#D4FF3F';
+      ctx.fillStyle = '#D9F99D';
       ctx.fillRect(rx - 2, ry - 2, 4, 4);
       return;
     }
@@ -1262,12 +856,12 @@
           const inset = 5 + (phase * 0.5 + 0.5) * 5;
           const isAccent = (r === 1 && c === 2) || (r === 0 && c === 0);
 
-          ctx.strokeStyle = isAccent ? '#D4FF3F' : 'rgba(244, 244, 246, 0.28)';
+          ctx.strokeStyle = isAccent ? '#D9F99D' : 'rgba(244, 244, 246, 0.28)';
           ctx.lineWidth = isAccent ? 1.5 : 1;
           ctx.strokeRect(x + inset, y + inset, bw - inset * 2, bh - inset * 2);
 
           if (r === 1 && c === 2) {
-            ctx.fillStyle = 'rgba(212, 255, 63, 0.14)';
+            ctx.fillStyle = 'rgba(217, 249, 157, 0.14)';
             ctx.fillRect(x + inset, y + inset, bw - inset * 2, bh - inset * 2);
           }
         }
@@ -1304,7 +898,7 @@
             Math.abs(Math.cos(i * 0.9 - t * 1.4)) * 0.35) *
           (h * 0.26);
         const nearHead = Math.abs(x - playheadX) < stepX * 2.2;
-        ctx.strokeStyle = nearHead ? '#D4FF3F' : 'rgba(244, 244, 246, 0.36)';
+        ctx.strokeStyle = nearHead ? '#D9F99D' : 'rgba(244, 244, 246, 0.36)';
         ctx.lineWidth = nearHead ? 2 : 1.2;
         ctx.beginPath();
         ctx.moveTo(x, midY - amp);
@@ -1312,13 +906,13 @@
         ctx.stroke();
       }
 
-      ctx.strokeStyle = '#D4FF3F';
+      ctx.strokeStyle = '#D9F99D';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(playheadX, h * 0.16);
       ctx.lineTo(playheadX, h * 0.84);
       ctx.stroke();
-      ctx.fillStyle = '#D4FF3F';
+      ctx.fillStyle = '#D9F99D';
       ctx.fillRect(playheadX - 4, h * 0.15, 8, 5);
       return;
     }
@@ -1343,7 +937,7 @@
         ctx.closePath();
         ctx.strokeStyle =
           i === 10
-            ? '#D4FF3F'
+            ? '#D9F99D'
             : `rgba(244, 244, 246, ${(0.1 + (i / 14) * 0.28).toFixed(2)})`;
         ctx.lineWidth = i === 10 ? 1.5 : 1;
         ctx.stroke();
@@ -1375,7 +969,7 @@
 
       const px = fx + (fw * 2) / 3 + Math.cos(t * 0.8) * 10;
       const py = fy + fh / 3 + Math.sin(t * 0.9) * 8;
-      ctx.strokeStyle = '#D4FF3F';
+      ctx.strokeStyle = '#D9F99D';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.arc(px, py, 24 + Math.sin(t * 1.8) * 4, 0, Math.PI * 2);
@@ -1385,7 +979,7 @@
       ctx.fillRect(fx + 22, fy + fh * 0.38, fw * 0.34, 8);
       ctx.fillStyle = 'rgba(244, 244, 246, 0.36)';
       ctx.fillRect(fx + 22, fy + fh * 0.38 + 18, fw * 0.26, 6);
-      ctx.fillStyle = '#D4FF3F';
+      ctx.fillStyle = '#D9F99D';
       ctx.fillRect(fx + 22, fy + fh * 0.38 + 34, fw * 0.14, 4);
       return;
     }
@@ -1409,7 +1003,7 @@
         ctx.beginPath();
         ctx.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner);
         ctx.lineTo(Math.cos(angle) * outer, Math.sin(angle) * outer);
-        ctx.strokeStyle = i % 6 === 0 ? '#D4FF3F' : 'rgba(244, 244, 246, 0.42)';
+        ctx.strokeStyle = i % 6 === 0 ? '#D9F99D' : 'rgba(244, 244, 246, 0.42)';
         ctx.lineWidth = i % 6 === 0 ? 1.8 : 1;
         ctx.stroke();
       }
@@ -1440,7 +1034,7 @@
         ctx.beginPath();
         ctx.moveTo(x - Math.cos(angle) * len, y - Math.sin(angle) * len);
         ctx.lineTo(x + Math.cos(angle) * len, y + Math.sin(angle) * len);
-        ctx.strokeStyle = isHighlight ? '#D4FF3F' : 'rgba(244, 244, 246, 0.34)';
+        ctx.strokeStyle = isHighlight ? '#D9F99D' : 'rgba(244, 244, 246, 0.34)';
         ctx.lineWidth = isHighlight ? 1.5 : 1;
         ctx.stroke();
       }
@@ -1456,8 +1050,8 @@
 
   function ensureCanvasLoop() {
     if (canvasRafId || prefersReducedMotion || document.hidden) return;
-    const anyVisible = canvasEntries.some((item) => item.visible);
-    if (!anyVisible) return;
+    const anyActive = canvasEntries.some((item) => item.visible && item.active);
+    if (!anyActive) return;
 
     const loop = (now) => {
       if (document.hidden || prefersReducedMotion) {
@@ -1465,15 +1059,15 @@
         return;
       }
       const t = (now - canvasStartTime) * 0.001;
-      let hasVisible = false;
+      let hasActive = false;
       for (let i = 0; i < canvasEntries.length; i++) {
         const item = canvasEntries[i];
-        if (item.visible && item.width > 0) {
-          hasVisible = true;
+        if (item.visible && item.active && item.width > 0) {
+          hasActive = true;
           drawVisualScene(item.ctx, item.width, item.height, item.kind, t);
         }
       }
-      canvasRafId = hasVisible ? requestAnimationFrame(loop) : null;
+      canvasRafId = hasActive ? requestAnimationFrame(loop) : null;
     };
 
     canvasRafId = requestAnimationFrame(loop);
@@ -1496,6 +1090,7 @@
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
+      const host = canvas.closest('button, article, figure') || canvas.parentElement;
       const entry = {
         canvas,
         ctx,
@@ -1503,10 +1098,12 @@
         width: 0,
         height: 0,
         visible: false,
+        active: false,
+        drawn: false,
       };
 
       const resize = () => {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         const parent = canvas.parentElement;
         const rect = parent ? parent.getBoundingClientRect() : canvas.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
@@ -1516,7 +1113,26 @@
         canvas.height = Math.floor(rect.height * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         drawVisualScene(ctx, entry.width, entry.height, kind, 1.2);
+        entry.drawn = true;
       };
+
+      if (host && host.dataset.canvasHoverBound !== 'true') {
+        host.dataset.canvasHoverBound = 'true';
+        host.addEventListener('mouseenter', () => {
+          entry.active = true;
+          ensureCanvasLoop();
+        });
+        host.addEventListener('mouseleave', () => {
+          entry.active = false;
+        });
+        host.addEventListener('focusin', () => {
+          entry.active = true;
+          ensureCanvasLoop();
+        });
+        host.addEventListener('focusout', () => {
+          entry.active = false;
+        });
+      }
 
       entry.resize = resize;
       canvasEntries.push(entry);
@@ -1527,10 +1143,6 @@
       register(canvas, canvas.dataset.visual || 'ai-editorial');
     });
 
-    canvasEntries.forEach((item) => item.resize());
-
-    if (prefersReducedMotion) return;
-
     if ('IntersectionObserver' in window) {
       canvasObserver = new IntersectionObserver(
         (entries) => {
@@ -1540,12 +1152,12 @@
             );
             if (match) {
               match.visible = entry.isIntersecting;
-              if (match.visible && match.width === 0) match.resize();
+              if (match.visible && !match.drawn) match.resize();
             }
           });
           ensureCanvasLoop();
         },
-        { threshold: 0.02 }
+        { rootMargin: '160px 0px', threshold: 0.01 }
       );
       canvasEntries.forEach((item) =>
         canvasObserver.observe(item.canvas.parentElement || item.canvas)
@@ -1553,17 +1165,48 @@
     } else {
       canvasEntries.forEach((item) => {
         item.visible = true;
+        item.resize();
       });
-      ensureCanvasLoop();
     }
   }
 
-  window.addEventListener('resize', () => canvasEntries.forEach((i) => i.resize()));
-  window.addEventListener('load', () => canvasEntries.forEach((i) => i.resize()));
+  let canvasResizeTimer = null;
+  window.addEventListener(
+    'resize',
+    () => {
+      clearTimeout(canvasResizeTimer);
+      canvasResizeTimer = setTimeout(() => {
+        canvasEntries.forEach((i) => {
+          if (i.visible || i.drawn) i.resize();
+        });
+      }, 150);
+    },
+    { passive: true }
+  );
 
   /* ==========================================================================
-   * 07. CATEGORY FILTER TABS (Roving Tabindex), BENTO GRID & AI/DEV LAB
+   * 07. PROOF STRIP, CATEGORY FILTER TABS, BENTO GRID & AI/DEV LAB
    * ========================================================================== */
+  function renderProofStrip() {
+    const grid = document.getElementById('proof-strip-grid');
+    const data = CONTENT.proofStrip;
+    if (!grid || !data || !Array.isArray(data.groups)) return;
+
+    grid.innerHTML = data.groups
+      .map(
+        (group) => `
+          <div class="proof-strip__group">
+            <h2 class="proof-strip__heading">${escapeHtml(group.heading)}</h2>
+            <ul class="proof-strip__items">
+              ${(group.items || [])
+                .map((item) => `<li class="proof-strip__item">${escapeHtml(item)}</li>`)
+                .join('')}
+            </ul>
+          </div>
+        `
+      )
+      .join('');
+  }
   let activeCategory = 'all';
 
   function renderFilterTabs() {
@@ -1672,7 +1315,7 @@
           <article class="bento-card ${sizeClass}" data-project-id="${escapeAttr(project.id)}" data-reveal-card>
             <div class="bento-card__header">
               <div class="bento-card__meta-row">
-                <span class="mono-label">${escapeHtml(project.index)} // ${escapeHtml(project.categoryLabel)} · ${escapeHtml(project.year)}</span>
+                <span class="mono-label">${escapeHtml(project.index)} · ${escapeHtml(project.categoryLabel)} · ${escapeHtml(project.year)}</span>
                 ${typeBadgeHtml}
               </div>
               <h3 class="bento-card__title">
@@ -1688,7 +1331,7 @@
               class="bento-card__media-trigger"
               data-card-cursor
               data-open-project="${escapeAttr(project.id)}"
-              aria-label="Quick preview structured case study for ${escapeAttr(project.title)}"
+              aria-label="Open quick preview for ${escapeAttr(project.title)}"
             >
               <div class="bento-card__media" data-reveal-media>
                 ${mediaInner}
@@ -1707,15 +1350,15 @@
               <div class="bento-card__actions">
                 <button
                   type="button"
-                  class="bento-card__quick-btn mono-label"
+                  class="bento-card__quick-btn"
                   data-open-project="${escapeAttr(project.id)}"
-                  aria-label="Open quick summary modal for ${escapeAttr(project.title)}"
+                  aria-label="Quick view 3-block case study for ${escapeAttr(project.title)}"
                 >
                   Quick View
                 </button>
                 <a
                   href="${escapeAttr(detailHref)}"
-                  class="bento-card__cta mono-label text-link"
+                  class="bento-card__cta text-link"
                   aria-label="Read full case study page for ${escapeAttr(project.title)}"
                 >
                   Case Study →
@@ -1883,6 +1526,63 @@
     });
   }
 
+  function renderAndInitFaqAccordion() {
+    const container = document.getElementById('faq-accordion');
+    if (!container || !Array.isArray(CONTENT.faqs)) return;
+
+    container.innerHTML = CONTENT.faqs
+      .map((faq, idx) => {
+        const isOpen = idx === 0;
+        const num = String(idx + 1).padStart(2, '0');
+        const triggerId = `faq-trigger-${idx + 1}`;
+        const panelId = `faq-panel-${idx + 1}`;
+        return `
+          <div class="accordion-item${isOpen ? ' is-open' : ''}">
+            <button
+              type="button"
+              id="${triggerId}"
+              class="accordion-item__trigger"
+              aria-expanded="${isOpen ? 'true' : 'false'}"
+              aria-controls="${panelId}"
+            >
+              <span class="mono-index">${num}</span>
+              <span class="accordion-item__title">${escapeHtml(faq.question)}</span>
+              <span class="accordion-item__plus" aria-hidden="true"></span>
+            </button>
+            <div class="accordion-item__panel" id="${panelId}" role="region" aria-labelledby="${triggerId}"${isOpen ? '' : ' hidden'}>
+              <p>${escapeHtml(faq.answer)}</p>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+
+    const items = container.querySelectorAll('.accordion-item');
+    items.forEach((item) => {
+      const trigger = item.querySelector('.accordion-item__trigger');
+      const panel = item.querySelector('.accordion-item__panel');
+      if (!trigger || !panel) return;
+
+      trigger.addEventListener('click', () => {
+        const isOpen = item.classList.contains('is-open');
+
+        items.forEach((other) => {
+          if (other !== item) {
+            other.classList.remove('is-open');
+            const otherBtn = other.querySelector('.accordion-item__trigger');
+            const otherPanel = other.querySelector('.accordion-item__panel');
+            if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
+            if (otherPanel) otherPanel.hidden = true;
+          }
+        });
+
+        item.classList.toggle('is-open', !isOpen);
+        trigger.setAttribute('aria-expanded', String(!isOpen));
+        panel.hidden = isOpen;
+      });
+    });
+  }
+
   /* ==========================================================================
    * 09. STRUCTURED CASE STUDY & SHOWREEL MODALS (Focus Trap + Reduced Motion)
    * ========================================================================== */
@@ -2010,15 +1710,15 @@
       });
     }
 
-    // Structured Case Study Modal
+    // Reusable 3-Block Case Study Modal (Mockup Slot + Client & Problem | Deliverables | Outcome)
     const projectModal = document.getElementById('project-modal');
     const metaEl = document.getElementById('project-modal-meta');
     const titleEl = document.getElementById('project-modal-title');
-    const summaryEl = document.getElementById('project-modal-summary');
-    const objectivesEl = document.getElementById('project-modal-objectives');
+    const mockupEl = document.getElementById('project-modal-mockup');
+    const problemEl = document.getElementById('project-modal-problem');
+    const approachEl = document.getElementById('project-modal-approach');
     const deliverablesEl = document.getElementById('project-modal-deliverables');
-    const processEl = document.getElementById('project-modal-process');
-    const outcomeSummaryEl = document.getElementById('project-modal-outcome-summary');
+    const outcomeEl = document.getElementById('project-modal-outcome');
     const outcomesEl = document.getElementById('project-modal-outcomes');
     const detailLinkEl = document.getElementById('project-modal-detail-link');
 
@@ -2033,46 +1733,50 @@
       const cs = project.caseStudy || {};
       activeProjectCategory = project.category;
 
-      const typeSuffix = project.projectType ? ` · ${project.projectType.toUpperCase()}` : '';
+      const typeSuffix = project.projectType ? ` · ${project.projectType}` : '';
       if (metaEl) {
-        metaEl.textContent = `${project.index} // ${project.categoryLabel.toUpperCase()} — ${project.year}${typeSuffix}`;
+        metaEl.textContent = `${project.index} · ${project.categoryLabel} · ${project.year}${typeSuffix}`;
       }
       if (titleEl) titleEl.textContent = project.title;
-      if (summaryEl) summaryEl.textContent = cs.overview || cs.summary || project.excerpt;
 
-      if (objectivesEl) {
-        const objs = Array.isArray(cs.objectives) && cs.objectives.length
-          ? cs.objectives
-          : [cs.challenge || project.excerpt];
-        objectivesEl.innerHTML = objs.map((o) => `<li>${escapeHtml(o)}</li>`).join('');
+      if (mockupEl) {
+        if (project.mediaImage) {
+          mockupEl.classList.add('has-image');
+          mockupEl.innerHTML = `<img src="${escapeAttr(project.mediaImage)}" alt="${escapeAttr(project.title)} preview" loading="lazy" decoding="async" />`;
+        } else {
+          mockupEl.classList.remove('has-image');
+          const note =
+            cs.mockupSlotNote ||
+            'Placeholder visual — add an image path in mediaImage (data/content.js) to display real project mockups here.';
+          mockupEl.innerHTML = `
+            <div class="project-modal__mockup-placeholder">
+              <span class="mono-label mono-label--accent">Mockup slot · ${escapeHtml(project.mediaTag || project.categoryLabel)}</span>
+              <p>${escapeHtml(note)}</p>
+            </div>
+          `;
+        }
+      }
+
+      if (problemEl) {
+        problemEl.textContent = cs.clientProblemPlaceholder || cs.challenge || cs.overview || project.excerpt;
+      }
+      if (approachEl) {
+        approachEl.textContent = cs.approach || '';
+        approachEl.hidden = !cs.approach;
       }
 
       if (deliverablesEl) {
-        const dels = Array.isArray(cs.deliverables) && cs.deliverables.length
-          ? cs.deliverables
-          : project.tags || [];
+        const dels =
+          Array.isArray(cs.deliverables) && cs.deliverables.length
+            ? cs.deliverables
+            : project.tags || [];
         deliverablesEl.innerHTML = dels.map((d) => `<li>${escapeHtml(d)}</li>`).join('');
       }
 
-      if (processEl) {
-        const steps = Array.isArray(cs.process) && cs.process.length
-          ? cs.process
-          : [{ phase: 'Production Approach', detail: cs.approach || '' }];
-        processEl.innerHTML = steps
-          .map(
-            (st) => `
-              <div class="process-step">
-                <h4 class="process-step__title">${escapeHtml(st.phase)}</h4>
-                <p class="process-step__detail">${escapeHtml(st.detail)}</p>
-              </div>
-            `
-          )
-          .join('');
-      }
-
-      if (outcomeSummaryEl) {
-        outcomeSummaryEl.textContent = cs.outcomeSummary || '';
-        outcomeSummaryEl.hidden = !cs.outcomeSummary;
+      if (outcomeEl) {
+        outcomeEl.textContent =
+          cs.outcomeSummary ||
+          'Placeholder outcome slot — replace with measurable client results once the real case study is added.';
       }
 
       if (outcomesEl) {
@@ -2320,10 +2024,9 @@
   initStudioClock();
   initNavigation();
   bindCursorPills(document);
-  initAmbientBackground();
-  initHeroField();
   initHeroTestimonials();
   initHeroContourField();
+  renderProofStrip();
   renderFilterTabs();
   renderProjectsGrid(false);
   if (!document.getElementById('bento-grid')) {
@@ -2333,6 +2036,7 @@
   renderLabSection();
   initRepulsionField();
   renderAndInitServicesAccordion();
+  renderAndInitFaqAccordion();
   initModals();
   initContactAndBriefForm();
 })();

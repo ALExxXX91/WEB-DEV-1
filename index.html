@@ -3,18 +3,18 @@
   FILE: index.html
   PROJECT: Ranit Karmakar — Graphic Designer, Video Producer & AI Visual Designer
   DESCRIPTION:
-    Semantic HTML5 flagship portfolio structured around a 4-stage journey:
-    00. Atmosphere (Fixed Quantized Lime Wireframe Grid Trail, Studio Wash & Grain)
-    01. Orient (Floating Nav + Symmetric 3-Col Kinetic Hero + Portrait +Contour Field)
-    02. Immediate Proof (16:9 Interactive Showreel Container)
-    03. Deep Inspection (Filterable Asymmetric Bento Grid + Case Study Modal)
-    04. Services & Inquiry (Core Services Accordion + Working Project Brief Form)
+    Semantic HTML5 flagship portfolio structured around a focused visual journey:
+    00. Atmosphere (Instant Obsidian CSS Gradient + Post-FCP Raw WebGL2 Shader)
+    01. Orient (Floating Nav + 3-Col Editorial Hero + Portrait + Google Reviews)
+    02. Immediate Proof (16:9 Interactive Showreel + Minimal Proof Strip)
+    03. Deep Inspection (Filterable Asymmetric Bento Grid + 3-Block Case Modal)
+    04. Lab, Services, FAQ & Inquiry (AI/Dev Lab, Core Services, FAQ, Brief Form)
   DEPENDENCIES:
-    - Google Fonts: Syne (Display), DM Sans (Geometric Sans), IBM Plex Mono (Meta),
-      Instrument Serif (Italic Accent)
-    - styles.css: Zero-framework dark Swiss-grid CSS with custom properties
-    - data/content.js: Editable single source of truth for projects & copy
-    - main.js: Dynamic rendering, quantized grid trail, hero contour, filtering, IST clock
+    - Google Fonts (non-blocking): Syne (Display), DM Sans (UI/Body), IBM Plex Mono
+    - styles.css: Zero-framework dark editorial CSS with custom properties
+    - data/content.js: Editable single source of truth for projects, proof, FAQ & copy
+    - bg-shader.js: Deferred raw WebGL2 fragment shader (pauses off-screen/hidden)
+    - main.js: Dynamic rendering, filtering, accessible modals/accordions, brief form
   =============================================================================
 -->
 <!DOCTYPE html>
@@ -25,7 +25,7 @@
   <title>Ranit Karmakar — Graphic Design, Video &amp; AI Creative</title>
   <meta
     name="description"
-    content="Ranit Karmakar — Graphic Designer and AI-driven creative in Kolkata, India. Brand design, presentations, video production, and AI visual workflows."
+    content="Ranit Karmakar — Graphic Designer and video producer in Kolkata, India. Brand collateral, presentations, short-form video edits, and art-directed AI visual workflows."
   />
   <meta name="author" content="Ranit Karmakar" />
   <meta name="theme-color" content="#0B0B0D" />
@@ -38,6 +38,21 @@
   <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
 
+  <!-- Preload Hero LCP Portrait (WebP responsive variants) -->
+  <link
+    rel="preload"
+    as="image"
+    type="image/webp"
+    imagesrcset="
+      assets/ranit-portrait-600.webp 600w,
+      assets/ranit-portrait-720.webp 720w,
+      assets/ranit-portrait-1050.webp 1050w,
+      assets/ranit-portrait.webp 1500w
+    "
+    imagesizes="(min-width: 1360px) 620px, (min-width: 1024px) 42vw, (min-width: 768px) 44vw, 88vw"
+    fetchpriority="high"
+  />
+
   <!-- Open Graph Metadata -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Ranit Karmakar" />
@@ -46,7 +61,7 @@
   <meta property="og:title" content="Ranit Karmakar — Graphic Design, Video &amp; AI Creative" />
   <meta
     property="og:description"
-    content="Graphic Designer and AI-driven creative professional in Kolkata, India—brand &amp; presentation design, video production, and AI-assisted visual workflows."
+    content="Graphic Designer and video producer in Kolkata, India—brand collateral, presentations, video production, and AI-assisted visual workflows."
   />
   <meta property="og:image" content="https://alexxxx91.github.io/WEB-DEV-1/assets/og-image.jpg" />
   <meta property="og:image:type" content="image/jpeg" />
@@ -62,7 +77,7 @@
   <meta name="twitter:title" content="Ranit Karmakar — Graphic Design, Video &amp; AI Creative" />
   <meta
     name="twitter:description"
-    content="Graphic Designer and AI-driven creative professional in Kolkata, India—brand &amp; presentation design, video production, and AI-assisted visual workflows."
+    content="Graphic Designer and video producer in Kolkata, India—brand collateral, presentations, video production, and AI-assisted visual workflows."
   />
   <meta name="twitter:image" content="https://alexxxx91.github.io/WEB-DEV-1/assets/og-image.jpg" />
   <meta
@@ -70,74 +85,126 @@
     content="Ranit Karmakar — Graphic Designer and AI-Driven Creative Professional based in Kolkata, India"
   />
 
-  <!-- JSON-LD Structured Data (Person) -->
+  <!-- JSON-LD Structured Data (Person + WebSite + LocalBusiness in Kolkata) -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Person",
-    "@id": "https://alexxxx91.github.io/WEB-DEV-1/#person",
-    "name": "Ranit Karmakar",
-    "url": "https://alexxxx91.github.io/WEB-DEV-1/",
-    "image": "https://alexxxx91.github.io/WEB-DEV-1/assets/ranit-portrait.jpg",
-    "jobTitle": "Graphic Designer & AI-Driven Creative Professional",
-    "description": "Graphic designer and AI-driven creative professional based in Kolkata, India, working across graphic design, presentation design, video production, AI-assisted visual workflows, and emerging web development.",
-    "email": "mailto:ranitkarmakar69@gmail.com",
-    "address": {
-      "@type": "PostalAddress",
-      "addressLocality": "Kolkata",
-      "addressRegion": "West Bengal",
-      "addressCountry": "IN"
-    },
-    "knowsAbout": [
-      "Graphic Design",
-      "Brand Identity",
-      "Presentation Design",
-      "Video Production",
-      "Motion Graphics",
-      "AI-Assisted Visual Design",
-      "Web Development"
-    ],
-    "sameAs": [
-      "https://github.com/ALExxXX91",
-      "https://maps.app.goo.gl/1Kc2XoVXD86DD2FLA"
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": "https://alexxxx91.github.io/WEB-DEV-1/#person",
+        "name": "Ranit Karmakar",
+        "url": "https://alexxxx91.github.io/WEB-DEV-1/",
+        "image": "https://alexxxx91.github.io/WEB-DEV-1/assets/ranit-portrait-1050.jpg",
+        "jobTitle": "Graphic Designer & AI-Driven Creative Professional",
+        "description": "Graphic designer and video producer based in Kolkata, India, working across graphic design, presentation design, video production, AI-assisted visual workflows, and emerging web development.",
+        "email": "mailto:ranitkarmakar69@gmail.com",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Kolkata",
+          "addressRegion": "West Bengal",
+          "addressCountry": "IN"
+        },
+        "knowsAbout": [
+          "Graphic Design",
+          "Brand Identity",
+          "Presentation Design",
+          "Video Production",
+          "Motion Graphics",
+          "AI-Assisted Visual Design",
+          "Web Development"
+        ],
+        "sameAs": [
+          "https://github.com/ALExxXX91",
+          "https://maps.app.goo.gl/1Kc2XoVXD86DD2FLA"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://alexxxx91.github.io/WEB-DEV-1/#website",
+        "url": "https://alexxxx91.github.io/WEB-DEV-1/",
+        "name": "Ranit Karmakar — Graphic Design, Video & AI Creative",
+        "description": "Portfolio of Ranit Karmakar, graphic designer, video producer, and AI-driven visual creative based in Kolkata, India.",
+        "inLanguage": "en-IN",
+        "publisher": {
+          "@id": "https://alexxxx91.github.io/WEB-DEV-1/#person"
+        }
+      },
+      {
+        "@type": "LocalBusiness",
+        "@id": "https://alexxxx91.github.io/WEB-DEV-1/#localbusiness",
+        "name": "Ranit Karmakar — Design, Video & AI Creative Studio",
+        "url": "https://alexxxx91.github.io/WEB-DEV-1/",
+        "image": "https://alexxxx91.github.io/WEB-DEV-1/assets/og-image.jpg",
+        "email": "mailto:ranitkarmakar69@gmail.com",
+        "founder": {
+          "@id": "https://alexxxx91.github.io/WEB-DEV-1/#person"
+        },
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Kolkata",
+          "addressRegion": "West Bengal",
+          "addressCountry": "IN"
+        },
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": 22.5726,
+          "longitude": 88.3639
+        },
+        "areaServed": [
+          {
+            "@type": "City",
+            "name": "Kolkata"
+          },
+          {
+            "@type": "Country",
+            "name": "India"
+          },
+          "Worldwide (Remote)"
+        ],
+        "sameAs": [
+          "https://github.com/ALExxXX91",
+          "https://maps.app.goo.gl/1Kc2XoVXD86DD2FLA"
+        ]
+      }
     ]
   }
   </script>
 
-  <!-- Google Fonts: Expressive Display (Syne) + Geometric Sans (DM Sans) + Technical Mono (IBM Plex Mono) + Italic Serif Accent (Instrument Serif) -->
+  <!-- Google Fonts (Non-Blocking Load with Swap): Syne + DM Sans + IBM Plex Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@1&family=Syne:wght@600;700;800&display=swap"
     rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..600&family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@600;700&display=swap"
+    media="print"
+    onload="this.media='all'"
   />
+  <noscript>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..600&family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@600;700&display=swap"
+    />
+  </noscript>
 
   <link rel="stylesheet" href="styles.css" />
   <script src="data/content.js" defer></script>
+  <script src="bg-shader.js" defer></script>
   <script src="main.js" defer></script>
 </head>
 <body>
   <!-- Keyboard Accessibility Skip Link -->
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
-  <!-- =========================================================================
-       QUANTIZED WIREFRAME GRID BACKDROP (Behind All Content, Zero Pointer Blocking)
-       Site-wide architectural square grid with crisp #D4FF3F lime stroke-only
-       cell trail on pointer movement (~1s smooth decay, auto-sleeps when idle),
-       subtle studio wash, and fine monochromatic 35mm film grain.
-       ========================================================================= -->
-  <div class="ambient-backdrop" id="ambient-backdrop" aria-hidden="true">
-    <div class="ambient-backdrop__light"></div>
-    <canvas id="ambient-grid-canvas" class="ambient-backdrop__grid"></canvas>
-    <div class="ambient-backdrop__grain"></div>
-  </div>
+  <!-- Instant CSS Obsidian Gradient Fallback (Zero JS / Zero Paint Blocking) -->
+  <div class="ambient-backdrop" id="ambient-backdrop" aria-hidden="true"></div>
 
   <!-- =========================================================================
-       FLOATING TOP BAR (Split Alignment Over Hero Right Panel + Glass on Scroll)
+       FLOATING TOP BAR
        ========================================================================= -->
   <header class="site-header" id="site-header">
     <nav class="site-nav" aria-label="Primary navigation">
-      <!-- Left Identity Cluster: RK / RANIT Logo + Role & Live Kolkata/IST Clock -->
+      <!-- Left Identity Cluster: RK / Ranit Logo + Role & Live Kolkata/IST Clock -->
       <div class="site-nav__brand-cluster">
         <a href="#top" class="brand-mark" aria-label="Ranit Karmakar home">
           <span class="brand-mark__monogram" aria-hidden="true">
@@ -148,8 +215,8 @@
             </svg>
           </span>
           <span class="brand-mark__word">
-            <span class="brand-mark__primary">RANIT</span>
-            <span class="brand-mark__expanded" aria-hidden="true">&nbsp;KARMAKAR</span>
+            <span class="brand-mark__primary">Ranit</span>
+            <span class="brand-mark__expanded" aria-hidden="true">&nbsp;Karmakar</span>
           </span>
         </a>
 
@@ -158,12 +225,12 @@
           <span class="site-nav__clock mono-label">
             <span>Kolkata</span>
             <span class="telemetry-sep" aria-hidden="true">/</span>
-            <time id="studio-clock" datetime="2026-12-21">IST 00:00:00</time>
+            <time id="studio-clock" datetime="2027-01-02">IST 00:00:00</time>
           </span>
         </div>
       </div>
 
-      <!-- Right Navigation Cluster (Aligned inside top of Hero Right Panel on Desktop) -->
+      <!-- Right Navigation Cluster -->
       <div class="site-nav__right">
         <ul class="site-nav__links">
           <li>
@@ -179,6 +246,11 @@
           <li>
             <a href="#practice" class="nav-link">
               <span class="nav-link__text">Services</span>
+            </a>
+          </li>
+          <li>
+            <a href="#faq" class="nav-link">
+              <span class="nav-link__text">FAQ</span>
             </a>
           </li>
         </ul>
@@ -211,11 +283,11 @@
   <!-- Mobile Full-Viewport Navigation Drawer (< 1024px) -->
   <div class="mobile-drawer" id="mobile-drawer" hidden aria-hidden="true">
     <div class="mobile-drawer__inner container">
-      <p class="mono-label">Ranit Karmakar — Navigation</p>
+      <p class="mono-label">Navigation</p>
       <nav class="mobile-drawer__nav" aria-label="Mobile navigation">
         <a href="#work" class="mobile-drawer__link" data-drawer-link>
           <span class="mono-index">01</span>
-          <span>Work</span>
+          <span>Selected Work</span>
         </a>
         <a href="#lab" class="mobile-drawer__link" data-drawer-link>
           <span class="mono-index">02</span>
@@ -225,14 +297,18 @@
           <span class="mono-index">03</span>
           <span>Services</span>
         </a>
-        <a href="#contact" class="mobile-drawer__link" data-drawer-link>
+        <a href="#faq" class="mobile-drawer__link" data-drawer-link>
           <span class="mono-index">04</span>
+          <span>FAQ</span>
+        </a>
+        <a href="#contact" class="mobile-drawer__link" data-drawer-link>
+          <span class="mono-index">05</span>
           <span>Contact</span>
         </a>
       </nav>
       <div class="mobile-drawer__footer">
         <a href="mailto:ranitkarmakar69@gmail.com" class="text-link">ranitkarmakar69@gmail.com</a>
-        <span class="mono-label">OPEN TO REMOTE PROJECTS — KOLKATA, INDIA</span>
+        <span class="mono-label">Open to remote projects · Kolkata, India</span>
       </div>
     </div>
   </div>
@@ -242,42 +318,34 @@
        ========================================================================= -->
   <main id="main-content">
     <!-- =======================================================================
-         STAGE 01 & 02: ART-DIRECTED EDITORIAL HERO + PRESERVED 16:9 SHOWREEL
+         STAGE 01 & 02: EDITORIAL HERO (POST-FCP WEBGL2 SHADER) + 16:9 SHOWREEL
          ======================================================================= -->
     <section id="top" class="hero" aria-labelledby="hero-heading">
-      <!-- Stage 01: Three-Column Editorial Hero (Headline | Cinematic Portrait | Client Feedback) -->
-      <div class="hero__editorial">
-        <!-- Layer 0: Subtle Architectural Grid Canvas -->
-        <canvas id="hero-field" class="hero__canvas" aria-hidden="true"></canvas>
+      <!-- Stage 01: Three-Column Editorial Hero (Headline | Studio Portrait | Google Reviews) -->
+      <div class="hero__editorial" data-bg-observe>
+        <!-- Layer 0: Deferred Raw WebGL2 Live Shader Canvas (mounts after FCP, pauses off-screen) -->
+        <canvas id="ambient-shader-canvas" class="hero__shader-canvas" aria-hidden="true"></canvas>
 
         <!-- Foreground Three-Column Stage -->
         <div class="hero__stage">
           <div class="hero__grid">
-            <!-- Left Column: Discipline Tags, 3-Line Headline, Statement & CTAs -->
+            <!-- Left Column: Discipline Line, Outcome Headline, Concise Intro & 2 CTAs -->
             <div class="hero__left">
-              <ul class="hero__tags" aria-label="Core disciplines">
-                <li class="hero__tag mono-label">Graphic Design</li>
-                <li class="hero__tag mono-label">Video Production</li>
-                <li class="hero__tag mono-label">AI-Driven Creative</li>
-              </ul>
+              <p class="hero__disciplines mono-label">
+                Graphic design · Video production · AI visuals
+              </p>
 
               <h1 id="hero-heading" class="hero__headline">
-                <span class="kinetic-line">
-                  <span class="kinetic-line__inner" style="--line-index: 0;">Graphic design</span>
-                </span>
-                <span class="kinetic-line">
-                  <span class="kinetic-line__inner" style="--line-index: 1;">&amp; AI-driven</span>
-                </span>
-                <span class="kinetic-line">
-                  <span class="kinetic-line__inner" style="--line-index: 2;"><em class="hero__headline-serif">creative work</em><span class="accent-dot" aria-hidden="true">.</span></span>
-                </span>
+                <span class="hero__headline-line">Brand design,</span>
+                <span class="hero__headline-line">video &amp; AI visuals</span>
+                <span class="hero__headline-line hero__headline-accent">for growing teams</span>
               </h1>
 
               <div class="hero__editorial-body">
                 <p class="hero__statement" id="hero-statement">
-                  Graphic designer and AI-driven creative professional based in Kolkata—combining
-                  brand &amp; presentation design, video production, AI-assisted visual workflows,
-                  and emerging web development for brands and businesses.
+                  I'm Ranit Karmakar, a graphic designer and video producer in Kolkata. I design
+                  clear presentations, brand collateral, short-form video edits, and art-directed
+                  AI visuals for businesses and creators. Available worldwide on IST hours.
                 </p>
 
                 <div class="hero__actions">
@@ -304,29 +372,30 @@
               </div>
             </div>
 
-            <!-- Centre Column: Studio Portrait Facing Headline (WebP + JPEG Fallback) -->
+            <!-- Centre Column: Studio Portrait (Optimized Responsive WebP + JPEG Fallback) -->
             <figure class="hero__portrait">
               <picture class="hero__portrait-picture">
                 <source
                   type="image/webp"
                   srcset="
                     assets/ranit-portrait-600.webp 600w,
+                    assets/ranit-portrait-720.webp 720w,
                     assets/ranit-portrait-1050.webp 1050w,
                     assets/ranit-portrait.webp 1500w
                   "
-                  sizes="(min-width: 1360px) 632px, (min-width: 1024px) 44vw, (min-width: 768px) 46vw, 90vw"
+                  sizes="(min-width: 1360px) 620px, (min-width: 1024px) 42vw, (min-width: 768px) 44vw, 88vw"
                 />
                 <img
-                  src="assets/ranit-portrait.jpg"
+                  src="assets/ranit-portrait-1050.jpg"
                   srcset="
                     assets/ranit-portrait-600.jpg 600w,
                     assets/ranit-portrait-1050.jpg 1050w,
                     assets/ranit-portrait.jpg 1500w
                   "
-                  sizes="(min-width: 1360px) 632px, (min-width: 1024px) 44vw, (min-width: 768px) 46vw, 90vw"
-                  alt="Studio portrait of Ranit Karmakar wearing glasses and a dark overshirt, looking towards the headline"
-                  width="1500"
-                  height="2000"
+                  sizes="(min-width: 1360px) 620px, (min-width: 1024px) 42vw, (min-width: 768px) 44vw, 88vw"
+                  alt="Studio portrait of Ranit Karmakar wearing glasses and a dark overshirt, looking toward the headline"
+                  width="1050"
+                  height="1400"
                   fetchpriority="high"
                   decoding="async"
                   class="hero__portrait-img"
@@ -334,7 +403,7 @@
               </picture>
             </figure>
 
-            <!-- Right Column: Lifted Availability + Minimal Client Feedback Presentation -->
+            <!-- Right Column: Availability + Verbatim Google Reviews Card -->
             <aside class="hero__right" aria-label="Availability and client feedback">
               <div class="hero__availability">
                 <span class="hero__availability-label mono-label">
@@ -346,14 +415,14 @@
 
               <div class="hero__feedback" id="hero-testimonial-wrap" hidden></div>
 
-              <!-- Generative Flowing Wireframe / Topographic Contour Visual -->
+              <!-- Lightweight Architectural Contour Accent -->
               <div class="hero__contour-field" aria-hidden="true">
                 <canvas id="hero-contour-canvas" class="hero__contour-canvas"></canvas>
               </div>
             </aside>
           </div>
 
-          <!-- Slim Bottom Information Strip (Based in + Next section) -->
+          <!-- Slim Bottom Information Strip -->
           <div class="hero__colophon">
             <div class="hero__colophon-cell hero__colophon-cell--location">
               <span class="mono-label hero__colophon-label">Based in</span>
@@ -371,7 +440,7 @@
         </div>
       </div>
 
-      <!-- Stage 02: Preserved 16:9 Showreel Container (Untouched Markup & JS) -->
+      <!-- Stage 02: 16:9 Interactive Showreel Container -->
       <div class="container hero__showreel-stage">
         <figure class="showreel" id="showreel">
           <button
@@ -393,12 +462,12 @@
             <div class="showreel__hud showreel__hud--top" aria-hidden="true">
               <span class="mono-label mono-label--light" id="showreel-top-label">
                 <span class="rec-dot" aria-hidden="true"></span>
-                REEL 2026 // DESIGN, VIDEO &amp; AI
+                Reel 2026 · Design, Video &amp; AI
               </span>
-              <span class="mono-label" id="showreel-duration-label">16:9 • 01:30</span>
+              <span class="mono-label" id="showreel-duration-label">16:9 · 01:30</span>
             </div>
 
-            <!-- Center Subtle Play Emblem -->
+            <!-- Center Play Control -->
             <span class="showreel__play-badge" aria-hidden="true">
               <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor">
                 <path d="M4 2.5L13.5 8L4 13.5V2.5Z" />
@@ -408,11 +477,11 @@
 
             <!-- Bottom Showreel HUD -->
             <div class="showreel__hud showreel__hud--bottom" aria-hidden="true">
-              <span class="mono-label" id="showreel-bottom-label">GRAPHIC DESIGN / VIDEO PRODUCTION / AI WORKFLOWS</span>
-              <span class="mono-label">CLICK TO EXPAND</span>
+              <span class="mono-label" id="showreel-bottom-label">Graphic design · Video production · AI workflows</span>
+              <span class="mono-label">Open reel</span>
             </div>
 
-            <!-- Floating Lerp Cursor Pill (DESIGN.md §4.2) -->
+            <!-- Floating Lerp Cursor Pill -->
             <span class="cursor-pill" data-cursor-pill aria-hidden="true">
               <span>Play Reel</span>
               <svg viewBox="0 0 14 10" width="14" height="10" fill="none">
@@ -428,39 +497,36 @@
     </section>
 
     <!-- =======================================================================
-         EDITORIAL SECTION MARKER (Adapted from DESIGN.md §1.5)
+         MINIMAL PROOF STRIP (Editable Client Types & Core Deliverables Slots)
          ======================================================================= -->
-    <div class="section-marker" aria-hidden="true">
-      <div class="container section-marker__inner">
-        <span class="section-marker__word">02 / SELECTED WORK</span>
-        <span class="section-marker__line"></span>
-        <span class="section-marker__word section-marker__word--mid">GRAPHIC DESIGN • VIDEO • AI VISUALS</span>
-        <span class="section-marker__line section-marker__line--mid"></span>
-        <span class="section-marker__word">2025 — 2026</span>
+    <section class="proof-strip" id="proof" aria-label="Client types and core deliverables">
+      <div class="container">
+        <div class="proof-strip__grid" id="proof-strip-grid"></div>
       </div>
-    </div>
+    </section>
 
     <!-- =======================================================================
-         STAGE 03: FILTERABLE ASYMMETRIC BENTO GRID (Data-Driven via data/content.js)
+         STAGE 03: FILTERABLE ASYMMETRIC BENTO GRID (Placeholder Portfolio Slots)
          ======================================================================= -->
     <section id="work" class="work-section" aria-labelledby="work-heading">
       <div class="container">
         <header class="section-header grid-12">
           <div class="section-header__lead">
-            <p class="mono-label">02 // Selected Portfolio</p>
+            <p class="section-kicker mono-label">01 · Selected work</p>
             <h2 id="work-heading" class="section-title">
-              Graphic design, video edits &amp; AI-directed visuals.
+              Graphic design, video edits &amp; AI-directed visuals
             </h2>
           </div>
           <div class="section-header__meta">
             <p class="section-summary">
-              Filter by discipline to explore graphic &amp; presentation design, video production
-              work, and AI-assisted visual studies. Select any entry to inspect the full breakdown.
+              Filter by discipline to inspect current placeholder layouts for brand &amp;
+              presentation design, video production, and AI visual studies. Open any entry to
+              view its 3-block case study structure.
             </p>
           </div>
         </header>
 
-        <!-- Category Filter Tabs -->
+        <!-- Category Filter Chips (Semantic Buttons) -->
         <div class="work-controls">
           <div class="filter-tabs" id="work-filter-tabs" role="tablist" aria-label="Filter projects by category">
             <button type="button" class="filter-tab is-active" role="tab" aria-selected="true" data-filter="all">
@@ -488,21 +554,20 @@
 
     <!-- =======================================================================
          STAGE 03B: AI & DEVELOPMENT LAB
-         Experimental web builds, client workflow tools, and AI pipelines
          ======================================================================= -->
     <section id="lab" class="lab-section" aria-labelledby="lab-heading">
       <div class="container">
         <header class="section-header grid-12">
           <div class="section-header__lead">
-            <p class="mono-label">03 // AI &amp; Development Lab</p>
+            <p class="section-kicker mono-label">02 · AI &amp; dev lab</p>
             <h2 id="lab-heading" class="section-title">
-              Web builds, workflow tools &amp; AI pipelines.
+              Web builds, workflow tools &amp; AI pipelines
             </h2>
           </div>
           <div class="section-header__meta">
             <p class="section-summary">
-              Practical frontend experiments, client-intake automation tools, and structured
-              generative-plus-manual visual pipelines built alongside client design work.
+              Practical frontend builds, client-intake automation tools, and structured
+              generative-plus-manual visual pipelines developed alongside client design work.
             </p>
           </div>
         </header>
@@ -513,30 +578,29 @@
 
     <!-- =======================================================================
          STAGE 04A: CORE SERVICES & PRACTICE BRIDGE
-         Features DESIGN.md §3.2 Hairline Accordion & §4.3 Proximity Repulsion
          ======================================================================= -->
     <section id="practice" class="practice-section" aria-labelledby="practice-heading">
       <div class="container">
         <div class="grid-12 practice-layout">
           <div class="practice-lead">
-            <p class="mono-label">04 // Core Services</p>
+            <p class="section-kicker mono-label">03 · Core services</p>
             <h2 id="practice-heading" class="section-title">
-              Graphic design, video production &amp; AI workflows.
+              Graphic design, video production &amp; AI workflows
             </h2>
             <p class="section-summary">
-              Working directly with brands, creators, and teams worldwide from Kolkata—combining
-              graphic &amp; presentation design, video production, AI-assisted creative workflows,
+              Working directly with businesses, creators, and teams worldwide from Kolkata—combining
+              graphic and presentation design, video production, AI-assisted creative workflows,
               and emerging web development.
             </p>
 
-            <!-- Interactive Proximity Glyph Repulsion Field (DESIGN.md §4.3) -->
+            <!-- Interactive Proximity Glyph Repulsion Field -->
             <div class="repulsion-stage" id="repulsion-stage" aria-hidden="true">
-              <span class="mono-label repulsion-stage__caption">MOVE POINTER TO TEST FIELD PHYSICS</span>
+              <span class="mono-label repulsion-stage__caption">Move pointer across glyphs</span>
               <div class="repulsion-grid">
                 <div class="repulsion-glyph" data-repel>
                   <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
                     <rect x="4" y="4" width="24" height="24" stroke="currentColor" stroke-width="1.2" />
-                    <circle cx="16" cy="16" r="4" fill="#D4FF3F" />
+                    <circle cx="16" cy="16" r="4" fill="#D9F99D" />
                   </svg>
                 </div>
                 <div class="repulsion-glyph" data-repel>
@@ -555,7 +619,7 @@
                     <rect x="6" y="6" width="8" height="8" fill="currentColor" />
                     <rect x="18" y="6" width="8" height="8" stroke="currentColor" stroke-width="1.2" />
                     <rect x="6" y="18" width="8" height="8" stroke="currentColor" stroke-width="1.2" />
-                    <rect x="18" y="18" width="8" height="8" fill="#D4FF3F" />
+                    <rect x="18" y="18" width="8" height="8" fill="#D9F99D" />
                   </svg>
                 </div>
                 <div class="repulsion-glyph" data-repel>
@@ -573,10 +637,32 @@
         </div>
       </div>
     </section>
+
+    <!-- =======================================================================
+         STAGE 04B: COLLAPSIBLE FAQ ACCORDION (Starter Structure Above Inquiry Form)
+         ======================================================================= -->
+    <section id="faq" class="faq-section" aria-labelledby="faq-heading">
+      <div class="container">
+        <div class="grid-12 faq-layout">
+          <div class="faq-lead">
+            <p class="section-kicker mono-label">04 · Frequently asked</p>
+            <h2 id="faq-heading" class="section-title">
+              Common questions before starting
+            </h2>
+            <p class="section-summary">
+              Quick answers on project scope, turnaround, AI workflows, and remote collaboration.
+              Need something specific? Use the brief form right below.
+            </p>
+          </div>
+
+          <div class="capability-list faq-list" id="faq-accordion" role="region" aria-label="Frequently asked questions"></div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- =========================================================================
-       STAGE 04B: EDITORIAL CONTACT / PROJECT BRIEF FORM & FOOTER
+       STAGE 05: EDITORIAL CONTACT / PROJECT BRIEF FORM & FOOTER
        ========================================================================= -->
   <footer id="contact" class="site-footer" aria-labelledby="footer-heading">
     <div class="container">
@@ -584,13 +670,13 @@
         <!-- Left Column: Direct Contact Info + Social Channels -->
         <div class="site-footer__info">
           <div class="site-footer__cta">
-            <p class="mono-label">05 // Start a Project</p>
+            <p class="section-kicker mono-label">05 · Start a project</p>
             <h2 id="footer-heading" class="footer-headline">
-              Let's shape your next visual campaign.
+              Tell me what you want to build next
             </h2>
             <p class="footer-subcopy">
-              Based in Kolkata, India (IST) and collaborating with brands, creators, and teams
-              worldwide. Share a brief or copy my email directly.
+              Based in Kolkata, India (IST) and collaborating with businesses, creators, and teams
+              worldwide. Send a structured brief or copy my email directly.
             </p>
 
             <div class="footer-contact-row">
@@ -610,7 +696,7 @@
           </div>
 
           <div class="site-footer__socials">
-            <p class="mono-label">Social &amp; Channels</p>
+            <p class="mono-label">Social &amp; channels</p>
             <ul class="social-list" id="social-links-list"></ul>
           </div>
         </div>
@@ -618,14 +704,14 @@
         <!-- Right Column: Working Project Brief Form -->
         <div class="brief-card">
           <div class="brief-card__header">
-            <span class="mono-label">PROJECT BRIEF // DIRECT INQUIRY</span>
-            <span class="mono-label mono-label--accent">RESPONSE WITHIN 24H</span>
+            <span class="mono-label">Project brief</span>
+            <span class="mono-label mono-label--accent">Reply within 24h (IST)</span>
           </div>
 
           <form id="project-brief-form" class="brief-form" novalidate>
             <div class="brief-form__row">
               <div class="form-field">
-                <label class="form-label mono-label" for="brief-name">Your Name *</label>
+                <label class="form-label mono-label" for="brief-name">Your name *</label>
                 <input
                   class="form-input"
                   id="brief-name"
@@ -638,7 +724,7 @@
               </div>
 
               <div class="form-field">
-                <label class="form-label mono-label" for="brief-email">Email Address *</label>
+                <label class="form-label mono-label" for="brief-email">Email address *</label>
                 <input
                   class="form-input"
                   id="brief-email"
@@ -652,7 +738,7 @@
             </div>
 
             <fieldset class="form-fieldset">
-              <legend class="form-label mono-label">Service Scope *</legend>
+              <legend class="form-label mono-label">Service scope *</legend>
               <div class="scope-pills" id="brief-scope-options">
                 <label class="scope-pill">
                   <input type="checkbox" name="services" value="Graphic Design" checked />
@@ -671,7 +757,7 @@
 
             <div class="brief-form__row">
               <div class="form-field">
-                <label class="form-label mono-label" for="brief-budget">Budget Range</label>
+                <label class="form-label mono-label" for="brief-budget">Budget range</label>
                 <select class="form-input form-select" id="brief-budget" name="budget">
                   <option value="Under $500 / ₹40k">Under $500 / ₹40k</option>
                   <option value="$500 – $1,500" selected>$500 – $1,500</option>
@@ -681,25 +767,25 @@
               </div>
 
               <div class="form-field">
-                <label class="form-label mono-label" for="brief-timeline">Target Timeline</label>
+                <label class="form-label mono-label" for="brief-timeline">Target timeline</label>
                 <input
                   class="form-input"
                   id="brief-timeline"
                   name="timeline"
                   type="text"
-                  placeholder="e.g. 2–3 weeks / Next month"
+                  placeholder="e.g. 2–3 weeks"
                 />
               </div>
             </div>
 
             <div class="form-field">
-              <label class="form-label mono-label" for="brief-message">Project Details *</label>
+              <label class="form-label mono-label" for="brief-message">Project details *</label>
               <textarea
                 class="form-input form-textarea"
                 id="brief-message"
                 name="message"
                 rows="4"
-                placeholder="Tell me about your brand, deliverables (posters, reels, AI campaign visuals), references, and goals..."
+                placeholder="Share your brand, deliverables (decks, reels, AI campaign visuals), references, and goals..."
                 required
               ></textarea>
             </div>
@@ -716,14 +802,14 @@
                   </svg>
                 </span>
               </button>
-              <span class="mono-label brief-form__note">Generates a structured brief ready to email or copy.</span>
+              <span class="mono-label brief-form__note">Formats a clean brief ready to email or copy.</span>
             </div>
           </form>
 
           <!-- Brief Confirmation Panel (Shown after valid submission) -->
           <div class="brief-confirmation" id="brief-confirmation" hidden aria-live="polite">
-            <span class="mono-label mono-label--accent">BRIEF PREPARED // READY TO DISPATCH</span>
-            <h3 class="brief-confirmation__title" id="brief-confirm-title">Thanks—your brief is formatted.</h3>
+            <span class="mono-label mono-label--accent">Brief prepared</span>
+            <h3 class="brief-confirmation__title" id="brief-confirm-title">Thanks—your brief is formatted</h3>
             <p class="brief-confirmation__copy" id="brief-confirm-copy">
               Send it directly via your email client or copy the structured brief below.
             </p>
@@ -736,7 +822,7 @@
                 <span class="pill-btn__label">Copy Brief</span>
               </button>
               <button type="button" class="text-link mono-label brief-reset-btn" id="brief-reset-btn">
-                Edit / New Brief
+                Edit brief
               </button>
             </div>
           </div>
@@ -746,11 +832,11 @@
       <hr class="hairline" />
 
       <div class="site-footer__bottom">
-        <p class="mono-label">&copy; 2026 Ranit Karmakar — Kolkata, India (22.5726° N, 88.3639° E)</p>
+        <p class="mono-label">&copy; 2027 Ranit Karmakar · Kolkata, India</p>
         <p class="mono-label site-footer__credit" id="footer-credit">
-          Part of my Agentic AI &amp; web development journey with Claude and Antigravity.
+          Built as part of my Agentic AI &amp; web development journey with Claude and Antigravity.
         </p>
-        <a href="#top" class="back-to-top mono-label">Back to Top ↑</a>
+        <a href="#top" class="back-to-top mono-label">Back to top ↑</a>
       </div>
     </div>
   </footer>
@@ -769,11 +855,11 @@
     <div class="modal-dialog modal-dialog--wide">
       <header class="modal-dialog__header">
         <div>
-          <span class="mono-label">REEL 2026 // DESIGN, VIDEO &amp; AI VISUALS</span>
-          <h2 id="showreel-modal-title" class="modal-dialog__title">Ranit Karmakar — Visual &amp; Motion Reel 2026</h2>
+          <span class="mono-label">Reel 2026 · Design, Video &amp; AI</span>
+          <h2 id="showreel-modal-title" class="modal-dialog__title">Ranit Karmakar — Visual &amp; Motion Reel</h2>
         </div>
         <button type="button" class="modal-close" data-close-modal aria-label="Close showreel modal">
-          <span class="mono-label">ESC</span>
+          <span class="mono-label" aria-hidden="true">Esc</span>
           <span aria-hidden="true">×</span>
         </button>
       </header>
@@ -792,14 +878,15 @@
           <div class="reel-player__progress-track" aria-hidden="true">
             <div class="reel-player__progress-bar" id="reel-progress-bar"></div>
           </div>
-          <span class="mono-label" id="reel-chapter-label">01 // GRAPHIC &amp; PRESENTATION DESIGN</span>
+          <span class="mono-label" id="reel-chapter-label">01 · Graphic &amp; presentation design</span>
         </div>
       </div>
     </div>
   </div>
 
   <!-- =========================================================================
-       INTERACTIVE MODAL 02: STRUCTURED PROJECT CASE STUDY INSPECTOR
+       INTERACTIVE MODAL 02: REUSABLE 3-BLOCK CASE STUDY SCAFFOLDING
+       (Client & Problem | Deliverables | Outcome + Mockup Media Slot)
        ========================================================================= -->
   <div
     class="modal-overlay"
@@ -812,46 +899,52 @@
     <div class="modal-dialog modal-dialog--case">
       <header class="modal-dialog__header">
         <div>
-          <span class="mono-label" id="project-modal-meta">01 // CATEGORY</span>
+          <span class="mono-label" id="project-modal-meta">01 · Category</span>
           <h2 id="project-modal-title" class="modal-dialog__title">Project Title</h2>
         </div>
-        <button type="button" class="modal-close" data-close-modal aria-label="Close case study modal">
-          <span class="mono-label" aria-hidden="true">ESC</span>
+        <button type="button" class="modal-close" data-close-modal aria-label="Close project preview modal">
+          <span class="mono-label" aria-hidden="true">Esc</span>
           <span aria-hidden="true">×</span>
         </button>
       </header>
 
       <div class="project-modal__body">
-        <section class="project-modal__section" aria-label="Project overview">
-          <h3 class="mono-label project-modal__heading">01 // Overview</h3>
-          <p class="project-modal__summary" id="project-modal-summary"></p>
-        </section>
+        <!-- Swappable Mockup / Media Preview Slot -->
+        <div class="project-modal__mockup" id="project-modal-mockup">
+          <div class="project-modal__mockup-placeholder">
+            <span class="mono-label mono-label--accent">Mockup slot</span>
+            <p id="project-modal-mockup-note">
+              Placeholder visual — add an image path in data/content.js to display project mockups here.
+            </p>
+          </div>
+        </div>
 
-        <div class="project-modal__grid">
-          <section class="project-modal__block" aria-label="Objectives">
-            <h3 class="mono-label">02 // Objectives</h3>
-            <ul class="project-modal__list" id="project-modal-objectives"></ul>
+        <!-- Reusable 3-Block Case Study Scaffolding -->
+        <div class="project-modal__scaffolding">
+          <!-- Block 01: Client & Problem -->
+          <section class="project-modal__block project-modal__block--full" aria-labelledby="modal-heading-problem">
+            <h3 id="modal-heading-problem" class="mono-label project-modal__heading">01 · Client &amp; Problem</h3>
+            <p class="project-modal__summary" id="project-modal-problem"></p>
+            <p class="project-modal__subdetail" id="project-modal-approach"></p>
           </section>
-          <section class="project-modal__block" aria-label="Deliverables">
-            <h3 class="mono-label">04 // Deliverables</h3>
+
+          <!-- Block 02: Deliverables -->
+          <section class="project-modal__block" aria-labelledby="modal-heading-deliverables">
+            <h3 id="modal-heading-deliverables" class="mono-label project-modal__heading">02 · Deliverables</h3>
             <ul class="project-modal__list" id="project-modal-deliverables"></ul>
+          </section>
+
+          <!-- Block 03: Outcome -->
+          <section class="project-modal__block" aria-labelledby="modal-heading-outcome">
+            <h3 id="modal-heading-outcome" class="mono-label project-modal__heading">03 · Outcome</h3>
+            <p class="project-modal__outcome-copy" id="project-modal-outcome"></p>
+            <dl class="project-modal__outcomes" id="project-modal-outcomes"></dl>
           </section>
         </div>
 
-        <section class="project-modal__section" aria-label="Process">
-          <h3 class="mono-label project-modal__heading">03 // Process</h3>
-          <div class="project-modal__process" id="project-modal-process"></div>
-        </section>
-
-        <section class="project-modal__section" aria-label="Outcomes">
-          <h3 class="mono-label project-modal__heading">05 // Outcomes</h3>
-          <p class="project-modal__outcome-copy" id="project-modal-outcome-summary"></p>
-          <dl class="project-modal__outcomes" id="project-modal-outcomes"></dl>
-        </section>
-
         <div class="project-modal__footer">
           <a href="#" class="pill-btn pill-btn--secondary" id="project-modal-detail-link">
-            <span class="pill-btn__label">Open Dedicated Page</span>
+            <span class="pill-btn__label">Open Full Page</span>
             <span class="pill-btn__arrow" aria-hidden="true">
               <svg viewBox="0 0 24 12" width="18" height="10" fill="none">
                 <path class="arrow-stem" d="M1 6H20" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />

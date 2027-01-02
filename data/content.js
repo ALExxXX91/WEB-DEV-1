@@ -32,7 +32,7 @@ window.PORTFOLIO_CONTENT = {
     email: 'ranitkarmakar69@gmail.com',
     siteUrl: 'https://alexxxx91.github.io/WEB-DEV-1/',
     heroStatement:
-      'Graphic designer and AI-driven creative professional based in Kolkata—combining brand & presentation design, video production, AI-assisted visual workflows, and emerging web development for brands and businesses.',
+      "I'm Ranit Karmakar, a graphic designer and video producer in Kolkata. I design clear presentations, brand collateral, short-form video edits, and art-directed AI visuals for businesses and creators. Available worldwide on IST hours.",
     highlights: [
       { label: 'Core Disciplines', value: '03' },
       { label: 'Base & Timezone', value: 'IST' },
@@ -109,6 +109,33 @@ window.PORTFOLIO_CONTENT = {
     ],
   },
 
+  /* --------------------------------------------------------------------------
+   * MINIMAL PROOF STRIP (Editable Client Types & Core Deliverables Slots)
+   * Swap or expand items anytime without modifying layout code.
+   * -------------------------------------------------------------------------- */
+  proofStrip: {
+    label: 'Who I work with and core deliverables',
+    groups: [
+      {
+        heading: 'Client types',
+        items: ['Local businesses', 'Founders & teams', 'Creators & studios'],
+      },
+      {
+        heading: 'Core deliverables',
+        items: [
+          'Pitch decks & print',
+          'Brand & social kits',
+          'Short-form video edits',
+          'Art-directed AI visuals',
+        ],
+      },
+      {
+        heading: 'Client rating',
+        items: ['5.0 ★ · 84 Google Reviews'],
+      },
+    ],
+  },
+
   categories: [
     { id: 'all', label: 'All' },
     { id: 'graphic-design', label: 'Graphic Design' },
@@ -139,6 +166,10 @@ window.PORTFOLIO_CONTENT = {
       visualKind: 'graphic-identity',
       tags: ['Presentation Design', 'Brand Collateral', 'Print & Invites'],
       caseStudy: {
+        mockupSlotNote:
+          'Placeholder visual — add a relative image path in mediaImage (data/content.js) to display real project mockups here.',
+        clientProblemPlaceholder:
+          'Client slot: [Add client name & industry]. Problem: Translate dense business points and event details into clean, brand-faithful presentations and print layouts that audiences can scan effortlessly.',
         overview:
           'Graphic design work centered on structured business presentations, custom invitation and print cards, and cohesive brand graphics built to communicate clearly across meetings, events, and digital channels.',
         summary:
@@ -176,7 +207,7 @@ window.PORTFOLIO_CONTENT = {
           'Cohesive Social Media Announcement Graphics',
         ],
         outcomeSummary:
-          'Produces clear, brand-consistent presentation and print assets that help businesses and individuals communicate ideas professionally without visual clutter.',
+          'Outcome slot: [Add measurable result when real case study is ready]. Produces clear, brand-consistent presentation and print assets without visual clutter.',
         outcomes: [
           { label: 'Core Deliverables', value: 'Decks & Print' },
           { label: 'Design Focus', value: 'Brand Clarity' },
@@ -201,6 +232,10 @@ window.PORTFOLIO_CONTENT = {
       visualKind: 'video-reel',
       tags: ['Video Editing', 'Visual Refresh', 'Google Business'],
       caseStudy: {
+        mockupSlotNote:
+          'Placeholder visual — add a relative image path in mediaImage (data/content.js) to display real photo and video stills here.',
+        clientProblemPlaceholder:
+          'Client slot: [Add business name & location]. Problem: Present real spaces and services clearly across search listings and short-form social feeds where inconsistent lighting or unedited clips weaken first impressions.',
         overview:
           'Edited photo and short-form video content paired with updated Google Business and social visuals to give businesses a cleaner, more trustworthy online presence.',
         summary:
@@ -263,6 +298,10 @@ window.PORTFOLIO_CONTENT = {
       visualKind: 'ai-campaign',
       tags: ['Concept Study', 'AI Visual Workflow', 'Art Direction'],
       caseStudy: {
+        mockupSlotNote:
+          'Placeholder visual — add a relative image path in mediaImage (data/content.js) to display final retouched frames here.',
+        clientProblemPlaceholder:
+          'Study slot: [Self-directed or client brief]. Problem: Avoid inconsistent one-prompt AI outputs by maintaining unified lighting, architectural perspective, and palette discipline across a multi-frame series.',
         overview:
           'A self-directed art-direction study combining controlled generative image passes with manual retouching, color grading, and editorial poster typography.',
         summary:
@@ -324,6 +363,10 @@ window.PORTFOLIO_CONTENT = {
       visualKind: 'graphic-thumbnails',
       tags: ['Thumbnails', 'Social Media Graphics', 'Visual Hierarchy'],
       caseStudy: {
+        mockupSlotNote:
+          'Placeholder visual — add a relative image path in mediaImage (data/content.js) to display thumbnail and carousel mockups here.',
+        clientProblemPlaceholder:
+          'Client slot: [Add creator or channel name]. Problem: Maintain immediate readability in crowded mobile feeds without clickbait clutter while keeping recurring uploads visually recognizable.',
         overview:
           'A modular visual packaging system pairing clear subject cutouts, concise headline lockups, and repeatable social templates for creators and brands.',
         summary:
@@ -385,6 +428,10 @@ window.PORTFOLIO_CONTENT = {
       visualKind: 'video-film',
       tags: ['Promo Editing', 'Motion Graphics', 'Title Design'],
       caseStudy: {
+        mockupSlotNote:
+          'Placeholder visual — add a relative image path in mediaImage (data/content.js) to display promo frames or motion stills here.',
+        clientProblemPlaceholder:
+          'Client slot: [Add brand or campaign name]. Problem: Communicate key product, service, or event details concisely within a short runtime without distracting viewers with heavy stock transitions.',
         overview:
           'A short-form promotional editing and motion-title workflow focused on crisp pacing, legible typographic supers, and clean multi-platform delivery.',
         summary:
@@ -446,6 +493,10 @@ window.PORTFOLIO_CONTENT = {
       visualKind: 'ai-editorial',
       tags: ['AI Workflow', 'Pre-Visualization', 'Editorial Layout'],
       caseStudy: {
+        mockupSlotNote:
+          'Placeholder visual — add a relative image path in mediaImage (data/content.js) to display lookbook spreads or stills here.',
+        clientProblemPlaceholder:
+          'Study slot: [Add campaign or editorial brief]. Problem: Turn raw generative concepts into usable, brand-consistent campaign moodboards and editorial layouts that preserve human typographic rigor.',
         overview:
           'A creative workflow study showing how generative concept exploration integrates with human art direction, retouching, and structured graphic layout.',
         summary:
@@ -574,6 +625,37 @@ window.PORTFOLIO_CONTENT = {
       capabilities: 'AI concept art, hybrid art direction, AI workflows & emerging web builds',
       description:
         'Art-directed AI visuals, generative-plus-manual compositing, and emerging AI-assisted web & creative development workflows guided by disciplined design taste.',
+    },
+  ],
+
+  /* --------------------------------------------------------------------------
+   * FAQ STARTER STRUCTURE (Editable Accordion Above Inquiry Form)
+   * -------------------------------------------------------------------------- */
+  faqs: [
+    {
+      question: 'What types of projects do you take on?',
+      answer:
+        'I work across three core areas: graphic and presentation design (pitch decks, print or event collateral, thumbnails, social kits), short-form video editing with motion titles, and art-directed AI visual concepts finished manually.',
+    },
+    {
+      question: 'What do you need from me to get started?',
+      answer:
+        'Share your goal, audience, existing brand assets (logo, fonts, colors), any visual references you like, and your target timeline in the brief form below. I reply within 24 hours on IST.',
+    },
+    {
+      question: 'How long does a typical project take?',
+      answer:
+        'Timelines depend on scope: focused presentation decks, thumbnail kits, or short social edits usually turn around within a few days, while multi-asset brand collateral or campaign visual sets run 1–3 weeks.',
+    },
+    {
+      question: 'How do you use AI in your creative workflow?',
+      answer:
+        'AI tools are used selectively for rapid concept exploration and pre-visualization—never raw one-prompt outputs. Every deliverable goes through manual retouching, color matching, and grid-based typographic layout.',
+    },
+    {
+      question: 'Do you work with clients outside Kolkata?',
+      answer:
+        'Yes. I am based in Kolkata (IST) and collaborate remotely with local businesses, startups, and independent creators across India and internationally with clear milestone check-ins.',
     },
   ],
 

@@ -99,9 +99,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@1&family=Syne:wght@600;700;800&display=swap"
     rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..600&family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@600;700&display=swap"
+    media="print"
+    onload="this.media='all'"
   />
+  <noscript>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..600&family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@600;700&display=swap"
+    />
+  </noscript>
 
   <link rel="stylesheet" href="../styles.css" />
   <script src="../data/content.js" defer></script>
@@ -110,12 +118,8 @@
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
-  <!-- Quantized Wireframe Grid Backdrop -->
-  <div class="ambient-backdrop" id="ambient-backdrop" aria-hidden="true">
-    <div class="ambient-backdrop__light"></div>
-    <canvas id="ambient-grid-canvas" class="ambient-backdrop__grid"></canvas>
-    <div class="ambient-backdrop__grain"></div>
-  </div>
+  <!-- Instant Obsidian CSS Gradient Backdrop -->
+  <div class="ambient-backdrop" id="ambient-backdrop" aria-hidden="true"></div>
 
   <!-- Floating Top Bar -->
   <header class="site-header is-scrolled" id="site-header">
@@ -248,8 +252,8 @@
         <div class="case-content grid-12">
           <!-- 01. Overview & Context -->
           <section class="case-section" aria-labelledby="sec-overview">
-            <span class="mono-label mono-label--accent">01 // Project Overview</span>
-            <h2 id="sec-overview" class="case-section__title">Context &amp; Problem Space</h2>
+            <span class="mono-label mono-label--accent">01 · Client &amp; Problem</span>
+            <h2 id="sec-overview" class="case-section__title">Client &amp; Problem</h2>
             <p>Avoid inconsistent one-prompt AI outputs by maintaining unified lighting, architectural perspective, and palette discipline across a multi-frame series.</p>
             <p>Built structured reference boards, iterative style-locked generation passes, manual compositing, and Swiss-inspired typographic framing.</p>
           </section>
@@ -267,7 +271,7 @@
 
           <!-- 04. Deliverables -->
           <section class="case-section case-section--half" aria-labelledby="sec-deliverables">
-            <span class="mono-label mono-label--accent">04 // Deliverables</span>
+            <span class="mono-label mono-label--accent">02 · Deliverables</span>
             <h2 id="sec-deliverables" class="case-section__title">What Was Produced</h2>
             <ul class="project-modal__list">
               <li>Art-Directed Concept Visual Series</li>
@@ -298,8 +302,8 @@
 
           <!-- 05. Outcomes -->
           <section class="case-section" aria-labelledby="sec-outcomes">
-            <span class="mono-label mono-label--accent">05 // Outcomes &amp; Scope</span>
-            <h2 id="sec-outcomes" class="case-section__title">Resulting Output</h2>
+            <span class="mono-label mono-label--accent">03 · Outcome</span>
+            <h2 id="sec-outcomes" class="case-section__title">Outcome</h2>
             <p>Demonstrates a repeatable hybrid workflow where generative tools accelerate concept exploration while human art direction governs the final composition.</p>
             <dl class="case-outcomes-bar">
             <div class="outcome-cell">
