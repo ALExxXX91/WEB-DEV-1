@@ -3,12 +3,14 @@
  * PROJECT: Ranit Karmakar — Graphic Designer & AI-Driven Creative Portfolio
  * DESCRIPTION:
  *   Zero-dependency vanilla JS powering data-driven portfolio rendering from
- *   data/content.js, proof strip, filterable bento grid with WAI-ARIA roving
- *   tabindex, accessible Google Reviews carousel (with Pause/Play control),
- *   reusable 3-block Case Study Inspector modal (Client & Problem, Deliverables,
+ *   data/content.js, site-wide quantized #D4FF3F lime wireframe mouse-cursor
+ *   grid trail backdrop (deferred post-FCP, DPR <= 1.5, idle auto-sleep),
+ *   proof strip, filterable bento grid with WAI-ARIA roving tabindex,
+ *   accessible Google Reviews carousel (with Pause/Play control), reusable
+ *   3-block Case Study Inspector modal (Client & Problem, Deliverables,
  *   Outcome + Mockup slot), AI & Development Lab, Services & FAQ accordions,
  *   live Kolkata IST clock, working Project Brief form, and hover-gated
- *   procedural canvases (DPR <= 1.5, zero idle rAF drain).
+ *   procedural canvases.
  *
  * SYSTEMS:
  *   01. Content Hydration & Live IST Clock (Asia/Kolkata)
@@ -417,9 +419,322 @@
   );
 
   /* ==========================================================================
-   * 05. DEFERRED HERO CONTOUR ACCENT (Static Idle Frame; Hover-Gated Motion)
-   *     Replaces continuous 60fps 2D loop so idle CPU/GPU overhead is zero.
+   * 05. SITE-WIDE QUANTIZED LIME WIREFRAME GRID TRAIL & HERO CONTOUR ACCENT
+   *     Full-viewport architectural grid with crisp #D4FF3F stroke-only pointer
+   *     trail across every section (~1s smooth decay, auto-sleeps when idle,
+   *     deferred post-FCP, DPR capped at 1.5, pauses on hidden tab / reduced motion).
    * ========================================================================== */
+  const bgState = {
+    mounted: false,
+    mountedAfterFcp: false,
+    backend: 'canvas2d-quantized-grid',
+    running: false,
+    reducedMotion: prefersReducedMotion,
+    dpr: 1,
+    activeCells: 0,
+    framesRendered: 0,
+  };
+  window.__PORTFOLIO_BG_DEBUG = () => ({ ...bgState });
+
+  function initAmbientBackground() {
+    const canvas = document.getElementById('ambient-grid-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let vw = 0;
+    let vh = 0;
+    let cellSize = 60;
+    let cols = 24;
+    let rows = 15;
+    let lastCol = -1;
+    let lastRow = -1;
+    let rafId = null;
+    let touchTimerId = null;
+
+    const activeCells = new Map();
+
+    // Organic Tetris-like neighbor offsets (connected stroke-only wireframe clusters)
+    const clusterPatterns = [
+      [
+        [1, 0, 0.74, 960],
+        [0, -1, 0.68, 1080],
+        [1, -1, 0.58, 900],
+      ],
+      [
+        [-1, 0, 0.72, 980],
+        [0, 1, 0.7, 1100],
+        [1, 0, 0.56, 880],
+      ],
+      [
+        [0, -1, 0.76, 1040],
+        [-1, -1, 0.6, 920],
+        [0, 1, 0.64, 960],
+      ],
+      [
+        [1, 0, 0.74, 1020],
+        [0, 1, 0.68, 940],
+        [-1, 0, 0.56, 880],
+      ],
+    ];
+
+    const keyFor = (col, row) => row * 2048 + col;
+
+    const drawBaseGrid = () => {
+      ctx.clearRect(0, 0, vw, vh);
+      if (!vw || !vh) return;
+
+      ctx.strokeStyle = 'rgba(244, 244, 246, 0.032)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+
+      for (let c = 1; c < cols; c++) {
+        const x = Math.round(c * cellSize) + 0.5;
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, vh);
+      }
+
+      for (let r = 1; r < rows; r++) {
+        const y = Math.round(r * cellSize) + 0.5;
+        ctx.moveTo(0, y);
+        ctx.lineTo(vw, y);
+      }
+
+      ctx.stroke();
+    };
+
+    const igniteCell = (col, row, now, peak, duration) => {
+      if (col < 0 || col >= cols || row < 0 || row >= rows) return;
+      const key = keyFor(col, row);
+      const existing = activeCells.get(key);
+      let nextPeak = peak;
+      if (existing) {
+        const elapsed = (now - existing.startedAt) / existing.duration;
+        const currentAlpha = elapsed < 1 ? existing.peak * Math.pow(1 - elapsed, 2.15) : 0;
+        nextPeak = Math.max(currentAlpha, peak);
+      }
+      activeCells.set(key, {
+        col,
+        row,
+        startedAt: now,
+        duration,
+        peak: nextPeak,
+      });
+    };
+
+    const igniteCluster = (col, row, now, basePeak = 1, durationScale = 1) => {
+      igniteCell(col, row, now, basePeak, 1020 * durationScale);
+      const hash = Math.abs(col * 31 + row * 17) % clusterPatterns.length;
+      const pattern = clusterPatterns[hash];
+      for (let i = 0; i < pattern.length; i++) {
+        const [dc, dr, weight, dur] = pattern[i];
+        igniteCell(col + dc, row + dr, now, basePeak * weight, dur * durationScale);
+      }
+    };
+
+    const drawFrame = (now) => {
+      drawBaseGrid();
+      bgState.framesRendered += 1;
+
+      if (!activeCells.size) {
+        bgState.activeCells = 0;
+        return;
+      }
+
+      ctx.lineWidth = 1;
+      activeCells.forEach((cell, key) => {
+        const t = (now - cell.startedAt) / cell.duration;
+        if (t >= 1) {
+          activeCells.delete(key);
+          return;
+        }
+        const decay = Math.pow(1 - Math.max(0, t), 2.15);
+        const alpha = cell.peak * decay * 0.44;
+        if (alpha < 0.004) {
+          activeCells.delete(key);
+          return;
+        }
+
+        const x0 = Math.round(cell.col * cellSize);
+        const y0 = Math.round(cell.row * cellSize);
+        const x1 = Math.round((cell.col + 1) * cellSize);
+        const y1 = Math.round((cell.row + 1) * cellSize);
+
+        ctx.strokeStyle = `rgba(212, 255, 63, ${alpha.toFixed(3)})`;
+        ctx.strokeRect(x0 + 0.5, y0 + 0.5, x1 - x0, y1 - y0);
+      });
+      bgState.activeCells = activeCells.size;
+    };
+
+    const stopLoop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      bgState.running = false;
+    };
+
+    const tick = (now) => {
+      if (document.hidden || prefersReducedMotion) {
+        stopLoop();
+        return;
+      }
+
+      drawFrame(now);
+
+      if (activeCells.size === 0) {
+        stopLoop();
+        return;
+      }
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const ensureRunning = () => {
+      if (prefersReducedMotion || document.hidden || rafId) return;
+      bgState.running = true;
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const resize = () => {
+      vw = window.innerWidth || document.documentElement.clientWidth || 1280;
+      vh = window.innerHeight || document.documentElement.clientHeight || 800;
+
+      const targetCols = vw >= 1200 ? 24 : vw >= 768 ? 16 : 8;
+      cellSize = vw / targetCols;
+      cols = Math.ceil(vw / cellSize);
+      rows = Math.ceil(vh / cellSize);
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      bgState.dpr = dpr;
+      canvas.width = Math.max(1, Math.floor(vw * dpr));
+      canvas.height = Math.max(1, Math.floor(vh * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      activeCells.clear();
+      bgState.activeCells = 0;
+      lastCol = -1;
+      lastRow = -1;
+      drawBaseGrid();
+    };
+
+    const stopTouchAmbient = () => {
+      if (touchTimerId) {
+        clearInterval(touchTimerId);
+        touchTimerId = null;
+      }
+    };
+
+    const startTouchAmbient = () => {
+      if (isFinePointer || prefersReducedMotion || touchTimerId) return;
+      let pulseIndex = 0;
+      const triggerPulse = () => {
+        if (document.hidden || prefersReducedMotion || !cols || !rows) return;
+        const c = (pulseIndex * 5 + 2) % Math.max(cols - 1, 1);
+        const r = (pulseIndex * 3 + 2) % Math.max(rows - 1, 1);
+        pulseIndex += 1;
+        igniteCluster(c, r, performance.now(), 0.52, 1.35);
+        ensureRunning();
+      };
+      touchTimerId = setInterval(triggerPulse, 2600);
+    };
+
+    const mount = () => {
+      bgState.mounted = true;
+      bgState.mountedAfterFcp = true;
+      bgState.reducedMotion = prefersReducedMotion;
+
+      if (isFinePointer) {
+        window.addEventListener(
+          'pointermove',
+          (e) => {
+            if (prefersReducedMotion || e.pointerType === 'touch' || !cellSize) return;
+            const now = performance.now();
+            const col = Math.floor(e.clientX / cellSize);
+            const row = Math.floor(e.clientY / cellSize);
+
+            if (col !== lastCol || row !== lastRow) {
+              if (lastCol >= 0 && lastRow >= 0) {
+                const dc = col - lastCol;
+                const dr = row - lastRow;
+                const steps = Math.min(Math.max(Math.abs(dc), Math.abs(dr)), 12);
+                for (let s = 1; s <= steps; s++) {
+                  const ic = Math.round(lastCol + (dc * s) / steps);
+                  const ir = Math.round(lastRow + (dr * s) / steps);
+                  const isFinal = s === steps;
+                  igniteCluster(ic, ir, now, isFinal ? 1 : 0.78, isFinal ? 1 : 0.88);
+                }
+              } else {
+                igniteCluster(col, row, now, 1, 1);
+              }
+              lastCol = col;
+              lastRow = row;
+              ensureRunning();
+            }
+          },
+          { passive: true }
+        );
+
+        const resetCursorCell = () => {
+          lastCol = -1;
+          lastRow = -1;
+        };
+        document.addEventListener('mouseleave', resetCursorCell);
+        window.addEventListener('blur', resetCursorCell);
+      } else {
+        startTouchAmbient();
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          stopLoop();
+        } else if (!prefersReducedMotion && activeCells.size > 0) {
+          ensureRunning();
+        }
+      });
+
+      if (typeof reducedMotionQuery.addEventListener === 'function') {
+        reducedMotionQuery.addEventListener('change', (e) => {
+          bgState.reducedMotion = e.matches;
+          if (e.matches) {
+            stopLoop();
+            stopTouchAmbient();
+            activeCells.clear();
+            bgState.activeCells = 0;
+            lastCol = -1;
+            lastRow = -1;
+            drawBaseGrid();
+          } else if (!isFinePointer) {
+            startTouchAmbient();
+          }
+        });
+      }
+
+      let resizeTimer = null;
+      window.addEventListener(
+        'resize',
+        () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(resize, 120);
+        },
+        { passive: true }
+      );
+
+      resize();
+    };
+
+    // Defer mounting until after First Contentful Paint
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (typeof window.requestIdleCallback === 'function') {
+          window.requestIdleCallback(mount, { timeout: 1000 });
+        } else {
+          setTimeout(mount, 140);
+        }
+      });
+    });
+  }
+
   function drawSmoothPolyline(ctx, pts) {
     if (pts.length < 2) return;
     ctx.beginPath();
@@ -491,7 +806,7 @@
         const centerBell = Math.sin(Math.PI * v);
         const isAccent = i === accentIdxA || i === accentIdxB;
         if (isAccent) {
-          ctx.strokeStyle = i === accentIdxA ? 'rgba(217, 249, 157, 0.32)' : 'rgba(217, 249, 157, 0.2)';
+          ctx.strokeStyle = i === accentIdxA ? 'rgba(212, 255, 63, 0.32)' : 'rgba(212, 255, 63, 0.2)';
           ctx.lineWidth = 1.05;
         } else {
           const alpha = 0.045 + centerBell * 0.11;
@@ -824,7 +1139,7 @@
         }
         ctx.strokeStyle =
           l === Math.floor(lines / 2)
-            ? '#D9F99D'
+            ? '#D4FF3F'
             : `rgba(244, 244, 246, ${(0.11 + ratio * 0.22).toFixed(2)})`;
         ctx.lineWidth = l === Math.floor(lines / 2) ? 1.5 : 1;
         ctx.stroke();
@@ -832,12 +1147,12 @@
 
       const rx = w * (0.5 + Math.cos(t * 0.55) * 0.22);
       const ry = h * (0.5 + Math.sin(t * 0.75) * 0.14);
-      ctx.strokeStyle = 'rgba(217, 249, 157, 0.72)';
+      ctx.strokeStyle = 'rgba(212, 255, 63, 0.72)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.arc(rx, ry, 24, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.fillStyle = '#D9F99D';
+      ctx.fillStyle = '#D4FF3F';
       ctx.fillRect(rx - 2, ry - 2, 4, 4);
       return;
     }
@@ -856,12 +1171,12 @@
           const inset = 5 + (phase * 0.5 + 0.5) * 5;
           const isAccent = (r === 1 && c === 2) || (r === 0 && c === 0);
 
-          ctx.strokeStyle = isAccent ? '#D9F99D' : 'rgba(244, 244, 246, 0.28)';
+          ctx.strokeStyle = isAccent ? '#D4FF3F' : 'rgba(244, 244, 246, 0.28)';
           ctx.lineWidth = isAccent ? 1.5 : 1;
           ctx.strokeRect(x + inset, y + inset, bw - inset * 2, bh - inset * 2);
 
           if (r === 1 && c === 2) {
-            ctx.fillStyle = 'rgba(217, 249, 157, 0.14)';
+            ctx.fillStyle = 'rgba(212, 255, 63, 0.14)';
             ctx.fillRect(x + inset, y + inset, bw - inset * 2, bh - inset * 2);
           }
         }
@@ -898,7 +1213,7 @@
             Math.abs(Math.cos(i * 0.9 - t * 1.4)) * 0.35) *
           (h * 0.26);
         const nearHead = Math.abs(x - playheadX) < stepX * 2.2;
-        ctx.strokeStyle = nearHead ? '#D9F99D' : 'rgba(244, 244, 246, 0.36)';
+        ctx.strokeStyle = nearHead ? '#D4FF3F' : 'rgba(244, 244, 246, 0.36)';
         ctx.lineWidth = nearHead ? 2 : 1.2;
         ctx.beginPath();
         ctx.moveTo(x, midY - amp);
@@ -906,13 +1221,13 @@
         ctx.stroke();
       }
 
-      ctx.strokeStyle = '#D9F99D';
+      ctx.strokeStyle = '#D4FF3F';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(playheadX, h * 0.16);
       ctx.lineTo(playheadX, h * 0.84);
       ctx.stroke();
-      ctx.fillStyle = '#D9F99D';
+      ctx.fillStyle = '#D4FF3F';
       ctx.fillRect(playheadX - 4, h * 0.15, 8, 5);
       return;
     }
@@ -937,7 +1252,7 @@
         ctx.closePath();
         ctx.strokeStyle =
           i === 10
-            ? '#D9F99D'
+            ? '#D4FF3F'
             : `rgba(244, 244, 246, ${(0.1 + (i / 14) * 0.28).toFixed(2)})`;
         ctx.lineWidth = i === 10 ? 1.5 : 1;
         ctx.stroke();
@@ -969,7 +1284,7 @@
 
       const px = fx + (fw * 2) / 3 + Math.cos(t * 0.8) * 10;
       const py = fy + fh / 3 + Math.sin(t * 0.9) * 8;
-      ctx.strokeStyle = '#D9F99D';
+      ctx.strokeStyle = '#D4FF3F';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.arc(px, py, 24 + Math.sin(t * 1.8) * 4, 0, Math.PI * 2);
@@ -979,7 +1294,7 @@
       ctx.fillRect(fx + 22, fy + fh * 0.38, fw * 0.34, 8);
       ctx.fillStyle = 'rgba(244, 244, 246, 0.36)';
       ctx.fillRect(fx + 22, fy + fh * 0.38 + 18, fw * 0.26, 6);
-      ctx.fillStyle = '#D9F99D';
+      ctx.fillStyle = '#D4FF3F';
       ctx.fillRect(fx + 22, fy + fh * 0.38 + 34, fw * 0.14, 4);
       return;
     }
@@ -1003,7 +1318,7 @@
         ctx.beginPath();
         ctx.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner);
         ctx.lineTo(Math.cos(angle) * outer, Math.sin(angle) * outer);
-        ctx.strokeStyle = i % 6 === 0 ? '#D9F99D' : 'rgba(244, 244, 246, 0.42)';
+        ctx.strokeStyle = i % 6 === 0 ? '#D4FF3F' : 'rgba(244, 244, 246, 0.42)';
         ctx.lineWidth = i % 6 === 0 ? 1.8 : 1;
         ctx.stroke();
       }
@@ -1034,7 +1349,7 @@
         ctx.beginPath();
         ctx.moveTo(x - Math.cos(angle) * len, y - Math.sin(angle) * len);
         ctx.lineTo(x + Math.cos(angle) * len, y + Math.sin(angle) * len);
-        ctx.strokeStyle = isHighlight ? '#D9F99D' : 'rgba(244, 244, 246, 0.34)';
+        ctx.strokeStyle = isHighlight ? '#D4FF3F' : 'rgba(244, 244, 246, 0.34)';
         ctx.lineWidth = isHighlight ? 1.5 : 1;
         ctx.stroke();
       }
@@ -2024,6 +2339,7 @@
   initStudioClock();
   initNavigation();
   bindCursorPills(document);
+  initAmbientBackground();
   initHeroTestimonials();
   initHeroContourField();
   renderProofStrip();

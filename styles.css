@@ -27,26 +27,26 @@
  * 01. DESIGN TOKENS
  * ============================================================================ */
 :root {
-  /* Palette — Editorial Obsidian Dark Mode (WCAG 2.1 AA+ Verified) */
+  /* Palette — Original Editorial Dark Mode */
   --bg-canvas: #0b0b0d;
   --bg-surface: #141418;
-  --bg-surface-hover: #1b1b21;
-  --bg-nav-glass: rgba(11, 11, 13, 0.78);
-  --bg-modal-backdrop: rgba(6, 6, 8, 0.86);
+  --bg-surface-hover: #1a1a20;
+  --bg-nav-glass: rgba(11, 11, 13, 0.72);
+  --bg-modal-backdrop: rgba(6, 6, 8, 0.84);
 
   --text-primary: #f4f4f6;
-  --text-secondary: #b5b5c3; /* ~9.7:1 on #0b0b0d */
-  --text-muted: #9494a4;     /* ~6.5:1 on #0b0b0d */
+  --text-secondary: #9a9aa6;
+  --text-muted: #6e6e7a;
 
-  /* 1 Restrained Electric Lime Accent (#D9F99D — ~16.5:1 with #0b0b0d) */
-  --accent: #d9f99d;
-  --accent-hover: #e6fcb9;
+  /* 1 Restrained Electric Accent (Original #D4FF3F) */
+  --accent: #d4ff3f;
+  --accent-hover: #e2ff73;
   --accent-ink: #0b0b0d;
-  --status-success: #4ade80;
+  --status-success: #0ba954;
 
   /* Hairline Borders */
-  --border-hairline: rgba(255, 255, 255, 0.09);
-  --border-strong: rgba(255, 255, 255, 0.24);
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.22);
   --border-active: #f4f4f6;
 
   /* Portrait Studio Atmosphere (Monochromatic, Zero Neon Glow) */
@@ -248,32 +248,51 @@ canvas {
 }
 
 /* ============================================================================
- * 03. LAYOUT PRIMITIVES & INSTANT OBSIDIAN CSS GRADIENT FALLBACK
+ * 03. LAYOUT PRIMITIVES & SITE-WIDE QUANTIZED WIREFRAME GRID BACKDROP
  * ============================================================================ */
 main {
   position: relative;
   z-index: var(--z-content);
 }
 
-/* Instant Zero-JS Obsidian Surface + Faint Architectural Grid Fallback
- * Paints immediately on FCP; WebGL2 live shader mounts after FCP inside .hero__editorial */
+/* Fixed Site-Wide Quantized Lime Wireframe Grid Backdrop (z-index: 0, zero pointer blocking)
+ * Instant dark studio wash + architectural grid fallback on paint; #ambient-grid-canvas
+ * mounts post-FCP and renders #D4FF3F stroke-only pointer trails across every section. */
 .ambient-backdrop {
   position: fixed;
   inset: 0;
   z-index: var(--z-canvas);
+  overflow: hidden;
+  contain: strict;
   pointer-events: none;
   user-select: none;
   background-color: var(--bg-canvas);
-  background-image:
+}
+
+.ambient-backdrop__light {
+  position: absolute;
+  inset: 0;
+  background:
     radial-gradient(
-      ellipse 56% 48% at 50% 24%,
-      rgba(217, 249, 157, 0.035) 0%,
-      rgba(244, 244, 246, 0.016) 44%,
+      ellipse 54% 46% at 50% 30%,
+      rgba(244, 244, 246, 0.022) 0%,
+      rgba(244, 244, 246, 0.008) 46%,
       transparent 76%
     ),
-    linear-gradient(to right, rgba(244, 244, 246, 0.028) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(244, 244, 246, 0.028) 1px, transparent 1px);
-  background-size: 100% 100%, 64px 64px, 64px 64px;
+    radial-gradient(
+      ellipse 44% 40% at 18% 76%,
+      rgba(244, 244, 246, 0.012) 0%,
+      transparent 72%
+    );
+}
+
+.ambient-backdrop__grid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
 }
 
 .container {
@@ -887,23 +906,6 @@ main {
   padding: 5.75rem var(--gutter-x) 2rem;
   border-bottom: 1px solid var(--border-hairline);
   overflow: clip;
-}
-
-/* Layer 0: Deferred Raw WebGL2 Live Shader Canvas (Fades in cleanly post-FCP) */
-.hero__shader-canvas {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 420ms var(--ease-out);
-}
-
-.hero__shader-canvas.is-ready {
-  opacity: 1;
 }
 
 /* Mobile-First Logical Stack (< 768px):
@@ -1947,7 +1949,7 @@ main {
 .proof-strip {
   border-top: 1px solid var(--border-hairline);
   border-bottom: 1px solid var(--border-hairline);
-  background-color: rgba(14, 14, 18, 0.72);
+  background-color: rgba(11, 11, 13, 0.42);
   padding-block: clamp(1.5rem, 3vw, 2.25rem);
 }
 
@@ -2004,7 +2006,7 @@ main {
 }
 
 .proof-strip__group:last-child .proof-strip__item {
-  border-color: rgba(217, 249, 157, 0.32);
+  border-color: rgba(212, 255, 63, 0.34);
   color: var(--accent);
 }
 
